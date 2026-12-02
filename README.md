@@ -9,10 +9,13 @@ Application web pour l'entraîneur de volley (système 4-2), installable sur tab
 
 Les données (joueurs, équipes, séances) restent sur l'appareil (stockage du navigateur). Utiliser « Sauvegarde » pour les transférer.
 
-## Mettre l'appli en ligne (GitHub Pages)
+## Mettre l'appli en ligne (GitHub Pages avec GitHub Actions)
 
-1. Settings → Pages → Source : « Deploy from a branch », branche `main`, dossier `/ (root)`.
-2. L'adresse sera `https://<compte>.github.io/coach-volley/`.
-3. Sur la tablette, ouvrir cette adresse puis « Ajouter à l'écran d'accueil » (iPad : Safari → Partager ; Android : Chrome → menu → Installer).
+Le fichier `.github/workflows/pages.yml` publie l'appli automatiquement à chaque modification de la branche `main`.
+
+1. Le dépôt doit être public (sur un compte gratuit).
+2. Settings → Pages → Source : « GitHub Actions ».
+3. Onglet Actions : relancer « Mettre l'appli en ligne » (Run workflow) la première fois.
+4. L'adresse sera `https://<compte>.github.io/coach-volley/`. Sur la tablette, l'ouvrir puis « Ajouter à l'écran d'accueil ».
 
 Après une modification, changer `VERSION` dans `sw.js` pour que les tablettes récupèrent la nouvelle version.
