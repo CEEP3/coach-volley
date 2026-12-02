@@ -140,6 +140,18 @@ textarea{min-height:110px;font:13px ui-monospace,monospace}
 .res h3{font-size:20px;margin-bottom:6px}
 .res p{margin:2px 0;font-size:15px}
 a{color:var(--blue)}
+.ardo{position:fixed;inset:0;z-index:30;background:#2a73c4;overflow:hidden}
+.ardo .board{position:absolute;top:calc(env(safe-area-inset-top,0px) + 60px);bottom:calc(env(safe-area-inset-bottom,0px) + 58px);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);width:auto;max-width:none;aspect-ratio:auto;margin:0;border-radius:0;background:transparent}
+.tools{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);display:flex;gap:6px;flex-wrap:wrap;z-index:2}
+.tb{background:rgba(12,30,52,.82);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:600 15px Barlow,sans-serif;min-height:44px;cursor:pointer}
+.tb[aria-pressed=true]{background:var(--yellow);color:#1a1400}
+#o-quit{margin-left:auto}
+.cap{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.opts{position:absolute;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);color:var(--ink);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) 16px;box-shadow:-10px 0 30px rgba(0,0,0,.3);z-index:4}
+.ohead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ohead h2{font-size:26px}
+.opts h3{font-size:20px;font-weight:800;margin:16px 0 8px}
+.opts .explain h3{margin:0 0 6px}
 @media(max-width:900px){.hero .inner,.plan,.lay,.grid2{grid-template-columns:minmax(0,1fr)}.list{grid-template-columns:minmax(0,1fr)}.sticky{position:static}.board{width:100%;max-width:560px;margin:0 auto}}
 @media(max-width:600px){.form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form .wide{grid-column:1/-1}.st{grid-template-columns:48px minmax(0,1fr)}nav button{padding:8px 10px;font-size:15px}.brand{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.tok{transition:none}}
@@ -195,28 +207,38 @@ a{color:var(--blue)}
   <div class="steps" id="steps"></div>
 </div></section>
 
-<section id="v-ardoise" class="wrap view" hidden><div class="inner lay">
-  <div class="board"><svg id="svg" viewBox="-1.5 -5.5 12 16.5" aria-label="Terrain : déplace les joueurs et le ballon"></svg></div>
-  <div class="side">
-    <h1 style="font-size:clamp(30px,4vw,42px)">Ardoise tactique</h1>
-    <p class="note" style="margin-top:6px">Déplace les joueurs et le ballon avec le doigt. En mode « Le ballon guide l'équipe », les joueurs se replacent selon la balle.</p>
-    <h2>Mode</h2>
+<section id="v-ardoise" class="ardo" hidden>
+  <div class="board" id="boardbox"><svg id="svg" aria-label="Terrain : déplace les joueurs et le ballon"></svg></div>
+  <div class="tools">
+    <button class="tb" id="o-open">Options</button>
+    <button class="tb" id="pen" aria-pressed="false">Dessiner</button>
+    <button class="tb" id="wipe">Effacer les dessins</button>
+    <button class="tb" id="fs">Plein écran</button>
+    <button class="tb" id="o-quit">Quitter</button>
+  </div>
+  <button class="tb cap" id="cap"></button>
+  <aside class="opts" id="opts" hidden>
+    <div class="ohead"><h2>Options de l'ardoise</h2><button class="btn alt sm" id="o-close">Fermer</button></div>
+    <p class="note">Déplace les joueurs et le ballon avec le doigt. En mode « Le ballon guide l'équipe », les joueurs se replacent selon la balle.</p>
+    <h3>Mode</h3>
     <div class="seg"><button class="b" id="a-auto">Le ballon guide l'équipe</button><button class="b" id="a-free">Placement libre</button></div>
-    <h2>Joueurs sur le terrain</h2>
+    <h3>À l'arrière</h3>
+    <div class="seg"><button class="b" id="bk-L">Libéro</button><button class="b" id="bk-C">Central (sans libéro)</button></div>
+    <h3>Joueurs sur le terrain</h3>
     <select id="ar-team" aria-label="Équipe sur l'ardoise"></select>
     <div class="lineup" id="lineup"></div>
-    <h2>Réception (service adverse)</h2>
+    <h3>Réception (service adverse)</h3>
     <div class="seg" id="g-rec"></div>
-    <h2>Défense (attaque adverse)</h2>
+    <h3>Défense (attaque adverse)</h3>
     <div class="seg" id="g-def"></div>
-    <h2>Autres situations</h2>
+    <h3>Autres situations</h3>
     <div class="seg" id="g-oth"></div>
     <div class="explain" aria-live="polite"><h3 id="ex-t"></h3><div id="ex-b"></div></div>
-    <div class="seg" style="margin-top:12px"><button class="b main" id="play" disabled>▶ Après le service</button><button class="b" id="pen">Dessiner des flèches</button><button class="b" id="wipe">Effacer les dessins</button></div>
+    <div class="seg" style="margin-top:12px"><button class="b main" id="play" disabled>▶ Après le service</button></div>
     <div class="legend" id="legend"></div>
-    <p class="note">Ligne jaune pointillée : déplacement prévu. Zone sombre : ombre de notre bloc.</p>
-  </div>
-</div></section>
+    <p class="note">Ligne jaune pointillée : déplacement prévu. Zone sombre : ombre de notre bloc. Sur tablette à l'horizontale, le terrain se met en largeur.</p>
+  </aside>
+</section>
 
 <section id="v-equipes" class="wrap view" hidden><div class="inner">
   <div class="grid2">
@@ -328,7 +350,7 @@ const teamOpts=(sel,none)=>`<option value="">${none}</option>`+S.teams.map(t=>`<
 
 /* ---------- navigation ---------- */
 const VIEWS=['exercices','seance','ardoise','equipes'];
-function go(v){if(!VIEWS.includes(v))v='exercices';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v==='ardoise')renderLineup();if(v==='equipes')renderTeams();if(v==='seance')renderPlan();window.scrollTo(0,0);}
+function go(v){if(!VIEWS.includes(v))v='exercices';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.body.style.overflow=v==='ardoise'?'hidden':'';if(v==='ardoise'){renderLineup();marks();}if(v==='equipes')renderTeams();if(v==='seance')renderPlan();window.scrollTo(0,0);}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(location.hash==='#'+b.dataset.v)go(b.dataset.v);else location.hash=b.dataset.v;});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 
@@ -399,6 +421,10 @@ $('reset').onclick=()=>{S.plan=[];save();renderPlan();};
 /* ---------- ardoise ---------- */
 const AP={Pa:{l:'P',c:'#c48a00',f:1,n:'Passeur avant',pos:'P'},R4a:{l:'R4',c:'#d4552b',f:1,n:'R4 avant',pos:'R4'},C:{l:'C',c:'#b0306a',f:1,n:'Central',pos:'C'},Pb:{l:'P',c:'#c48a00',f:0,n:'Passeur arrière',pos:'P'},L:{l:'L',c:'#2f8a4b',f:0,n:'Libéro',pos:'L'},R4b:{l:'R4',c:'#d4552b',f:0,n:'R4 arrière',pos:'R4'}};
 const KEYS=Object.keys(AP),TARGET=[6,.9];
+if(!S.back)S.back='L';
+function setBack(){Object.assign(AP.L,S.back==='C'?{l:'C',c:'#b0306a',n:'Central arrière',pos:'C'}:{l:'L',c:'#2f8a4b',n:'Libéro',pos:'L'});AP.C.n=S.back==='C'?'Central avant':'Central';}
+setBack();
+const txt=s=>S.back==='C'?s.replace(/Le libéro/g,'Le central arrière').replace(/le libéro/g,'le central arrière').replace(/libéro/g,'central arrière').replace(/Libéro/g,'Central arrière'):s;
 const D2={R4a:[1.6,.5],C:[2.5,.5],Pa:[7.3,3.4],Pb:[.9,5.6],L:[4.2,8.2],R4b:[7.8,6.2]};
 const D3={C:[4.4,.5],Pa:[5.3,.5],R4a:[1.6,3.2],R4b:[7.8,6],L:[4.5,8.2],Pb:[1.2,6]};
 const D4={Pa:[7.4,.5],C:[6.5,.5],R4a:[1.8,3.4],R4b:[8.2,5.6],L:[4.8,8.2],Pb:[1.2,6.2]};
@@ -412,20 +438,24 @@ const PRE={
  cov:{g:'oth',b:'Couverture de notre attaque en 4',ball:[1.2,-.2],pos:{R4a:[1.2,.7],C:[2.6,2.2],Pa:[3.4,1.6],Pb:[1.3,3.2],L:[3.2,5.4],R4b:[6.4,5.6]},t:'Couverture de notre attaque en 4',b2:['Notre R4 avant attaque en 4 : si la balle revient du bloc, il faut la rattraper.','Trois joueurs près de l\'attaquant (central, passeur avant, passeur arrière), bas sur les jambes.','Deux joueurs plus loin (libéro, R4 arrière) pour les balles longues.','On regarde le bloc adverse, pas notre attaquant.']},
  free:{g:'oth',b:'Balle facile adverse',ball:[4.5,-4],pos:{R4a:[1,3.8],C:[4.5,3.8],Pa:TARGET,Pb:[1.5,6.5],L:[4.5,6.5],R4b:[7.5,6.5]},t:'Balle facile adverse (« free »)',b2:['On crie « free » : les attaquants avant reculent à la ligne des 3 m pour avoir de l\'élan.','Le passeur avant file directement en zone de passe.','Les trois arrière se mettent en réception, le libéro prend la balle de préférence.','On en profite pour lancer une combinaison (courte + extérieur).']}
 };
-let pos={},ball=[0,0],amode='auto',cur='d4',pen=false,arrows=[],drag=null;
+let pos={},ball=[0,0],amode='auto',cur='d4',pen=false,arrows=[],drag=null,LAND=false;
 const el={},nmEl={},svg=$('svg');
 function build(){
-  const h=[];
-  h.push(`<rect x="0" y="-5.5" width="9" height="5.5" fill="#d9752f"/><rect x="0" y="0" width="9" height="9" fill="#e9823a"/><g stroke="#fff" stroke-width=".08" fill="none"><rect x="0" y="-5.5" width="9" height="14.5"/><line x1="0" y1="3" x2="9" y2="3"/><line x1="0" y1="-3" x2="9" y2="-3"/></g><line x1="-.6" y1="0" x2="9.6" y2="0" stroke="#fff" stroke-width=".22"/><line x1="-.6" y1="0" x2="9.6" y2="0" stroke="#1a1a1a" stroke-width=".1" stroke-dasharray=".12 .12"/>`);
-  [['4',1.5,1.8],['3',4.5,1.8],['2',7.5,1.8],['5',1.5,6.3],['6',4.5,6.3],['1',7.5,6.3]].forEach(([z,x,y])=>h.push(`<text x="${x}" y="${y}" font-size="1.3" fill="#fff" fill-opacity=".22" text-anchor="middle" font-family="Barlow Condensed" font-weight="800">${z}</text>`));
-  [['Zone 2 adv.',1.5],['Zone 3 adv.',4.5],['Zone 4 adv.',7.5]].forEach(([t,x])=>h.push(`<text x="${x}" y="-1.4" font-size=".42" fill="#fff" fill-opacity=".8" text-anchor="middle" font-family="Barlow">${t}</text>`));
-  h.push(`<text x=".3" y="-4.8" font-size=".5" fill="#fff" fill-opacity=".85" font-family="Barlow" font-weight="600">Adversaire</text><text x="4.5" y="10.2" font-size=".5" fill="#fff" fill-opacity=".85" text-anchor="middle" font-family="Barlow" font-weight="600">Notre équipe</text>`);
-  h.push(`<polygon id="shadow" fill="#10243a" fill-opacity=".28"/><g id="draw"></g><g id="arr"></g><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd23f"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>`);
-  KEYS.forEach(k=>{const p=AP[k];h.push(`<g class="tok" id="t-${k}" data-k="${k}" tabindex="0" role="button" aria-label="${p.n}"><ellipse cx=".08" cy=".55" rx=".6" ry=".18" fill="#000" fill-opacity=".2"/><circle r=".62" fill="${p.c}" stroke="${p.f?'#1a1a1a':'#fff'}" stroke-width="${p.f?'.05':'.16'}" stroke-opacity="${p.f?.35:1}"/><text y=".19" font-size="${p.l.length>1?.48:.58}" fill="#fff" text-anchor="middle" font-family="Barlow Condensed" font-weight="800">${p.l}</text><text id="nm-${k}" y="1.12" font-size=".42" fill="#fff" text-anchor="middle" font-family="Barlow" font-weight="600" stroke="#10243a" stroke-width=".12" paint-order="stroke"></text></g>`)});
-  h.push(`<g class="tok" id="t-ball" data-k="ball" tabindex="0" role="button" aria-label="Ballon"><circle r=".9" fill="#fff" fill-opacity="0"/><circle r=".36" fill="#ffd23f" stroke="#1f3f8a" stroke-width=".06"/><path d="M-.36 0Q0 -.2 .36 0M0 -.36Q-.18 0 0 .36M-.22 -.28Q.1 -.05 .2 .3" fill="none" stroke="#1f3f8a" stroke-width=".05"/></g>`);
+  const L=LAND,rt=(x,y)=>L?` transform="rotate(-90 ${x} ${y})"`:'',h=[];
+  const top=L?-9:-5.5;svg.setAttribute('viewBox',L?'-11 -1.5 21.5 12':'-1.5 -5.5 12 16.5');
+  h.push(`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd23f"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs><g id="world"${L?' transform="rotate(90)"':''}>`);
+  h.push(`<rect x="0" y="${top}" width="9" height="${-top}" fill="#d9752f"/><rect x="0" y="0" width="9" height="9" fill="#e9823a"/><g stroke="#fff" stroke-width=".08" fill="none"><rect x="0" y="${top}" width="9" height="${9-top}"/><line x1="0" y1="3" x2="9" y2="3"/><line x1="0" y1="-3" x2="9" y2="-3"/></g><line x1="-.6" y1="0" x2="9.6" y2="0" stroke="#fff" stroke-width=".22"/><line x1="-.6" y1="0" x2="9.6" y2="0" stroke="#1a1a1a" stroke-width=".1" stroke-dasharray=".12 .12"/>`);
+  [['4',1.5,1.8],['3',4.5,1.8],['2',7.5,1.8],['5',1.5,6.3],['6',4.5,6.3],['1',7.5,6.3]].forEach(([z,x,y])=>h.push(`<text x="${x}" y="${y}" font-size="1.3" fill="#fff" fill-opacity=".22" text-anchor="middle" dominant-baseline="middle" font-family="Barlow Condensed" font-weight="800"${rt(x,y)}>${z}</text>`));
+  [['Zone 2 adv.',1.5],['Zone 3 adv.',4.5],['Zone 4 adv.',7.5]].forEach(([t,x])=>h.push(`<text x="${x}" y="-1.5" font-size=".42" fill="#fff" fill-opacity=".8" text-anchor="middle" dominant-baseline="middle" font-family="Barlow"${rt(x,-1.5)}>${t}</text>`));
+  h.push(`<text x="4.5" y="${L?-6.5:-4.6}" font-size=".5" fill="#fff" fill-opacity=".85" text-anchor="middle" dominant-baseline="middle" font-family="Barlow" font-weight="600"${rt(4.5,L?-6.5:-4.6)}>Adversaire</text><text x="4.5" y="${L?9.7:10.1}" font-size=".5" fill="#fff" fill-opacity=".85" text-anchor="middle" dominant-baseline="middle" font-family="Barlow" font-weight="600">Notre équipe</text>`);
+  h.push(`<clipPath id="ourhalf"><rect x="0" y="0" width="9" height="9"/></clipPath><polygon id="shadow" fill="#10243a" fill-opacity=".28" clip-path="url(#ourhalf)"/><g id="draw"></g><g id="arr"></g>`);
+  const cr=L?' transform="rotate(-90)"':'';
+  KEYS.forEach(k=>{const p=AP[k];h.push(`<g class="tok" id="t-${k}" data-k="${k}" tabindex="0" role="button" aria-label="${p.n}"><g${cr}><ellipse cx=".08" cy=".55" rx=".6" ry=".18" fill="#000" fill-opacity=".2"/><circle r=".62" fill="${p.c}" stroke="${p.f?'#1a1a1a':'#fff'}" stroke-width="${p.f?'.05':'.16'}" stroke-opacity="${p.f?.35:1}"/><text y=".19" font-size="${p.l.length>1?.48:.58}" fill="#fff" text-anchor="middle" font-family="Barlow Condensed" font-weight="800">${p.l}</text><text id="nm-${k}" y="1.12" font-size=".42" fill="#fff" text-anchor="middle" font-family="Barlow" font-weight="600" stroke="#10243a" stroke-width=".12" paint-order="stroke"></text></g></g>`)});
+  h.push(`<g class="tok" id="t-ball" data-k="ball" tabindex="0" role="button" aria-label="Ballon"><circle r=".9" fill="#fff" fill-opacity="0"/><circle r=".36" fill="#ffd23f" stroke="#1f3f8a" stroke-width=".06"/><path d="M-.36 0Q0 -.2 .36 0M0 -.36Q-.18 0 0 .36M-.22 -.28Q.1 -.05 .2 .3" fill="none" stroke="#1f3f8a" stroke-width=".05"/></g></g>`);
   svg.innerHTML=h.join('');
   KEYS.concat('ball').forEach(k=>el[k]=$('t-'+k));KEYS.forEach(k=>nmEl[k]=$('nm-'+k));
 }
+function rebuild(){const dr=$('draw')?$('draw').innerHTML:'';build();$('draw').innerHTML=dr;if(pos.Pa)drawAll();names();}
 function place(k,x,y){(k==='ball'?ball:pos[k]).splice(0,2,x,y);el[k].style.transform=`translate(${x}px,${y}px)`;}
 function drawAll(){KEYS.forEach(k=>place(k,...pos[k]));place('ball',...ball);shadow();drawArrows();}
 function shadow(){
@@ -437,26 +467,29 @@ function shadow(){
 function drawArrows(){$('arr').innerHTML=arrows.map(([k,[x,y]])=>{const [a,b]=pos[k],d=Math.hypot(x-a,y-b);if(d<.9)return '';const ux=(x-a)/d,uy=(y-b)/d;return `<line x1="${a+ux*.7}" y1="${b+uy*.7}" x2="${x}" y2="${y}" stroke="#ffd23f" stroke-width=".11" stroke-dasharray=".25 .18" marker-end="url(#ah)"/>`}).join('');}
 const lerp=(A,B,t)=>{const o={};KEYS.forEach(k=>o[k]=[A[k][0]+(B[k][0]-A[k][0])*t,A[k][1]+(B[k][1]-A[k][1])*t]);return o;};
 const nameOf=k=>{const lu=S.lineups[S.team]||{},p=player(lu[k]);return p?p.name.split(' ')[0]:''};
-const who2=k=>{const n=nameOf(k);return n?`<b>${esc(n)}</b> (${AP[k].n.toLowerCase().replace('r4','R4')})`:`<b>${AP[k].n.replace(/^./,c=>c.toLowerCase()).replace('r4','R4')}</b>`;};
-function explain(t,items){$('ex-t').textContent=t;$('ex-b').innerHTML='<ul>'+items.map(x=>`<li>${x}</li>`).join('')+'</ul>';}
+const roleLow=k=>AP[k].n.replace(/^./,c=>c.toLowerCase()).replace('r4','R4');
+const who2=k=>{const n=nameOf(k);return n?`<b>${esc(n)}</b> (${roleLow(k)})`:`le <b>${roleLow(k)}</b>`;};
+const cap=s=>s.replace(/^(<b>)?(.)/,(m,b,c)=>(b||'')+c.toUpperCase());
+function explain(t,items){t=txt(t);$('ex-t').textContent=t;$('cap').textContent=t+'  ·  Détails';$('ex-b').innerHTML='<ul>'+items.map(x=>`<li>${txt(x)}</li>`).join('')+'</ul>';}
 function auto(){
   const [bx,by]=ball;arrows=[];
   if(by<-3){const p=PRE[cur.startsWith('r')?cur:'r2'];pos=JSON.parse(JSON.stringify(p.pos));explain(p.t,['Ballon loin chez l\'adversaire (service) : l\'équipe se met en réception.',...p.b2]);arrows=Object.entries(p.after);}
   else if(by<0){const x=Math.max(1,Math.min(8,bx));pos=x<4.5?lerp(D2,D3,(x-1)/3.5):lerp(D3,D4,(x-4.5)/3.5);const z=x<2.75?'d2':x<6.25?'d3':'d4';explain(PRE[z].t,['L\'attaquant adverse frappe à l\'endroit du ballon : déplace-le le long du filet pour voir le bloc et la défense suivre.',...PRE[z].b2]);}
   else{
     const base={R4a:[1.5,5.2],L:[4.5,6],R4b:[7.5,6],Pb:[1.2,8],C:[4.5,1.4]};
-    const cand=by<2.5?['L','R4a','R4b','Pb','C']:['L','R4a','R4b','Pb'],dist=k=>Math.hypot(base[k][0]-bx,base[k][1]-by)*(k==='L'?.85:1);
-    const w=cand.reduce((m,k)=>dist(k)<dist(m)?k:m,cand[0]),home={Pa:TARGET,R4a:[.6,3.6],C:[4.5,2.7],R4b:[6.2,6],L:[4.5,7.2],Pb:[1.8,7]},n={...home};
+    const cand=by<2.5?['L','R4a','R4b','Pb','C']:['L','R4a','R4b','Pb'],dist=k=>Math.hypot(base[k][0]-bx,base[k][1]-by)*(k==='L'&&S.back==='L'?.85:1);
+    const w=cand.reduce((m,k)=>dist(k)<dist(m)?k:m,cand[0]),n={Pa:TARGET,R4a:[.6,3.6],C:[4.5,2.7],R4b:[6.2,6],L:[4.5,7.2],Pb:[1.8,7]};
     const near=Math.hypot(bx-TARGET[0],by-TARGET[1])<1.2&&by<2;
     if(near)n.Pa=[bx+.3,by+.5];else{if(w==='Pb')n.L=[3,7.2];if(w==='L')n.Pb=[3,7.2];n[w]=[Math.max(-.5,Math.min(9.5,bx)),Math.max(.6,by+.85)];}
     KEYS.forEach(k=>pos[k]=[...n[k]]);
-    explain('La balle arrive chez nous',[near?'Balle directement sur la zone de passe : le passeur avant la joue.':`Balle pour ${who2(w)}, le plus proche : il appelle « j'ai » et remonte la balle vers la zone de passe.`,`${who2('Pa')} ne prend jamais la première touche : il file en zone de passe (entre 2 et 3, près du filet).`,'Le central prépare la courte en 3, le R4 avant prend son élan en 4, le R4 arrière prépare la pipe.','Les autres arrière restent en couverture.']);
+    explain('La balle arrive chez nous',[near?'Balle directement sur la zone de passe : le passeur avant la joue.':`Balle pour ${who2(w)}, le plus proche : il appelle « j'ai » et remonte la balle vers la zone de passe.`,`${cap(who2('Pa'))} ne prend jamais la première touche : il file en zone de passe (entre 2 et 3, près du filet).`,'Le central prépare la courte en 3, le R4 avant prend son élan en 4, le R4 arrière prépare la pipe.','Les autres arrière restent en couverture.']);
   }
   drawAll();
 }
+const narrow=()=>innerWidth<760;
 function preset(id){cur=id;const p=PRE[id];ball=[...p.ball];pos=JSON.parse(JSON.stringify(p.pos));arrows=p.after?Object.entries(p.after):[];explain(p.t,p.b2);$('play').disabled=!p.after;drawAll();marks();}
-function marks(){document.querySelectorAll('[data-pre]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pre===cur));$('a-auto').setAttribute('aria-pressed',amode==='auto');$('a-free').setAttribute('aria-pressed',amode==='free');$('pen').setAttribute('aria-pressed',pen);}
-const pt=e=>{const m=svg.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [Math.max(-1.3,Math.min(10.3,p.x)),Math.max(-5.3,Math.min(10.8,p.y))];};
+function marks(){document.querySelectorAll('[data-pre]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pre===cur));$('a-auto').setAttribute('aria-pressed',amode==='auto');$('a-free').setAttribute('aria-pressed',amode==='free');$('pen').setAttribute('aria-pressed',pen);$('bk-L').setAttribute('aria-pressed',S.back==='L');$('bk-C').setAttribute('aria-pressed',S.back==='C');}
+const pt=e=>{const m=$('world').getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [Math.max(-1.3,Math.min(10.3,p.x)),Math.max(LAND?-9.8:-5.3,Math.min(10.8,p.y))];};
 svg.addEventListener('pointerdown',e=>{
   const g=e.target.closest('.tok');
   if(g){drag={k:g.dataset.k};g.classList.add('nt');svg.setPointerCapture(e.pointerId);e.preventDefault();return;}
@@ -468,16 +501,29 @@ svg.addEventListener('pointermove',e=>{
   if(drag.k==='ball'){place('ball',x,y);if(amode==='auto')auto();else shadow();}
   else{if(amode==='auto'){amode='free';marks();}arrows=[];place(drag.k,x,y);shadow();drawArrows();}
 });
-const up=()=>{if(drag&&drag.k)el[drag.k].classList.remove('nt');drag=null;};
+const up=()=>{if(drag&&drag.k&&el[drag.k])el[drag.k].classList.remove('nt');drag=null;};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 document.addEventListener('keydown',e=>{const g=document.activeElement;if(!g||!g.classList||!g.classList.contains('tok'))return;const d={ArrowLeft:[-.3,0],ArrowRight:[.3,0],ArrowUp:[0,-.3],ArrowDown:[0,.3]}[e.key];if(!d)return;e.preventDefault();const k=g.dataset.k,c=k==='ball'?ball:pos[k];place(k,c[0]+d[0],c[1]+d[1]);if(k==='ball'&&amode==='auto')auto();else shadow();});
-Object.entries(PRE).forEach(([id,p])=>{const b=document.createElement('button');b.className='b';b.dataset.pre=id;b.textContent=p.b;b.onclick=()=>preset(id);$('g-'+p.g).appendChild(b);});
+Object.entries(PRE).forEach(([id,p])=>{const b=document.createElement('button');b.className='b';b.dataset.pre=id;b.textContent=p.b;b.onclick=()=>{preset(id);if(narrow())$('opts').hidden=true;};$('g-'+p.g).appendChild(b);});
 $('a-auto').onclick=()=>{amode='auto';marks();auto();};$('a-free').onclick=()=>{amode='free';marks();};
 $('pen').onclick=()=>{pen=!pen;marks();};$('wipe').onclick=()=>{$('draw').innerHTML='';};
-$('play').onclick=()=>{const p=PRE[cur];if(!p.after)return;Object.entries(p.after).forEach(([k,v])=>pos[k]=[...v]);arrows=[];ball=[4.5,4.5];drawAll();explain('Après le service : chacun rejoint son poste',['Le passeur avant est en zone de passe, le central prêt pour la courte, le R4 avant en élan à l\'extérieur.','Glisse maintenant le ballon dans notre terrain pour voir qui doit le prendre.']);amode='auto';marks();};
-$('legend').innerHTML=[['#c48a00','Passeur'],['#d4552b','R4'],['#b0306a','Central'],['#2f8a4b','Libéro']].map(([c,n])=>`<span><i class="dot" style="background:${c}"></i>${n}</span>`).join('')+'<span><i class="dot ring" style="background:#8a97a6"></i>Cerclé blanc = joueur arrière</span>';
+const backSet=v=>{S.back=v;save();setBack();rebuild();renderLineup();marks();if(amode==='auto')auto();else preset(cur);};
+$('bk-L').onclick=()=>backSet('L');$('bk-C').onclick=()=>backSet('C');
+$('play').onclick=()=>{const p=PRE[cur];if(!p.after)return;Object.entries(p.after).forEach(([k,v])=>pos[k]=[...v]);arrows=[];ball=[4.5,4.5];drawAll();explain('Après le service : chacun rejoint son poste',['Le passeur avant est en zone de passe, le central prêt pour la courte, le R4 avant en élan à l\'extérieur.','Glisse maintenant le ballon dans notre terrain pour voir qui doit le prendre.']);amode='auto';marks();if(narrow())$('opts').hidden=true;};
+$('o-open').onclick=()=>{$('opts').hidden=false;};$('cap').onclick=()=>{$('opts').hidden=false;};$('o-close').onclick=()=>{$('opts').hidden=true;};
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const root=document.documentElement;
+if(!(root.requestFullscreen||root.webkitRequestFullscreen))$('fs').hidden=true;
+$('fs').onclick=()=>{try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else{const r=(root.requestFullscreen||root.webkitRequestFullscreen).call(root);if(r&&r.catch)r.catch(()=>{$('fs').hidden=true;});}}catch(e){$('fs').hidden=true;}};
+const fsTxt=()=>{$('fs').textContent=fsEl()?'Quitter le plein écran':'Plein écran';};
+document.addEventListener('fullscreenchange',fsTxt);document.addEventListener('webkitfullscreenchange',fsTxt);
+$('o-quit').onclick=()=>{try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}location.hash='exercices';};
+const boxRO=new ResizeObserver(()=>{const b=$('boardbox');if(!b.clientWidth)return;const l=b.clientWidth>b.clientHeight*1.05;if(l!==LAND){LAND=l;rebuild();}});
+boxRO.observe($('boardbox'));
+function legend(){$('legend').innerHTML=[['#c48a00','Passeur'],['#d4552b','R4'],['#b0306a','Central'],...(S.back==='L'?[['#2f8a4b','Libéro']]:[])].map(([c,n])=>`<span><i class="dot" style="background:${c}"></i>${n}</span>`).join('')+'<span><i class="dot ring" style="background:#8a97a6"></i>Cerclé blanc = joueur arrière</span>';}
 function autoLineup(t){const lu={},used=new Set();const pick=ps=>{const m=t.members.map(player).filter(p=>p&&!used.has(p.id)&&ps.includes(p.pos));if(m[0]){used.add(m[0].id);return m[0].id;}return '';};KEYS.forEach(k=>lu[k]=pick([AP[k].pos]));KEYS.forEach(k=>{if(!lu[k])lu[k]=pick(['X','P','R4','C','L']);});return lu;}
 function renderLineup(){
+  legend();
   $('ar-team').innerHTML=teamOpts(S.team,'Sans noms (rôles seulement)');
   const t=teamOf(S.team);
   if(t&&!S.lineups[t.id]){S.lineups[t.id]=autoLineup(t);save();}
@@ -487,7 +533,7 @@ function renderLineup(){
   if(t)$('lu-auto').onclick=()=>{S.lineups[t.id]=autoLineup(t);save();renderLineup();};
   names();
 }
-function names(){KEYS.forEach(k=>nmEl[k].textContent=nameOf(k).slice(0,12));}
+function names(){KEYS.forEach(k=>{if(nmEl[k])nmEl[k].textContent=nameOf(k).slice(0,12);});}
 $('ar-team').onchange=e=>{S.team=e.target.value;save();renderLineup();};
 
 /* ---------- équipes ---------- */
