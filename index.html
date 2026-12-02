@@ -224,6 +224,9 @@ a{color:var(--blue)}
     <div class="seg"><button class="b" id="a-auto">Le ballon guide l'équipe</button><button class="b" id="a-free">Placement libre</button></div>
     <h3>À l'arrière</h3>
     <div class="seg"><button class="b" id="bk-L">Libéro</button><button class="b" id="bk-C">Central (sans libéro)</button></div>
+    <h3>Adversaire</h3>
+    <div class="seg"><button class="b" id="op-on">Afficher l'adversaire</button><button class="b" id="op-off">Masquer</button></div>
+    <div id="op-more"><p class="note" style="margin:8px 0 6px">Système de jeu adverse</p><div class="seg" id="op-sys"></div><div class="seg" style="margin-top:6px"><button class="b" id="op-lib">Libéro adverse</button></div></div>
     <h3>Joueurs sur le terrain</h3>
     <select id="ar-team" aria-label="Équipe sur l'ardoise"></select>
     <div class="lineup" id="lineup"></div>
@@ -439,25 +442,54 @@ const PRE={
  free:{g:'oth',b:'Balle facile adverse',ball:[4.5,-4],pos:{R4a:[1,3.8],C:[4.5,3.8],Pa:TARGET,Pb:[1.5,6.5],L:[4.5,6.5],R4b:[7.5,6.5]},t:'Balle facile adverse (« free »)',b2:['On crie « free » : les attaquants avant reculent à la ligne des 3 m pour avoir de l\'élan.','Le passeur avant file directement en zone de passe.','Les trois arrière se mettent en réception, le libéro prend la balle de préférence.','On en profite pour lancer une combinaison (courte + extérieur).']}
 };
 let pos={},ball=[0,0],amode='auto',cur='d4',pen=false,arrows=[],drag=null,LAND=false;
+if(!S.opp)S.opp={on:false,sys:'51',lib:true};
+const OSYS={'51':{n:'5-1 avec pointu',r:{z4:'R4',z3:'C',z2:'Pt',z1:'P',z6:'L',z5:'R4'},note:'adversaire en 5-1, passeur à l\'arrière et trois attaquants devant (R4, central, pointu). Le pointu attaque en zone 2 adverse, face à notre R4 avant : il faut un vrai bloc de ce côté.'},'42':{n:'4-2 (deux passeurs)',r:{z4:'R4',z3:'C',z2:'P',z5:'P',z6:'L',z1:'R4'},note:'adversaire en 4-2, seulement deux attaquants devant (R4 et central). Le passeur avant peut jouer en deuxième main : notre bloqueur en 4 le surveille.'},'c':{n:'Passe au centre',r:{z4:'A',z3:'P',z2:'A',z1:'D',z6:'D',z5:'D'},note:'passe au centre, le joueur en zone 3 fait la passe. Attaques surtout en 4 et en 2, rarement au centre : notre central peut aider au bloc des deux côtés.'}};
+const ORC={R4:'#d4552b',C:'#b0306a',Pt:'#1e7fa8',P:'#c48a00',L:'#2f8a4b',A:'#d4552b',D:'#8a97a6'};
+const ORN={R4:'R4',C:'Central',Pt:'Pointu',P:'Passeur',L:'Libéro',A:'Attaquant',D:'Défenseur'};
+const OZ=['z1','z2','z3','z4','z5','z6'],ZX={z1:1.5,z2:1.5,z3:4.5,z4:7.5,z5:7.5,z6:4.5};
+let opos={},lastEx=null;
+const oRole=z=>{let r=OSYS[S.opp.sys].r[z];if(r==='L'&&!S.opp.lib)r='C';return r;};
+const sitFromBall=()=>ball[1]<-3?'serve':ball[1]<0?'attack':'block';
+function oppFor(sit){
+  const [bx,by]=ball,o={},sys=S.opp.sys,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  if(sit==='serve'){o.z1=[cl(bx,-.8,9.8),cl(by-.6,-9.85,-1)];o.z2=[1.5,-1.3];o.z3=[4.5,-1.3];o.z4=[7.5,-1.3];o.z5=[7.5,-6.5];o.z6=[4.5,-6.9];}
+  else if(sit==='attack'){
+    const sz=sys==='51'?'z1':sys==='42'?'z2':'z3',hit=['z2','z3','z4'].filter(z=>z!==sz);
+    const att=hit.reduce((m,z)=>Math.abs(ZX[z]-bx)<Math.abs(ZX[m]-bx)?z:m,hit[0]);
+    o[sz]=sys==='c'?[4.5,-.9]:[3,-.9];
+    o[att]=[cl(bx,-.5,9.5),by-.75];
+    hit.filter(z=>z!==att).forEach(z=>o[z]=[ZX[z],-3.3]);
+    ['z1','z5','z6'].filter(z=>!o[z]).forEach(z=>o[z]=z==='z6'?[4.5,-6.6]:[ZX[z]*.7+bx*.3,-4.9]);
+  } else {
+    const sh=x=>x+(cl(bx,1,8)-x)*.35;
+    ['z2','z3','z4'].forEach(z=>o[z]=[sh(ZX[z]),-.5]);o.z1=[1.2,-6.2];o.z6=[4.5,-7.8];o.z5=[7.8,-6.2];
+  }
+  return o;
+}
+function applyOpp(sit){if(S.opp.on)opos=oppFor(sit||sitFromBall());}
+function oppRefresh(){rebuild();if(amode==='auto')auto();else{applyOpp();drawAll();if(lastEx)explain(...lastEx);}marks();legend();}
+
 const el={},nmEl={},svg=$('svg');
 function build(){
   const L=LAND,rt=(x,y)=>L?` transform="rotate(-90 ${x} ${y})"`:'',h=[];
-  const top=L?-9:-5.5;svg.setAttribute('viewBox',L?'-11 -1.5 21.5 12':'-1.5 -5.5 12 16.5');
+  const O=S.opp.on,top=(L||O)?-9:-5.5;svg.setAttribute('viewBox',L?'-11 -1.5 21.5 12':O?'-1.5 -10.6 12 21.6':'-1.5 -5.5 12 16.5');
   h.push(`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd23f"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs><g id="world"${L?' transform="rotate(90)"':''}>`);
   h.push(`<rect x="0" y="${top}" width="9" height="${-top}" fill="#d9752f"/><rect x="0" y="0" width="9" height="9" fill="#e9823a"/><g stroke="#fff" stroke-width=".08" fill="none"><rect x="0" y="${top}" width="9" height="${9-top}"/><line x1="0" y1="3" x2="9" y2="3"/><line x1="0" y1="-3" x2="9" y2="-3"/></g><line x1="-.6" y1="0" x2="9.6" y2="0" stroke="#fff" stroke-width=".22"/><line x1="-.6" y1="0" x2="9.6" y2="0" stroke="#1a1a1a" stroke-width=".1" stroke-dasharray=".12 .12"/>`);
   [['4',1.5,1.8],['3',4.5,1.8],['2',7.5,1.8],['5',1.5,6.3],['6',4.5,6.3],['1',7.5,6.3]].forEach(([z,x,y])=>h.push(`<text x="${x}" y="${y}" font-size="1.3" fill="#fff" fill-opacity=".22" text-anchor="middle" dominant-baseline="middle" font-family="Barlow Condensed" font-weight="800"${rt(x,y)}>${z}</text>`));
-  [['Zone 2 adv.',1.5],['Zone 3 adv.',4.5],['Zone 4 adv.',7.5]].forEach(([t,x])=>h.push(`<text x="${x}" y="-1.5" font-size=".42" fill="#fff" fill-opacity=".8" text-anchor="middle" dominant-baseline="middle" font-family="Barlow"${rt(x,-1.5)}>${t}</text>`));
-  h.push(`<text x="4.5" y="${L?-6.5:-4.6}" font-size=".5" fill="#fff" fill-opacity=".85" text-anchor="middle" dominant-baseline="middle" font-family="Barlow" font-weight="600"${rt(4.5,L?-6.5:-4.6)}>Adversaire</text><text x="4.5" y="${L?9.7:10.1}" font-size=".5" fill="#fff" fill-opacity=".85" text-anchor="middle" dominant-baseline="middle" font-family="Barlow" font-weight="600">Notre équipe</text>`);
+  (O?[]:[['Zone 2 adv.',1.5],['Zone 3 adv.',4.5],['Zone 4 adv.',7.5]]).forEach(([t,x])=>h.push(`<text x="${x}" y="-1.5" font-size=".42" fill="#fff" fill-opacity=".8" text-anchor="middle" dominant-baseline="middle" font-family="Barlow"${rt(x,-1.5)}>${t}</text>`));
+  h.push(`${O?`<text x="4.5" y="-10.2" font-size=".5" fill="#fff" fill-opacity=".85" text-anchor="middle" dominant-baseline="middle" font-family="Barlow" font-weight="600">Adversaire</text>`:`<text x="4.5" y="${L?-6.5:-4.6}" font-size=".5" fill="#fff" fill-opacity=".85" text-anchor="middle" dominant-baseline="middle" font-family="Barlow" font-weight="600"${rt(4.5,L?-6.5:-4.6)}>Adversaire</text>`}<text x="4.5" y="${L?9.7:10.1}" font-size=".5" fill="#fff" fill-opacity=".85" text-anchor="middle" dominant-baseline="middle" font-family="Barlow" font-weight="600">Notre équipe</text>`);
   h.push(`<clipPath id="ourhalf"><rect x="0" y="0" width="9" height="9"/></clipPath><polygon id="shadow" fill="#10243a" fill-opacity=".28" clip-path="url(#ourhalf)"/><g id="draw"></g><g id="arr"></g>`);
   const cr=L?' transform="rotate(-90)"':'';
   KEYS.forEach(k=>{const p=AP[k];h.push(`<g class="tok" id="t-${k}" data-k="${k}" tabindex="0" role="button" aria-label="${p.n}"><g${cr}><ellipse cx=".08" cy=".55" rx=".6" ry=".18" fill="#000" fill-opacity=".2"/><circle r=".62" fill="${p.c}" stroke="${p.f?'#1a1a1a':'#fff'}" stroke-width="${p.f?'.05':'.16'}" stroke-opacity="${p.f?.35:1}"/><text y=".19" font-size="${p.l.length>1?.48:.58}" fill="#fff" text-anchor="middle" font-family="Barlow Condensed" font-weight="800">${p.l}</text><text id="nm-${k}" y="1.12" font-size=".42" fill="#fff" text-anchor="middle" font-family="Barlow" font-weight="600" stroke="#10243a" stroke-width=".12" paint-order="stroke"></text></g></g>`)});
+  if(O)OZ.forEach(z=>{const r=oRole(z);h.push(`<g class="tok" id="t-${z}" data-k="${z}" tabindex="0" role="button" aria-label="Adversaire ${ORN[r]}"><g${cr}><ellipse cx=".08" cy=".55" rx=".58" ry=".17" fill="#000" fill-opacity=".2"/><circle r=".58" fill="#1b2733" stroke="${ORC[r]}" stroke-width=".17"/><text y=".18" font-size="${r.length>1?.44:.54}" fill="#fff" text-anchor="middle" font-family="Barlow Condensed" font-weight="800">${r}</text></g></g>`);});
   h.push(`<g class="tok" id="t-ball" data-k="ball" tabindex="0" role="button" aria-label="Ballon"><circle r=".9" fill="#fff" fill-opacity="0"/><circle r=".36" fill="#ffd23f" stroke="#1f3f8a" stroke-width=".06"/><path d="M-.36 0Q0 -.2 .36 0M0 -.36Q-.18 0 0 .36M-.22 -.28Q.1 -.05 .2 .3" fill="none" stroke="#1f3f8a" stroke-width=".05"/></g></g>`);
   svg.innerHTML=h.join('');
-  KEYS.concat('ball').forEach(k=>el[k]=$('t-'+k));KEYS.forEach(k=>nmEl[k]=$('nm-'+k));
+  KEYS.concat('ball').forEach(k=>el[k]=$('t-'+k));KEYS.forEach(k=>nmEl[k]=$('nm-'+k));OZ.forEach(z=>el[z]=O?$('t-'+z):null);
 }
 function rebuild(){const dr=$('draw')?$('draw').innerHTML:'';build();$('draw').innerHTML=dr;if(pos.Pa)drawAll();names();}
-function place(k,x,y){(k==='ball'?ball:pos[k]).splice(0,2,x,y);el[k].style.transform=`translate(${x}px,${y}px)`;}
-function drawAll(){KEYS.forEach(k=>place(k,...pos[k]));place('ball',...ball);shadow();drawArrows();}
+const arrOf=k=>k==='ball'?ball:k[0]==='z'?opos[k]:pos[k];
+function place(k,x,y){if(!el[k])return;arrOf(k).splice(0,2,x,y);el[k].style.transform=`translate(${x}px,${y}px)`;}
+function drawAll(){if(S.opp.on){if(!opos.z1)applyOpp();OZ.forEach(z=>place(z,...opos[z]));}KEYS.forEach(k=>place(k,...pos[k]));place('ball',...ball);shadow();drawArrows();}
 function shadow(){
   const s=$('shadow'),[bx,by]=ball,bl=KEYS.filter(k=>pos[k][1]<.9);
   if(by>=-.1||by<-3||!bl.length){s.setAttribute('points','');return;}
@@ -470,7 +502,7 @@ const nameOf=k=>{const lu=S.lineups[S.team]||{},p=player(lu[k]);return p?p.name.
 const roleLow=k=>AP[k].n.replace(/^./,c=>c.toLowerCase()).replace('r4','R4');
 const who2=k=>{const n=nameOf(k);return n?`<b>${esc(n)}</b> (${roleLow(k)})`:`le <b>${roleLow(k)}</b>`;};
 const cap=s=>s.replace(/^(<b>)?(.)/,(m,b,c)=>(b||'')+c.toUpperCase());
-function explain(t,items){t=txt(t);$('ex-t').textContent=t;$('cap').textContent=t+'  ·  Détails';$('ex-b').innerHTML='<ul>'+items.map(x=>`<li>${txt(x)}</li>`).join('')+'</ul>';}
+function explain(t,items){lastEx=[t,items];if(S.opp.on)items=[...items,'<b>Adversaire</b> : '+OSYS[S.opp.sys].note];t=txt(t);$('ex-t').textContent=t;$('cap').textContent=t+'  ·  Détails';$('ex-b').innerHTML='<ul>'+items.map(x=>`<li>${txt(x)}</li>`).join('')+'</ul>';}
 function auto(){
   const [bx,by]=ball;arrows=[];
   if(by<-3){const p=PRE[cur.startsWith('r')?cur:'r2'];pos=JSON.parse(JSON.stringify(p.pos));explain(p.t,['Ballon loin chez l\'adversaire (service) : l\'équipe se met en réception.',...p.b2]);arrows=Object.entries(p.after);}
@@ -484,12 +516,13 @@ function auto(){
     KEYS.forEach(k=>pos[k]=[...n[k]]);
     explain('La balle arrive chez nous',[near?'Balle directement sur la zone de passe : le passeur avant la joue.':`Balle pour ${who2(w)}, le plus proche : il appelle « j'ai » et remonte la balle vers la zone de passe.`,`${cap(who2('Pa'))} ne prend jamais la première touche : il file en zone de passe (entre 2 et 3, près du filet).`,'Le central prépare la courte en 3, le R4 avant prend son élan en 4, le R4 arrière prépare la pipe.','Les autres arrière restent en couverture.']);
   }
+  applyOpp(by<-3?'serve':by<0?'attack':'block');
   drawAll();
 }
 const narrow=()=>innerWidth<760;
-function preset(id){cur=id;const p=PRE[id];ball=[...p.ball];pos=JSON.parse(JSON.stringify(p.pos));arrows=p.after?Object.entries(p.after):[];explain(p.t,p.b2);$('play').disabled=!p.after;drawAll();marks();}
-function marks(){document.querySelectorAll('[data-pre]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pre===cur));$('a-auto').setAttribute('aria-pressed',amode==='auto');$('a-free').setAttribute('aria-pressed',amode==='free');$('pen').setAttribute('aria-pressed',pen);$('bk-L').setAttribute('aria-pressed',S.back==='L');$('bk-C').setAttribute('aria-pressed',S.back==='C');}
-const pt=e=>{const m=$('world').getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [Math.max(-1.3,Math.min(10.3,p.x)),Math.max(LAND?-9.8:-5.3,Math.min(10.8,p.y))];};
+function preset(id){cur=id;const p=PRE[id];ball=[...p.ball];if(S.opp.on&&p.g==='rec')ball=[1.5,-9.2];applyOpp(p.g==='rec'?'serve':p.g==='def'?'attack':'block');pos=JSON.parse(JSON.stringify(p.pos));arrows=p.after?Object.entries(p.after):[];explain(p.t,p.b2);$('play').disabled=!p.after;drawAll();marks();}
+function marks(){document.querySelectorAll('[data-pre]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pre===cur));$('a-auto').setAttribute('aria-pressed',amode==='auto');$('a-free').setAttribute('aria-pressed',amode==='free');$('pen').setAttribute('aria-pressed',pen);$('op-on').setAttribute('aria-pressed',S.opp.on);$('op-off').setAttribute('aria-pressed',!S.opp.on);$('op-lib').setAttribute('aria-pressed',S.opp.lib);document.querySelectorAll('[data-os]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===S.opp.sys));$('op-more').hidden=!S.opp.on;$('bk-L').setAttribute('aria-pressed',S.back==='L');$('bk-C').setAttribute('aria-pressed',S.back==='C');}
+const pt=e=>{const m=$('world').getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [Math.max(-1.3,Math.min(10.3,p.x)),Math.max(LAND||S.opp.on?-10.3:-5.3,Math.min(10.8,p.y))];};
 svg.addEventListener('pointerdown',e=>{
   const g=e.target.closest('.tok');
   if(g){drag={k:g.dataset.k};g.classList.add('nt');svg.setPointerCapture(e.pointerId);e.preventDefault();return;}
@@ -503,13 +536,16 @@ svg.addEventListener('pointermove',e=>{
 });
 const up=()=>{if(drag&&drag.k&&el[drag.k])el[drag.k].classList.remove('nt');drag=null;};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
-document.addEventListener('keydown',e=>{const g=document.activeElement;if(!g||!g.classList||!g.classList.contains('tok'))return;const d={ArrowLeft:[-.3,0],ArrowRight:[.3,0],ArrowUp:[0,-.3],ArrowDown:[0,.3]}[e.key];if(!d)return;e.preventDefault();const k=g.dataset.k,c=k==='ball'?ball:pos[k];place(k,c[0]+d[0],c[1]+d[1]);if(k==='ball'&&amode==='auto')auto();else shadow();});
+document.addEventListener('keydown',e=>{const g=document.activeElement;if(!g||!g.classList||!g.classList.contains('tok'))return;const d={ArrowLeft:[-.3,0],ArrowRight:[.3,0],ArrowUp:[0,-.3],ArrowDown:[0,.3]}[e.key];if(!d)return;e.preventDefault();const k=g.dataset.k,c=arrOf(k);place(k,c[0]+d[0],c[1]+d[1]);if(k==='ball'&&amode==='auto')auto();else shadow();});
 Object.entries(PRE).forEach(([id,p])=>{const b=document.createElement('button');b.className='b';b.dataset.pre=id;b.textContent=p.b;b.onclick=()=>{preset(id);if(narrow())$('opts').hidden=true;};$('g-'+p.g).appendChild(b);});
 $('a-auto').onclick=()=>{amode='auto';marks();auto();};$('a-free').onclick=()=>{amode='free';marks();};
 $('pen').onclick=()=>{pen=!pen;marks();};$('wipe').onclick=()=>{$('draw').innerHTML='';};
 const backSet=v=>{S.back=v;save();setBack();rebuild();renderLineup();marks();if(amode==='auto')auto();else preset(cur);};
+$('op-sys').innerHTML=Object.entries(OSYS).map(([k,v])=>`<button class="b" data-os="${k}">${v.n}</button>`).join('');
+document.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{S.opp.sys=b.dataset.os;save();oppRefresh();});
+$('op-on').onclick=()=>{S.opp.on=true;save();opos={};oppRefresh();};$('op-off').onclick=()=>{S.opp.on=false;save();oppRefresh();};$('op-lib').onclick=()=>{S.opp.lib=!S.opp.lib;save();oppRefresh();};
 $('bk-L').onclick=()=>backSet('L');$('bk-C').onclick=()=>backSet('C');
-$('play').onclick=()=>{const p=PRE[cur];if(!p.after)return;Object.entries(p.after).forEach(([k,v])=>pos[k]=[...v]);arrows=[];ball=[4.5,4.5];drawAll();explain('Après le service : chacun rejoint son poste',['Le passeur avant est en zone de passe, le central prêt pour la courte, le R4 avant en élan à l\'extérieur.','Glisse maintenant le ballon dans notre terrain pour voir qui doit le prendre.']);amode='auto';marks();if(narrow())$('opts').hidden=true;};
+$('play').onclick=()=>{const p=PRE[cur];if(!p.after)return;Object.entries(p.after).forEach(([k,v])=>pos[k]=[...v]);arrows=[];ball=[4.5,4.5];applyOpp('block');drawAll();explain('Après le service : chacun rejoint son poste',['Le passeur avant est en zone de passe, le central prêt pour la courte, le R4 avant en élan à l\'extérieur.','Glisse maintenant le ballon dans notre terrain pour voir qui doit le prendre.']);amode='auto';marks();if(narrow())$('opts').hidden=true;};
 $('o-open').onclick=()=>{$('opts').hidden=false;};$('cap').onclick=()=>{$('opts').hidden=false;};$('o-close').onclick=()=>{$('opts').hidden=true;};
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const root=document.documentElement;
@@ -520,7 +556,7 @@ document.addEventListener('fullscreenchange',fsTxt);document.addEventListener('w
 $('o-quit').onclick=()=>{try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}location.hash='exercices';};
 const boxRO=new ResizeObserver(()=>{const b=$('boardbox');if(!b.clientWidth)return;const l=b.clientWidth>b.clientHeight*1.05;if(l!==LAND){LAND=l;rebuild();}});
 boxRO.observe($('boardbox'));
-function legend(){$('legend').innerHTML=[['#c48a00','Passeur'],['#d4552b','R4'],['#b0306a','Central'],...(S.back==='L'?[['#2f8a4b','Libéro']]:[])].map(([c,n])=>`<span><i class="dot" style="background:${c}"></i>${n}</span>`).join('')+'<span><i class="dot ring" style="background:#8a97a6"></i>Cerclé blanc = joueur arrière</span>';}
+function legend(){$('legend').innerHTML=[['#c48a00','Passeur'],['#d4552b','R4'],['#b0306a','Central'],...(S.back==='L'?[['#2f8a4b','Libéro']]:[])].map(([c,n])=>`<span><i class="dot" style="background:${c}"></i>${n}</span>`).join('')+'<span><i class="dot ring" style="background:#8a97a6"></i>Cerclé blanc = joueur arrière</span>'+(S.opp.on?'<span><i class="dot" style="background:#1b2733;box-shadow:inset 0 0 0 3px #1e7fa8"></i>Pion foncé = adversaire</span>':'');}
 function autoLineup(t){const lu={},used=new Set();const pick=ps=>{const m=t.members.map(player).filter(p=>p&&!used.has(p.id)&&ps.includes(p.pos));if(m[0]){used.add(m[0].id);return m[0].id;}return '';};KEYS.forEach(k=>lu[k]=pick([AP[k].pos]));KEYS.forEach(k=>{if(!lu[k])lu[k]=pick(['X','P','R4','C','L']);});return lu;}
 function renderLineup(){
   legend();
