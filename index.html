@@ -148,6 +148,9 @@ a{color:var(--blue)}
 #o-quit{margin-left:auto}
 .cap{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
 .opts{position:absolute;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);color:var(--ink);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) 16px;box-shadow:-10px 0 30px rgba(0,0,0,.3);z-index:4}
+.opts{touch-action:pan-y;animation:slidein .22s ease-out}
+@keyframes slidein{from{transform:translateX(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.opts{animation:none}}
 .ohead{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ohead h2{font-size:26px}
 .opts h3{font-size:20px;font-weight:800;margin:16px 0 8px}
@@ -219,6 +222,7 @@ a{color:var(--blue)}
   <button class="tb cap" id="cap"></button>
   <aside class="opts" id="opts" hidden>
     <div class="ohead"><h2>Options de l'ardoise</h2><button class="btn alt sm" id="o-close">Fermer</button></div>
+    <p class="note" style="margin-top:4px">Pour fermer : touche le terrain, ou glisse ce panneau vers la droite.</p>
     <p class="note">Déplace les joueurs et le ballon avec le doigt. En mode « Le ballon guide l'équipe », les joueurs se replacent selon la balle.</p>
     <h3>Mode</h3>
     <div class="seg"><button class="b" id="a-auto">Le ballon guide l'équipe</button><button class="b" id="a-free">Placement libre</button></div>
@@ -226,7 +230,7 @@ a{color:var(--blue)}
     <div class="seg"><button class="b" id="bk-L">Libéro</button><button class="b" id="bk-C">Central (sans libéro)</button></div>
     <h3>Adversaire</h3>
     <div class="seg"><button class="b" id="op-on">Afficher l'adversaire</button><button class="b" id="op-off">Masquer</button></div>
-    <div id="op-more"><p class="note" style="margin:8px 0 6px">Système de jeu adverse</p><div class="seg" id="op-sys"></div><div class="seg" style="margin-top:6px"><button class="b" id="op-lib">Libéro adverse</button></div></div>
+    <div id="op-more"><p class="note" style="margin:8px 0 6px">Système de jeu adverse</p><div class="seg" id="op-sys"></div><div class="seg" style="margin-top:6px"><button class="b" id="op-lib">Libéro adverse</button></div><p class="note" style="margin:12px 0 6px">Joueurs adverses (pour un match d'entraînement entre deux équipes)</p><select id="op-team" aria-label="Équipe adverse"></select><div class="lineup" id="olineup"></div></div>
     <h3>Joueurs sur le terrain</h3>
     <select id="ar-team" aria-label="Équipe sur l'ardoise"></select>
     <div class="lineup" id="lineup"></div>
@@ -481,7 +485,7 @@ function build(){
   h.push(`<clipPath id="ourhalf"><rect x="0" y="0" width="9" height="9"/></clipPath><polygon id="shadow" fill="#10243a" fill-opacity=".28" clip-path="url(#ourhalf)"/><g id="draw"></g><g id="arr"></g>`);
   const cr=L?' transform="rotate(-90)"':'';
   KEYS.forEach(k=>{const p=AP[k];h.push(`<g class="tok" id="t-${k}" data-k="${k}" tabindex="0" role="button" aria-label="${p.n}"><g${cr}><ellipse cx=".08" cy=".55" rx=".6" ry=".18" fill="#000" fill-opacity=".2"/><circle r=".62" fill="${p.c}" stroke="${p.f?'#1a1a1a':'#fff'}" stroke-width="${p.f?'.05':'.16'}" stroke-opacity="${p.f?.35:1}"/><text y=".19" font-size="${p.l.length>1?.48:.58}" fill="#fff" text-anchor="middle" font-family="Barlow Condensed" font-weight="800">${p.l}</text><text id="nm-${k}" y="1.12" font-size=".42" fill="#fff" text-anchor="middle" font-family="Barlow" font-weight="600" stroke="#10243a" stroke-width=".12" paint-order="stroke"></text></g></g>`)});
-  if(O)OZ.forEach(z=>{const r=oRole(z);h.push(`<g class="tok" id="t-${z}" data-k="${z}" tabindex="0" role="button" aria-label="Adversaire ${ORN[r]}"><g${cr}><ellipse cx=".08" cy=".55" rx=".58" ry=".17" fill="#000" fill-opacity=".2"/><circle r=".58" fill="#1b2733" stroke="${ORC[r]}" stroke-width=".17"/><text y=".18" font-size="${r.length>1?.44:.54}" fill="#fff" text-anchor="middle" font-family="Barlow Condensed" font-weight="800">${r}</text></g></g>`);});
+  if(O)OZ.forEach(z=>{const r=oRole(z);h.push(`<g class="tok" id="t-${z}" data-k="${z}" tabindex="0" role="button" aria-label="Adversaire ${ORN[r]}"><g${cr}><ellipse cx=".08" cy=".55" rx=".58" ry=".17" fill="#000" fill-opacity=".2"/><circle r=".58" fill="#1b2733" stroke="${ORC[r]}" stroke-width=".17"/><text y=".18" font-size="${r.length>1?.44:.54}" fill="#fff" text-anchor="middle" font-family="Barlow Condensed" font-weight="800">${r}</text><text id="onm-${z}" y="1.08" font-size=".42" fill="#fff" text-anchor="middle" font-family="Barlow" font-weight="600" stroke="#10243a" stroke-width=".12" paint-order="stroke"></text></g></g>`);});
   h.push(`<g class="tok" id="t-ball" data-k="ball" tabindex="0" role="button" aria-label="Ballon"><circle r=".9" fill="#fff" fill-opacity="0"/><circle r=".36" fill="#ffd23f" stroke="#1f3f8a" stroke-width=".06"/><path d="M-.36 0Q0 -.2 .36 0M0 -.36Q-.18 0 0 .36M-.22 -.28Q.1 -.05 .2 .3" fill="none" stroke="#1f3f8a" stroke-width=".05"/></g></g>`);
   svg.innerHTML=h.join('');
   KEYS.concat('ball').forEach(k=>el[k]=$('t-'+k));KEYS.forEach(k=>nmEl[k]=$('nm-'+k));OZ.forEach(z=>el[z]=O?$('t-'+z):null);
@@ -524,6 +528,7 @@ function preset(id){cur=id;const p=PRE[id];ball=[...p.ball];if(S.opp.on&&p.g==='
 function marks(){document.querySelectorAll('[data-pre]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pre===cur));$('a-auto').setAttribute('aria-pressed',amode==='auto');$('a-free').setAttribute('aria-pressed',amode==='free');$('pen').setAttribute('aria-pressed',pen);$('op-on').setAttribute('aria-pressed',S.opp.on);$('op-off').setAttribute('aria-pressed',!S.opp.on);$('op-lib').setAttribute('aria-pressed',S.opp.lib);document.querySelectorAll('[data-os]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===S.opp.sys));$('op-more').hidden=!S.opp.on;$('bk-L').setAttribute('aria-pressed',S.back==='L');$('bk-C').setAttribute('aria-pressed',S.back==='C');}
 const pt=e=>{const m=$('world').getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [Math.max(-1.3,Math.min(10.3,p.x)),Math.max(LAND||S.opp.on?-10.3:-5.3,Math.min(10.8,p.y))];};
 svg.addEventListener('pointerdown',e=>{
+  if(!$('opts').hidden){closeOpts();e.preventDefault();return;}
   const g=e.target.closest('.tok');
   if(g){drag={k:g.dataset.k};g.classList.add('nt');svg.setPointerCapture(e.pointerId);e.preventDefault();return;}
   if(pen){const [x,y]=pt(e),n=document.createElementNS(NS,'polyline');[['fill','none'],['stroke','#fff'],['stroke-width','.12'],['stroke-linecap','round'],['marker-end','url(#ahw)']].forEach(([a,v])=>n.setAttribute(a,v));$('draw').appendChild(n);drag={pen:[[x,y]],node:n};svg.setPointerCapture(e.pointerId);}
@@ -542,11 +547,11 @@ $('a-auto').onclick=()=>{amode='auto';marks();auto();};$('a-free').onclick=()=>{
 $('pen').onclick=()=>{pen=!pen;marks();};$('wipe').onclick=()=>{$('draw').innerHTML='';};
 const backSet=v=>{S.back=v;save();setBack();rebuild();renderLineup();marks();if(amode==='auto')auto();else preset(cur);};
 $('op-sys').innerHTML=Object.entries(OSYS).map(([k,v])=>`<button class="b" data-os="${k}">${v.n}</button>`).join('');
-document.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{S.opp.sys=b.dataset.os;save();oppRefresh();});
-$('op-on').onclick=()=>{S.opp.on=true;save();opos={};oppRefresh();};$('op-off').onclick=()=>{S.opp.on=false;save();oppRefresh();};$('op-lib').onclick=()=>{S.opp.lib=!S.opp.lib;save();oppRefresh();};
+document.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{S.opp.sys=b.dataset.os;const ot=teamOf(S.opp.team);if(ot)S.oppLineups[ot.id]=autoOppLineup(ot);save();oppRefresh();renderOppLineup();});
+$('op-on').onclick=()=>{S.opp.on=true;save();opos={};oppRefresh();};$('op-off').onclick=()=>{S.opp.on=false;save();oppRefresh();};$('op-lib').onclick=()=>{S.opp.lib=!S.opp.lib;save();oppRefresh();renderOppLineup();};
 $('bk-L').onclick=()=>backSet('L');$('bk-C').onclick=()=>backSet('C');
 $('play').onclick=()=>{const p=PRE[cur];if(!p.after)return;Object.entries(p.after).forEach(([k,v])=>pos[k]=[...v]);arrows=[];ball=[4.5,4.5];applyOpp('block');drawAll();explain('Après le service : chacun rejoint son poste',['Le passeur avant est en zone de passe, le central prêt pour la courte, le R4 avant en élan à l\'extérieur.','Glisse maintenant le ballon dans notre terrain pour voir qui doit le prendre.']);amode='auto';marks();if(narrow())$('opts').hidden=true;};
-$('o-open').onclick=()=>{$('opts').hidden=false;};$('cap').onclick=()=>{$('opts').hidden=false;};$('o-close').onclick=()=>{$('opts').hidden=true;};
+$('o-open').onclick=()=>{$('opts').hidden=false;};$('cap').onclick=()=>{$('opts').hidden=false;};$('o-close').onclick=()=>closeOpts();
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const root=document.documentElement;
 if(!(root.requestFullscreen||root.webkitRequestFullscreen))$('fs').hidden=true;
@@ -567,10 +572,40 @@ function renderLineup(){
   $('lineup').innerHTML=t?KEYS.map(k=>`<label>${AP[k].n}<select data-lu="${k}"><option value="">—</option>${t.members.map(player).filter(Boolean).map(p=>`<option value="${p.id}" ${lu[k]===p.id?'selected':''}>${esc(p.name)} (${p.pos==='X'?'Poly':p.pos})</option>`).join('')}</select></label>`).join('')+`<div style="grid-column:1/-1" class="act"><button class="btn alt sm" id="lu-auto">Placer automatiquement selon les postes</button></div>`:`<p class="note" style="grid-column:1/-1">Choisis une équipe pour afficher les prénoms sur le terrain. Les équipes se créent dans l'onglet Équipes.</p>`;
   document.querySelectorAll('[data-lu]').forEach(s=>s.onchange=()=>{S.lineups[t.id][s.dataset.lu]=s.value;save();names();});
   if(t)$('lu-auto').onclick=()=>{S.lineups[t.id]=autoLineup(t);save();renderLineup();};
+  renderOppLineup();
+}
+function names(){KEYS.forEach(k=>{if(nmEl[k])nmEl[k].textContent=nameOf(k).slice(0,12);});if(S.opp.on)OZ.forEach(z=>{const n=$('onm-'+z);if(n)n.textContent=oNameOf(z).slice(0,12);});}
+$('ar-team').onchange=e=>{S.team=e.target.value;save();renderLineup();};
+/* adversaire : équipe et noms, fermeture du panneau */
+const RP={P:['P'],R4:['R4'],A:['R4','X'],C:['C'],L:['L'],Pt:['R4','X'],D:['L','X','R4','C']};
+if(!S.oppLineups)S.oppLineups={};
+const oNameOf=z=>{const lu=S.oppLineups[S.opp.team]||{},p=player(lu[z]);return p?p.name.split(' ')[0]:''};
+function autoOppLineup(t){const lu={},used=new Set();const pick=ps=>{const m=t.members.map(player).filter(p=>p&&!used.has(p.id)&&ps.includes(p.pos));if(m[0]){used.add(m[0].id);return m[0].id;}return '';};const order=['z1','z2','z3','z4','z5','z6'].sort((a,b)=>RP[oRole(a)].length-RP[oRole(b)].length);order.forEach(z=>lu[z]=pick(RP[oRole(z)]));order.forEach(z=>{if(!lu[z])lu[z]=pick(['X','P','R4','C','L']);});return lu;}
+const ZN={z1:'zone 1',z2:'zone 2',z3:'zone 3',z4:'zone 4',z5:'zone 5',z6:'zone 6'};
+function renderOppLineup(){
+  $('op-team').innerHTML=teamOpts(S.opp.team,'Sans noms (rôles seulement)');
+  const t=teamOf(S.opp.team);
+  if(t&&!S.oppLineups[t.id]){S.oppLineups[t.id]=autoOppLineup(t);save();}
+  const lu=t?S.oppLineups[t.id]:{};
+  $('olineup').innerHTML=t?['z4','z3','z2','z5','z6','z1'].map(z=>`<label>${ORN[oRole(z)]} (${ZN[z]})<select data-olu="${z}"><option value="">—</option>${t.members.map(player).filter(Boolean).map(p=>`<option value="${p.id}" ${lu[z]===p.id?'selected':''}>${esc(p.name)} (${p.pos==='X'?'Poly':p.pos})</option>`).join('')}</select></label>`).join('')+`<div style="grid-column:1/-1" class="act"><button class="btn alt sm" id="olu-auto">Placer automatiquement selon les postes</button></div>`:'';
+  document.querySelectorAll('[data-olu]').forEach(sl=>sl.onchange=()=>{S.oppLineups[t.id][sl.dataset.olu]=sl.value;save();names();});
+  if(t)$('olu-auto').onclick=()=>{S.oppLineups[t.id]=autoOppLineup(t);save();renderOppLineup();};
   names();
 }
-function names(){KEYS.forEach(k=>{if(nmEl[k])nmEl[k].textContent=nameOf(k).slice(0,12);});}
-$('ar-team').onchange=e=>{S.team=e.target.value;save();renderLineup();};
+$('op-team').onchange=e=>{S.opp.team=e.target.value;save();renderOppLineup();};
+const opts=$('opts');
+function closeOpts(){opts.hidden=true;opts.style.transform='';opts.style.transition='';opts.style.animation='';}
+let swp=null;
+opts.addEventListener('pointerdown',e=>{if(e.target.closest('input,textarea'))return;swp={x:e.clientX,y:e.clientY,act:false};});
+opts.addEventListener('pointermove',e=>{
+  if(!swp)return;const dx=e.clientX-swp.x,dy=e.clientY-swp.y;
+  if(!swp.act){if(dx>12&&dx>Math.abs(dy)*1.3){swp.act=true;try{opts.setPointerCapture(e.pointerId);}catch(_){}opts.style.transition='none';opts.style.animation='none';}else if(Math.abs(dy)>12||dx<-12){swp=null;return;}}
+  if(swp.act)opts.style.transform=`translateX(${Math.max(0,dx)}px)`;
+});
+const swEnd=e=>{if(swp&&swp.act){const dx=e.clientX-swp.x;opts.style.transition='transform .18s ease-in';if(dx>80){opts.style.transform='translateX(100%)';setTimeout(closeOpts,170);}else opts.style.transform='';}swp=null;};
+opts.addEventListener('pointerup',swEnd);opts.addEventListener('pointercancel',e=>{swp=null;opts.style.transform='';});
+opts.addEventListener('click',e=>{if(opts.style.transform)e.stopPropagation();},true);
+
 
 /* ---------- équipes ---------- */
 let editing='',confirmDel='',draft=null;
@@ -584,9 +619,9 @@ function renderTeams(){
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;if(confirmDel!==id){confirmDel=id;renderTeams();return;}S.players=S.players.filter(p=>p.id!==id);S.teams.forEach(t=>t.members=t.members.filter(m=>m!==id));confirmDel='';save();renderTeams();});
   $('tlist').innerHTML=S.teams.length?S.teams.map(t=>`<details class="team" ${t.open?'open':''} data-tid="${t.id}"><summary><b>${esc(t.name)}</b><span class="tag ${t.type==='tr'?'tr':''}">${t.type==='tr'?'Entraînement':'Club'}</span><span class="tag">${t.members.length} joueurs</span></summary><div class="checks">${ps.map(p=>`<label><input type="checkbox" data-mem="${t.id}" value="${p.id}" ${t.members.includes(p.id)?'checked':''}>${esc(p.name)} ${badge(p.pos)}</label>`).join('')||'<p class="note">Ajoute d\'abord des joueurs.</p>'}</div><div class="act" style="padding:0 14px 12px;margin:0"><input data-ren="${t.id}" value="${esc(t.name)}" aria-label="Renommer" style="width:auto;flex:1"><button class="btn sm ${confirmDel===t.id?'danger':'alt'}" data-tdel="${t.id}">${confirmDel===t.id?'Confirmer la suppression':'Supprimer l\'équipe'}</button></div></details>`).join(''):`<p class="note">Crée tes équipes du club (par exemple tes 4 équipes) puis coche leurs joueurs.</p>`;
   document.querySelectorAll('details.team').forEach(d=>d.ontoggle=()=>{const t=teamOf(d.dataset.tid);if(t)t.open=d.open;});
-  document.querySelectorAll('[data-mem]').forEach(c=>c.onchange=()=>{const t=teamOf(c.dataset.mem);c.checked?t.members.push(c.value):t.members=t.members.filter(m=>m!==c.value);delete S.lineups[t.id];save();renderTeams();});
+  document.querySelectorAll('[data-mem]').forEach(c=>c.onchange=()=>{const t=teamOf(c.dataset.mem);c.checked?t.members.push(c.value):t.members=t.members.filter(m=>m!==c.value);delete S.lineups[t.id];if(S.oppLineups)delete S.oppLineups[t.id];save();renderTeams();});
   document.querySelectorAll('[data-ren]').forEach(i=>i.onchange=()=>{const t=teamOf(i.dataset.ren);if(i.value.trim()){t.name=i.value.trim();save();renderTeams();}});
-  document.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{const id=b.dataset.tdel;if(confirmDel!==id){confirmDel=id;renderTeams();return;}S.teams=S.teams.filter(t=>t.id!==id);delete S.lineups[id];if(S.team===id)S.team='';confirmDel='';save();renderTeams();});
+  document.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{const id=b.dataset.tdel;if(confirmDel!==id){confirmDel=id;renderTeams();return;}S.teams=S.teams.filter(t=>t.id!==id);delete S.lineups[id];if(S.team===id)S.team='';if(S.opp&&S.opp.team===id)S.opp.team='';delete (S.oppLineups||{})[id];confirmDel='';save();renderTeams();});
   const src=$('g-src').value;
   $('g-src').innerHTML=teamOpts(src,'Tous les joueurs');
   renderPres();
