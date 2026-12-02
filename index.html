@@ -148,6 +148,9 @@ a{color:var(--blue)}
 #o-quit{margin-left:auto}
 .cap{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
 .opts{position:absolute;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);color:var(--ink);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) 16px;box-shadow:-10px 0 30px rgba(0,0,0,.3);z-index:4}
+.otab{position:absolute;right:env(safe-area-inset-right,0px);top:50%;transform:translateY(-50%);z-index:3;width:34px;height:132px;border:0;padding:0;border-radius:14px 0 0 14px;background:rgba(12,30,52,.82);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:none;cursor:grab}
+.grip{width:8px;height:30px;border-left:2px solid #fff;border-right:2px solid #fff;opacity:.85}
+.otxt{writing-mode:vertical-rl;transform:rotate(180deg);font:600 13px Barlow,sans-serif}
 .opts{touch-action:pan-y;animation:slidein .22s ease-out}
 @keyframes slidein{from{transform:translateX(100%)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){.opts{animation:none}}
@@ -220,9 +223,10 @@ a{color:var(--blue)}
     <button class="tb" id="o-quit">Quitter</button>
   </div>
   <button class="tb cap" id="cap"></button>
+  <button class="otab" id="o-tab" aria-label="Ouvrir les options"><span class="grip"></span><span class="otxt">Options</span></button>
   <aside class="opts" id="opts" hidden>
     <div class="ohead"><h2>Options de l'ardoise</h2><button class="btn alt sm" id="o-close">Fermer</button></div>
-    <p class="note" style="margin-top:4px">Pour fermer : touche le terrain, ou glisse ce panneau vers la droite.</p>
+    <p class="note" style="margin-top:4px">Pour fermer : touche le terrain, ou glisse ce panneau vers la droite. Pour le rouvrir : tire la languette « Options » sur le bord droit vers la gauche, ou glisse depuis le bord droit de l'écran.</p>
     <p class="note">Déplace les joueurs et le ballon avec le doigt. En mode « Le ballon guide l'équipe », les joueurs se replacent selon la balle.</p>
     <h3>Mode</h3>
     <div class="seg"><button class="b" id="a-auto">Le ballon guide l'équipe</button><button class="b" id="a-free">Placement libre</button></div>
@@ -529,6 +533,7 @@ function marks(){document.querySelectorAll('[data-pre]').forEach(b=>b.setAttribu
 const pt=e=>{const m=$('world').getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [Math.max(-1.3,Math.min(10.3,p.x)),Math.max(LAND||S.opp.on?-10.3:-5.3,Math.min(10.8,p.y))];};
 svg.addEventListener('pointerdown',e=>{
   if(!$('opts').hidden){closeOpts();e.preventDefault();return;}
+  if(e.clientX>svg.getBoundingClientRect().right-28&&!e.target.closest('.tok')){startPull(e,svg);return;}
   const g=e.target.closest('.tok');
   if(g){drag={k:g.dataset.k};g.classList.add('nt');svg.setPointerCapture(e.pointerId);e.preventDefault();return;}
   if(pen){const [x,y]=pt(e),n=document.createElementNS(NS,'polyline');[['fill','none'],['stroke','#fff'],['stroke-width','.12'],['stroke-linecap','round'],['marker-end','url(#ahw)']].forEach(([a,v])=>n.setAttribute(a,v));$('draw').appendChild(n);drag={pen:[[x,y]],node:n};svg.setPointerCapture(e.pointerId);}
@@ -605,6 +610,15 @@ opts.addEventListener('pointermove',e=>{
 const swEnd=e=>{if(swp&&swp.act){const dx=e.clientX-swp.x;opts.style.transition='transform .18s ease-in';if(dx>80){opts.style.transform='translateX(100%)';setTimeout(closeOpts,170);}else opts.style.transform='';}swp=null;};
 opts.addEventListener('pointerup',swEnd);opts.addEventListener('pointercancel',e=>{swp=null;opts.style.transform='';});
 opts.addEventListener('click',e=>{if(opts.style.transform)e.stopPropagation();},true);
+/* languette : tirer vers la gauche pour ouvrir les options */
+let pull=null;
+function startPull(e,src){pull={x:e.clientX,w:0};opts.hidden=false;opts.style.animation='none';opts.style.transition='none';pull.w=opts.offsetWidth;opts.style.transform=`translateX(${pull.w}px)`;try{src.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();}
+addEventListener('pointermove',e=>{if(!pull)return;const dx=Math.max(0,pull.x-e.clientX);opts.style.transform=`translateX(${Math.max(0,pull.w-dx)}px)`;});
+const pullEnd=e=>{if(!pull)return;const dx=pull.x-e.clientX,tap=Math.abs(dx)<8;opts.style.transition='transform .2s ease-out';if(tap||dx>60){opts.style.transform='translateX(0px)';setTimeout(()=>{opts.style.transform='';opts.style.transition='';},210);}else{opts.style.transform=`translateX(${pull.w}px)`;setTimeout(closeOpts,200);}pull=null;};
+addEventListener('pointerup',pullEnd);addEventListener('pointercancel',pullEnd);
+$('o-tab').addEventListener('pointerdown',e=>startPull(e,$('o-tab')));
+$('o-tab').onclick=e=>{if(e.detail===0){opts.hidden=false;}};
+
 
 
 /* ---------- équipes ---------- */
