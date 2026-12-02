@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coach volley</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#1f5fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coach volley">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, the coach's tablet on the bench
+   IDEA one clipboard with four pages: drills, session, magnetic board, roster
+   PICTURE the court: a half-court filter on the drills page, a full tactics board on the board page
+   COLOUR court blue band, court orange, white lines, ball yellow accent, role colours
+   TYPE Barlow Condensed 800 + Barlow
+   LAYOUT blue top bar with four tabs; each view uses the full width, board beside its controls on tablet landscape */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0c1420);--card:light-dark(#ffffff,#152233);--ink:light-dark(#0f1a26,#e8eef5);--mut:light-dark(#4b5b6c,#9fb0c2);--line:light-dark(#d6dee8,#24364c);--chip:light-dark(#e7eef7,#1c2d42);--blue:#1f5fa8;--blue2:#174a85;--orange:#e9823a;--yellow:#ffd23f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;margin:0}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--blue);z-index:20}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1240px;margin:0 auto}
+.top{background:var(--blue);color:#fff;position:sticky;top:env(safe-area-inset-top,0px);z-index:10}
+.top .inner{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-block:10px}
+.brand{font:800 26px "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:30px;height:30px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{border:0;background:transparent;color:#d9e6f5;font:600 16px Barlow,sans-serif;padding:10px 14px;border-radius:999px;cursor:pointer;min-height:44px}
+nav button[aria-current=page]{background:var(--yellow);color:#1a1400}
+nav .n{display:inline-block;background:var(--orange);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;margin-left:4px}
+.view{padding-block:20px 48px}
+.hero{background:var(--blue2);color:#fff;padding-block:22px}
+.hero .inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:28px;align-items:center}
+.hero h1{font-size:clamp(32px,4.4vw,46px);font-weight:800}
+.lead{color:#d9e6f5;margin:8px 0 14px;max-width:34em}
+.mode{display:inline-flex;background:#103a6b;border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.mode button{border:0;background:transparent;color:#d9e6f5;font:600 15px Barlow,sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px}
+.mode button[aria-pressed=true]{background:var(--yellow);color:#1a1400}
+.sum{margin:14px 0 0;font-size:17px}
+.sum b{font-family:"Barlow Condensed",sans-serif;font-size:28px;color:var(--yellow);margin-right:4px}
+.free{background:#2a73c4;border-radius:14px;padding:16px 16px 12px}
+.court{position:relative;background:var(--orange);border:3px solid #fff;aspect-ratio:9/6.4;display:grid;grid-template-rows:1fr 1.6fr;max-width:460px;margin:0 auto}
+.net{position:absolute;left:-14px;right:-14px;top:-9px;height:10px;background:repeating-linear-gradient(90deg,#fff 0 2px,#1a1a1a 2px 9px);border:2px solid #fff}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;justify-items:center}
+.row+.row{border-top:3px solid #fff}
+.spot{width:clamp(58px,11vw,76px);aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.18);color:#fff;font:800 22px/1 "Barlow Condensed",sans-serif;cursor:pointer;display:grid;place-items:center;align-content:center;gap:2px}
+.spot small{font:600 11px Barlow,sans-serif}
+.spot:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.spot[aria-pressed=true]{background:var(--pc);border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow)}
+.hint{text-align:center;color:#d9e6f5;font-size:14px;margin:8px 0 0}
+.clear{background:none;border:1px solid #9cc0e8;color:#fff;border-radius:999px;padding:6px 12px;font:500 14px Barlow,sans-serif;cursor:pointer;margin-left:6px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 14px;font:500 15px Barlow,sans-serif;cursor:pointer;min-height:42px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+details.d{background:var(--card);border:1px solid var(--line);border-radius:12px}
+details.d summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+details.d summary::-webkit-details-marker{display:none}
+details.d h3{font-size:22px;font-weight:800}
+.meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.min{font:800 20px "Barlow Condensed",sans-serif;white-space:nowrap}
+.pb{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 6px;border-radius:6px;background:var(--pc);color:#fff;font:600 13px Barlow,sans-serif}
+.th{border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+.combo{background:var(--yellow);color:#1a1400;border-radius:6px;padding:1px 8px;font-weight:600}
+.body{padding:0 16px 16px;border-top:1px solid var(--line)}
+.body h4{margin:14px 0 4px;font:600 15px Barlow,sans-serif;color:var(--mut)}
+.body p,.body ol,.body ul{margin:0}
+.body ol,.body ul{padding-left:20px}
+.body li{margin:3px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px;margin-top:12px;font-size:14px}
+.facts div{background:var(--chip);border-radius:8px;padding:8px 10px}
+.facts b{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn{border:0;border-radius:8px;padding:10px 16px;font:600 15px Barlow,sans-serif;cursor:pointer;min-height:44px;background:var(--blue);color:#fff}
+.btn.alt{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn.danger{background:#b3261e;color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:20px;color:var(--mut)}
+.plan{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.sticky{position:sticky;top:80px}
+.panel h2{font-size:26px}
+.total{font:800 48px/1 "Barlow Condensed",sans-serif;margin:10px 0 2px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--chip);margin:10px 0 4px}
+.bar i{display:block;height:100%}
+label{font-size:14px;color:var(--mut);display:block;margin-top:12px}
+input,select,textarea{font:16px Barlow,sans-serif;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;margin-top:4px;min-height:44px}
+textarea{min-height:110px;font:13px ui-monospace,monospace}
+.steps{display:grid;gap:10px}
+.st{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px}
+.st .t{font:800 22px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;padding-top:14px;text-align:right;color:var(--mut)}
+.mv{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.lay{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
+.board{aspect-ratio:12/16.5;width:min(100%,calc(min(80svh,860px)*12/16.5));background:#2a73c4;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.board svg{display:block;width:100%;height:100%}
+.tok{cursor:grab;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
+.tok.nt{transition:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.b{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:9px 14px;font:500 15px Barlow,sans-serif;cursor:pointer;min-height:44px;text-align:left}
+.b[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.b.main{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+.b:disabled{opacity:.45;cursor:default}
+.side h2{font-size:21px;margin:16px 0 8px}
+.explain{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--yellow);border-radius:12px;padding:14px 16px;margin-top:14px}
+.explain h3{margin:0 0 6px;font-size:22px;font-weight:800}
+.explain ul{margin:6px 0 0;padding-left:20px}
+.explain li{margin:3px 0}
+.lineup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mut);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:18px;height:18px;border-radius:50%;display:inline-block}
+.ring{box-shadow:inset 0 0 0 3px #fff,0 0 0 1px #0003}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.8fr) minmax(0,1.3fr) auto;gap:8px;align-items:end}
+.form label{margin-top:0}
+.prow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.num{font:800 22px "Barlow Condensed",sans-serif;text-align:center;color:var(--mut)}
+.prow .nm{font-weight:600}
+.team{border:1px solid var(--line);border-radius:10px;margin-top:10px;background:var(--bg)}
+.team summary{cursor:pointer;padding:12px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none}
+.team summary::-webkit-details-marker{display:none}
+.team summary b{font:800 20px "Barlow Condensed",sans-serif;margin-right:auto}
+.tag{font-size:13px;border-radius:6px;padding:1px 8px;background:var(--chip)}
+.tag.tr{background:var(--yellow);color:#1a1400}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;padding:0 14px 12px}
+.checks label{display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:42px;cursor:pointer}
+.checks input{width:20px;height:20px;min-height:0;margin:0;flex:none}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.res div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.res h3{font-size:20px;margin-bottom:6px}
+.res p{margin:2px 0;font-size:15px}
+a{color:var(--blue)}
+@media(max-width:900px){.hero .inner,.plan,.lay,.grid2{grid-template-columns:minmax(0,1fr)}.list{grid-template-columns:minmax(0,1fr)}.sticky{position:static}.board{width:100%;max-width:560px;margin:0 auto}}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form .wide{grid-column:1/-1}.st{grid-template-columns:48px minmax(0,1fr)}nav button{padding:8px 10px;font-size:15px}.brand{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.tok{transition:none}}
+</style>
+</head>
+<body>
+
+
+<header class="top wrap">
+  <div class="inner">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffd23f" stroke="#fff" stroke-width="2"/><path d="M4 13q12 2 22-7M6 24q8-10 22-8M16 2q-4 14 4 28" fill="none" stroke="#1f5fa8" stroke-width="2"/></svg>Coach volley</div>
+    <nav id="nav">
+      <button data-v="exercices">Exercices</button>
+      <button data-v="seance">Séance<span class="n" id="cnt">0</span></button>
+      <button data-v="ardoise">Ardoise</button>
+      <button data-v="equipes">Équipes</button>
+    </nav>
+  </div>
+</header>
+
+<section id="v-exercices" hidden>
+  <div class="hero wrap"><div class="inner">
+    <div>
+      <h1>Exercices par poste</h1>
+      <p class="lead">Touche les postes sur le terrain. Système à deux passeurs (4-2). « Tous ensemble » montre les exercices qui combinent les postes choisis.</p>
+      <div class="mode" role="group" aria-label="Mode de filtre"><button id="m-any">Au moins un de ces postes</button><button id="m-all">Tous ensemble</button></div>
+      <p class="sum" id="sum"></p>
+    </div>
+    <div class="free">
+      <div class="court"><div class="net" aria-hidden="true"></div><div class="row" id="front"></div><div class="row" id="back"></div></div>
+      <p class="hint">Filet en haut <button class="clear" id="clear">Tout effacer</button></p>
+    </div>
+  </div></div>
+  <div class="wrap view"><div class="inner">
+    <div class="filters" id="themes"></div>
+    <div class="list" id="list"></div>
+  </div></div>
+</section>
+
+<section id="v-seance" class="wrap view" hidden><div class="inner plan">
+  <aside class="panel sticky">
+    <h2>Séance</h2>
+    <label for="se-team">Pour l'équipe</label>
+    <select id="se-team"></select>
+    <div class="total" id="tot">0 min</div>
+    <div class="bar" id="bar"></div>
+    <div class="note" id="barl"></div>
+    <label for="dur">Générer une séance (postes choisis dans Exercices)</label>
+    <select id="dur"><option value="60">60 minutes</option><option value="90" selected>90 minutes</option><option value="120">120 minutes</option></select>
+    <div class="act"><button class="btn" id="gen">Générer</button><button class="btn alt" id="reset">Vider</button></div>
+    <p class="note" id="gnote">Échauffement, technique par poste, exercices combinés, puis jeu.</p>
+  </aside>
+  <div class="steps" id="steps"></div>
+</div></section>
+
+<section id="v-ardoise" class="wrap view" hidden><div class="inner lay">
+  <div class="board"><svg id="svg" viewBox="-1.5 -5.5 12 16.5" aria-label="Terrain : déplace les joueurs et le ballon"></svg></div>
+  <div class="side">
+    <h1 style="font-size:clamp(30px,4vw,42px)">Ardoise tactique</h1>
+    <p class="note" style="margin-top:6px">Déplace les joueurs et le ballon avec le doigt. En mode « Le ballon guide l'équipe », les joueurs se replacent selon la balle.</p>
+    <h2>Mode</h2>
+    <div class="seg"><button class="b" id="a-auto">Le ballon guide l'équipe</button><button class="b" id="a-free">Placement libre</button></div>
+    <h2>Joueurs sur le terrain</h2>
+    <select id="ar-team" aria-label="Équipe sur l'ardoise"></select>
+    <div class="lineup" id="lineup"></div>
+    <h2>Réception (service adverse)</h2>
+    <div class="seg" id="g-rec"></div>
+    <h2>Défense (attaque adverse)</h2>
+    <div class="seg" id="g-def"></div>
+    <h2>Autres situations</h2>
+    <div class="seg" id="g-oth"></div>
+    <div class="explain" aria-live="polite"><h3 id="ex-t"></h3><div id="ex-b"></div></div>
+    <div class="seg" style="margin-top:12px"><button class="b main" id="play" disabled>▶ Après le service</button><button class="b" id="pen">Dessiner des flèches</button><button class="b" id="wipe">Effacer les dessins</button></div>
+    <div class="legend" id="legend"></div>
+    <p class="note">Ligne jaune pointillée : déplacement prévu. Zone sombre : ombre de notre bloc.</p>
+  </div>
+</div></section>
+
+<section id="v-equipes" class="wrap view" hidden><div class="inner">
+  <div class="grid2">
+    <div class="panel">
+      <h2>Joueurs <span id="pcount" style="color:var(--mut)"></span></h2>
+      <form class="form" id="pform">
+        <label class="wide">Prénom et nom<input id="p-name" autocomplete="off" required></label>
+        <label>Numéro<input id="p-num" type="number" min="0" max="99" inputmode="numeric"></label>
+        <label>Poste<select id="p-pos"><option value="P">Passeur</option><option value="R4">R4</option><option value="C">Central</option><option value="L">Libéro</option><option value="X">Polyvalent</option></select></label>
+        <button class="btn" id="p-save">Ajouter</button>
+      </form>
+      <div id="plist" style="margin-top:12px"></div>
+    </div>
+    <div>
+      <div class="panel">
+        <h2>Équipes</h2>
+        <form class="form" id="tform" style="grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) auto">
+          <label class="wide">Nom de l'équipe<input id="t-name" placeholder="ex. Seniors 1" autocomplete="off" required></label>
+          <label>Type<select id="t-type"><option value="club">Équipe du club</option><option value="tr">Entraînement</option></select></label>
+          <button class="btn">Créer</button>
+        </form>
+        <div id="tlist"></div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h2>Équipes d'entraînement équilibrées</h2>
+        <p class="note">Coche les présents : l'appli répartit les passeurs, centraux, R4 et libéros de façon équilibrée.</p>
+        <label for="g-src">Joueurs de</label><select id="g-src"></select>
+        <div class="checks" id="g-pres" style="padding:10px 0 0"></div>
+        <div class="act"><select id="g-n" style="width:auto"><option value="2">2 équipes</option><option value="3">3 équipes</option><option value="4">4 équipes</option></select><button class="btn" id="g-go">Répartir</button><button class="btn alt" id="g-keep" hidden>Enregistrer ces équipes</button></div>
+        <div class="res" id="g-res"></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="panel">
+      <h2>Installer sur la tablette</h2>
+      <p class="note">iPad : ouvre l'appli dans Safari, bouton Partager, puis « Sur l'écran d'accueil ». Android : dans Chrome, menu ⋮ puis « Installer l'application ». Une fois installée, elle marche aussi sans internet.</p>
+      <p class="note">Les joueurs, équipes et séances sont gardés sur cet appareil uniquement. Pour les passer sur un autre appareil, utilise la sauvegarde.</p>
+    </div>
+    <div class="panel">
+      <h2>Sauvegarde</h2>
+      <div class="act" style="margin-top:8px"><button class="btn alt" id="x-exp">Exporter</button><button class="btn alt" id="x-copy">Copier le texte</button><a class="btn alt" id="x-dl" download="coach-volley.json" style="text-decoration:none;display:inline-flex;align-items:center">Télécharger</a><label class="btn alt" style="margin:0;display:inline-flex;align-items:center">Importer un fichier<input type="file" id="x-file" accept=".json,application/json" hidden></label></div>
+      <textarea id="x-txt" aria-label="Données de sauvegarde" placeholder="Colle ici une sauvegarde puis appuie sur Importer le texte"></textarea>
+      <div class="act"><button class="btn alt" id="x-imp">Importer le texte</button><span class="note" id="x-msg" style="margin:0"></span></div>
+    </div>
+  </div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const POS={P:{n:'Passeur',c:'#c48a00'},R4:{n:'Réceptionneur-attaquant',c:'#d4552b'},C:{n:'Central',c:'#b0306a'},L:{n:'Libéro',c:'#2f8a4b'},X:{n:'Polyvalent',c:'#5d6b7a'}};
+const ALL=['P','R4','C','L'];
+const SPOTS={front:[['R4','4'],['C','3'],['P','2']],back:[['P','5'],['L','6'],['R4','1']]};
+const TH={echauf:'Échauffement',passe:'Passe',recep:'Réception',attaque:'Attaque',bloc:'Bloc',defense:'Défense',service:'Service',transition:'Transition',placement:'Placement',jeu:'Jeu'};
+const TC={echauf:'#9aa7b5',passe:'#c48a00',recep:'#2f8a4b',attaque:'#d4552b',bloc:'#b0306a',defense:'#5a6fd1',service:'#1e7fa8',transition:'#ffb400',placement:'#7a5cc4',jeu:'#1f5fa8'};
+const NIV=['','Débutant','Intermédiaire','Confirmé'];
+const D=[
+{id:1,n:'Pepper à deux',p:ALL,t:'echauf',m:10,j:'2 par ballon',niv:1,mat:'1 ballon pour 2',but:'Monter en température en enchaînant les trois gestes de base.',d:['Deux joueurs face à face à 4-5 m, un ballon : on les appelle joueur 1 et joueur 2','Le joueur 1 attaque en contrôle (pas à fond) vers le joueur 2','Le joueur 2 défend en manchette vers le joueur 1','Le joueur 1 fait une passe haute vers le joueur 2','Le joueur 2 attaque à son tour vers le joueur 1, et ainsi de suite : défense, passe, attaque'],pts:['Garder la balle entre les deux joueurs','Attaque d\'abord en demi-vitesse, puis plus fort','Plans de frappe stables, pieds en mouvement'],v:'Pepper à trois avec un passeur au milieu.'},
+{id:2,n:'Épaules et attaques au mur',p:ALL,t:'echauf',m:8,j:'Tout le groupe',niv:1,mat:'Élastiques, ballons, mur',but:'Préparer l\'épaule avant les frappes fortes.',d:['Rotations internes et externes à l\'élastique, 2 × 15','Frappe de balle au sol contre le mur, 20 répétitions par bras','Passes à deux mains contre le mur, 30 répétitions'],pts:['Coude haut à la frappe','Fouet du poignet, pas de bras tendu raide'],v:'Ajouter 10 services flottants faciles en fin d\'échauffement.'},
+{id:3,n:'Roi du terrain en 2 contre 2',p:ALL,t:'jeu',m:15,j:'6 à 12',niv:2,mat:'Demi-terrain, 1 ballon',but:'Beaucoup de touches en situation de jeu avec obligation de 3 touches.',d:['Une équipe de 2 est « roi » côté gagnant','Les challengers servent, l\'échange se joue en 3 touches obligatoires','Si les challengers gagnent, ils passent côté roi','Le roi marque un point pour chaque échange gagné côté roi'],pts:['Communiquer : « j\'ai », « à toi »','Le non-réceptionneur fait la passe'],v:'Interdire l\'attaque smashée pour travailler les feintes et le placement.'},
+{id:4,n:'Passe sur cible en zone 4',p:['P'],t:'passe',m:10,j:'Passeur + 1 lanceur',niv:1,mat:'Cerceau ou tapis en zone 4, ballons',but:'Régularité de la passe haute vers l\'extérieur.',d:['Le lanceur envoie depuis la zone 6 vers la zone de passe','Le passeur se place face au poste 4 et passe dans le cerceau','Série de 10, compter les réussites'],pts:['Être sous la balle avant qu\'elle n\'arrive','Hanches et épaules orientées vers la cible','Contact au-dessus du front, poussée des jambes'],v:'Déplacer la cible en 2 et alterner passes avant et arrière.'},
+{id:5,n:'Pénétration depuis la zone 1',p:['P'],t:'passe',m:10,j:'Passeur + 1 lanceur',niv:2,mat:'Ballons, cerceau en 4',but:'Arriver vite à la zone de passe après le service adverse.',d:['Le passeur part de sa position de réception en 1','Au signal, il pénètre vers la zone 2-3','Le lanceur envoie une balle imparfaite (courte, décalée, haute)','Le passeur doit passer en 4 dans la cible'],pts:['Démarrer au moment du service, pas à la réception','Finir orienté vers le poste 4, pied droit en avant'],v:'Partir de la zone 6 ou du filet (après un bloc).'},
+{id:6,n:'Relais du deuxième passeur',p:['P','L','R4'],t:'passe',m:12,j:'2 passeurs + libéro + 2 attaquants + lanceur',niv:2,mat:'Ballons',but:'Quand le passeur avant doit faire la 1re touche, le passeur arrière ou le libéro prend la 2e.',d:['Le lanceur envoie la balle directement sur le passeur avant (en 2)','Il réceptionne ou défend la balle vers la zone 3','Le passeur arrière (en 5) ou le libéro annonce « relais » et vient faire la passe','Passe haute en 4 pour le R4, ou en 2 pour le passeur avant qui attaque'],pts:['Annoncer tôt qui fait le relais pour éviter les hésitations','Derrière la ligne des 3 m, passe à deux mains ; le libéro devant la ligne doit passer en manchette','Passe haute et loin du filet : l\'attaquant a peu d\'élan'],v:'Alterner sans prévenir balles sur le passeur avant et balles normales.'},
+{id:7,n:'Lecture du bloc par le passeur',p:['P','R4','C'],t:'passe',m:15,j:'Passeur + 3 attaquants + 1 coach',niv:3,mat:'Ballons, coach derrière le passeur',but:'Le passeur choisit la bonne cible selon la position du bloc adverse.',d:['Le R4 avant appelle en 4, le central en 3, le R4 arrière en pipe','Le coach, côté adverse, lève une main au dernier moment pour indiquer où le bloc est placé','Le passeur doit servir l\'attaquant opposé au bloc','Chaque attaquant compte ses attaques gagnantes'],pts:['Regarder le bloc juste avant le contact du ballon','Les attaquants appellent fort et tous à chaque balle'],v:'Remplacer le coach par un vrai bloc à 2 joueurs.'},
+{id:8,n:'Deuxième main du passeur',p:['P'],t:'attaque',m:8,j:'Passeur + 1 lanceur',niv:2,mat:'Ballons, cibles au sol en 4 et 5 adverses',but:'Rendre le passeur dangereux en attaque quand il est à l\'avant.',d:['Le lanceur envoie une balle près du filet','Le passeur feint la passe et dépose la balle de la main gauche','Viser les zones vides derrière le bloc (4 et 5 adverses)'],pts:['Même préparation qu\'une passe','À utiliser seulement en première ligne'],v:'Attaque en extension quand la balle est trop près du filet.'},
+{id:9,n:'Réception en trois couloirs',p:['R4','L','P'],t:'recep',m:15,j:'2 R4 + libéro + passeur + serveurs',niv:2,mat:'Plots pour la cible passeur, ballons',but:'Stabiliser la ligne de réception et la balle sur le passeur.',d:['Trois réceptionneurs couvrent chacun un couloir','Les serveurs servent depuis l\'autre côté','Le passeur attrape la balle en zone 2-3 et note la qualité : 3 parfaite, 2 jouable, 1 haute, 0 faute','Rotation des réceptionneurs tous les 10 services'],pts:['Plateau des avant-bras orienté vers la cible avant l\'impact','Annoncer qui prend les balles entre deux couloirs','Le libéro a priorité dans les zones de conflit'],v:'Services smashés ou flottants courts pour varier la difficulté.'},
+{id:10,n:'Attaque ligne et diagonale en 4',p:['R4','P'],t:'attaque',m:12,j:'Passeur + 2 à 4 attaquants',niv:1,mat:'Ballons, cibles au sol côté adverse',but:'Maîtriser les deux directions d\'attaque depuis le poste 4.',d:['Le passeur reçoit d\'un lanceur et passe haute en 4','L\'attaquant vise la ligne sur 5 balles, puis la diagonale sur 5','Une cible placée en 1 et une en 5 côté adverse'],pts:['Course d\'élan à 3 ou 4 pas, dernier pas long','Orienter l\'épaule pour la diagonale, le poignet pour la ligne','Frapper au point le plus haut'],v:'Le coach annonce la direction au moment de la passe.'},
+{id:11,n:'Réception-attaque enchaînée',p:['R4','P','L'],t:'transition',m:15,j:'R4 + libéro + passeur + serveur',niv:2,mat:'Ballons',but:'Réceptionner puis aller attaquer, comme en match.',d:['Le serveur sert sur le R4','Le R4 réceptionne, le passeur passe en 4','Le R4 sort de réception, prend son élan et attaque','Le libéro réceptionne si le service va sur lui, le R4 attaque quand même'],pts:['Après la réception, sortir vite vers l\'extérieur du terrain pour l\'élan','Ne pas regarder sa réception, regarder le passeur'],v:'Ajouter un central qui appelle la courte pour fixer le bloc.'},
+{id:12,n:'Couverture d\'attaque',p:['R4','C','P','L'],t:'defense',m:12,j:'Équipe de 6 + coach sur une table',niv:2,mat:'Table ou chaise de l\'autre côté du filet',but:'Récupérer les balles contrées et relancer l\'attaque.',d:['Un attaquant frappe en 4 contre un coach qui bloque (ou renvoie la balle juste après)','Les joueurs non attaquants se placent en couverture : deux près de l\'attaquant, trois plus loin','La balle récupérée est relancée en 3 touches'],pts:['Position basse, mains prêtes, regarder le bloc pas l\'attaquant','Le central qui ne saute pas couvre directement'],v:'Même exercice avec attaque en 2 et à la pipe.'},
+{id:13,n:'Course du central et courte',p:['C','P'],t:'attaque',m:15,j:'Passeur + centraux + lanceur',niv:2,mat:'Ballons',but:'Synchroniser la course du central avec la passe courte (1er tempo).',d:['Le lanceur envoie au passeur','Le central démarre sa course quand la balle quitte les mains du lanceur','Il saute avant la passe ; le passeur met la balle dans sa main','Alterner courte devant et décalée'],pts:['Le central est en l\'air au moment de la passe','Bras armé tôt, frappe rapide et courte','Le passeur met la balle au même point à chaque fois'],v:'Course partant du filet après une feinte de bloc.'},
+{id:14,n:'Déplacement au bloc',p:['C','R4','P'],t:'bloc',m:12,j:'Joueurs avant + coach',niv:1,mat:'Filet, ballons tenus par le coach',but:'Arriver au bon endroit au bloc avec les bons pas.',d:['Le central part du milieu, le coach annonce 4 ou 2','Pas chassés pour une courte distance, pas croisés pour le poste extérieur','Saut, mains par-dessus le filet, retour à la position de base','Le R4 et le passeur avant (en 2) travaillent le pas latéral sur 1 m et le saut sur place'],pts:['Mains en avant au-dessus du filet, doigts écartés et forts','Arrêt net avant le saut pour ne pas dériver','Regarder l\'attaquant, pas le ballon'],v:'Le coach tient un ballon au-dessus du filet : bloquer pour le toucher.'},
+{id:15,n:'Fermeture du bloc à deux',p:['C','R4','P'],t:'bloc',m:15,j:'Central + ailiers + attaquants + passeur',niv:3,mat:'Ballons',but:'Coller le central à l\'ailier pour former un bloc sans trou.',d:['Un attaquant frappe en 4 ou en 2 sur passe haute','L\'ailier place le bloc sur la course de l\'attaquant','Le central vient fermer contre l\'ailier','Compter les balles touchées ou bloquées'],pts:['L\'ailier décide de l\'emplacement, le central s\'aligne sur lui','Mains du central inclinées vers l\'intérieur du terrain','Pas de jour entre les deux paires de mains'],v:'Ajouter la courte : le central doit lire avant de partir.'},
+{id:16,n:'Transition bloc puis courte',p:['C','P'],t:'transition',m:12,j:'Central + passeur + coach',niv:3,mat:'Ballons',but:'Après le bloc, reculer vite et redevenir une menace en attaque.',d:['Le central saute au bloc sur un ballon du coach','Le coach envoie une balle facile dans le terrain (défenseur ou lanceur)','Le central recule à 3 m, puis attaque la courte','Série de 6 enchaînements, repos, recommencer'],pts:['Reculer en regardant le ballon, pas le dos tourné','Toujours appeler la balle pour fixer le bloc adverse'],v:'Enchaîner deux blocs avant l\'attaque.'},
+{id:17,n:'Permutations en 4-2',p:['P','R4','C','L'],t:'transition',m:12,j:'6 joueurs + serveur',niv:1,mat:'Ballons',but:'Que chacun rejoigne son poste après le service, dans les 6 rotations.',d:['L\'équipe se place dans une rotation, le coach sert ou lance','Au service, le passeur avant file en zone 2, le central en 3, le R4 en 4','À l\'arrière : libéro en 6, R4 arrière et passeur arrière en défense en 1 et 5','On joue la balle jusqu\'à l\'attaque, puis rotation suivante'],pts:['Respecter l\'ordre de rotation jusqu\'au contact du service (pas de faute de position)','Permuter tout de suite après le service, en regardant la balle','En réception, le passeur avant reste près du filet et ne réceptionne pas'],v:'Faire les 6 rotations en réception, puis les 6 au service.'},
+{id:18,n:'Attaque arrière zone 1 et pipe',p:['R4','P'],t:'attaque',m:15,j:'R4 arrière + passeur + lanceur',niv:3,mat:'Ballons',but:'Avoir une troisième option d\'attaque avec le R4 arrière (en 4-2, il n\'y a que deux attaquants devant).',d:['Le R4 arrière attaque depuis la zone 1, appel derrière la ligne des 3 m','Puis il attaque la pipe (zone 6) au centre','Le passeur alterne avec des passes en 4 et en 3, selon un ordre défini puis librement'],pts:['Impulsion avant la ligne des 3 m, réception où on veut','Passe un peu plus éloignée du filet qu\'à l\'avant'],v:'Lancer de balles plus difficiles au passeur.'},
+{id:19,n:'Bloc du passeur sur le R4 adverse',p:['P','C'],t:'bloc',m:10,j:'Passeur avant + central + attaquants adverses',niv:2,mat:'Ballons',but:'Neutraliser l\'attaquant principal adverse en zone 4.',d:['Les attaquants adverses frappent en 4 sur passe haute','Le passeur en 2 ferme la ligne, le central vient fermer la diagonale','Rotation des attaquants toutes les 6 balles'],pts:['Le passeur se place face à l\'épaule d\'attaque ; s\'il est plus petit, il freine et le central donne la hauteur','Pénétrer les mains de l\'autre côté du filet'],v:'Bloc offensif contre bloc de freinage selon la taille de l\'attaquant.'},
+{id:20,n:'Défense sur attaque coach',p:['L','R4','P'],t:'defense',m:15,j:'3 défenseurs + coach + passeur',niv:2,mat:'Plinth ou chaise, ballons',but:'Défendre des attaques fortes et remonter la balle au centre.',d:['Le coach attaque depuis un plinth en 4','Trois défenseurs en 1, 6 et 5','Objectif : balle défendue haute vers la zone 3 où le passeur attrape','Série de 10 balles par défenseur, rotation'],pts:['Poids du corps vers l\'avant, talons décollés','Défendre devant soi, mains basses','Plonger ou rouler seulement quand nécessaire'],v:'Alterner frappes fortes et balles placées courtes.'},
+{id:21,n:'Le libéro passeur',p:['L','R4'],t:'passe',m:12,j:'Libéro + attaquants + lanceur',niv:2,mat:'Ballons',but:'Quand le passeur défend, le libéro fait la 2e touche.',d:['Le lanceur envoie une balle défendue vers la zone 6','Le libéro va sous la balle derrière la ligne des 3 m','Il passe haute en 4 ou en 2 en manchette ou en passe à deux mains','Les attaquants frappent'],pts:['À deux mains seulement derrière la ligne des 3 m (sinon manchette)','Passe haute et loin du filet pour laisser l\'élan aux attaquants'],v:'Le libéro doit choisir à voix haute l\'attaquant avant de passer.'},
+{id:22,n:'Positionnement défensif selon le bloc',p:['L','R4','P','C'],t:'defense',m:15,j:'6 joueurs + coach',niv:3,mat:'Ballons, plots pour marquer les zones',but:'Défendre dans les couloirs laissés libres par le bloc.',d:['Le coach attaque en 4 depuis un plinth avec deux bloqueurs devant lui','Les défenseurs se placent hors de l\'ombre du bloc','Le libéro en 6 ou 5 selon le système, le défenseur en 1 surveille la ligne','Coach varie : frappe diagonale, ligne, feinte'],pts:['Voir les deux mains de l\'attaquant depuis sa position','Un joueur prend toujours la feinte derrière le bloc'],v:'Faire la même chose avec attaque en 2.'},
+{id:23,n:'Services sur cibles',p:ALL,t:'service',m:10,j:'Tout le groupe',niv:1,mat:'6 cerceaux ou tapis dans les zones adverses',but:'Viser des zones précises.',d:['Chaque joueur sert 3 balles par zone, de la zone 1 à la 6','Compter les cibles atteintes','Changer de type de service sur la dernière série'],pts:['Lancer de balle régulier, dans le bras d\'attaque','Corps orienté vers la cible','Viser 1 et 5, les zones les plus difficiles'],v:'Viser la zone entre deux réceptionneurs.'},
+{id:24,n:'Services sous pression',p:ALL,t:'service',m:8,j:'Tout le groupe',niv:2,mat:'Ballons',but:'Servir juste quand le score compte.',d:['Chaque joueur doit réussir 5 services de suite','Une faute remet le compteur à zéro','Le dernier à finir fait le rangement des ballons'],pts:['Toujours la même routine avant de servir','Après une faute, respirer et reprendre la routine'],v:'Annoncer la zone avant chaque service.'},
+{id:25,n:'Side-out à 6 contre 6',p:ALL,t:'jeu',m:20,j:'12 joueurs',niv:2,mat:'Terrain complet',but:'Travailler la réception-passe-attaque dans les six rotations.',d:['Deux équipes de 6 : l\'équipe A réceptionne toujours, l\'équipe B sert toujours','A gagne un point si elle marque sur sa première attaque','Après 5 points de A, les deux équipes tournent','Après les 6 rotations, A et B échangent les rôles'],pts:['Passeur : varier les cibles selon la qualité de la réception','Central : appeler la courte à chaque réception, même mauvaise'],v:'Compter seulement les points marqués en moins de 2 attaques.'},
+{id:26,n:'Wash : marquer deux fois de suite',p:ALL,t:'jeu',m:20,j:'12 joueurs',niv:3,mat:'Terrain complet',but:'Gagner la réception puis la transition qui suit.',d:['Deux équipes de 6, A et B. B sert sur A, on joue le point','Dès qu\'il se termine, le coach envoie une balle facile à l\'équipe qui l\'a perdu','Une équipe qui gagne les deux échanges marque un « grand point »','Sinon on « lave » : aucun point','Premier à 3 grands points, puis rotation'],pts:['Ne jamais relâcher entre les deux balles','Sur balle facile, reculer et préparer une combinaison'],v:'Le coach envoie la deuxième balle à l\'équipe qui a gagné.'},
+{id:27,n:'Balle facile et contre-attaque',p:ALL,t:'transition',m:15,j:'6 joueurs + coach',niv:2,mat:'Ballons, panier près du coach',but:'Transformer une balle facile en attaque rapide.',d:['Le coach envoie une balle sans danger par-dessus le filet','Toute l\'équipe crie « free », les attaquants avant reculent à la ligne des 3 m','Le libéro ou un défenseur passe au passeur','Le passeur lance une combinaison (courte + extérieur)'],pts:['Recul rapide puis élan pour tous les attaquants','Le passeur indique la combinaison avant le service'],v:'Deux balles faciles de suite : la 2e arrive quand l\'équipe est déséquilibrée.'},
+{id:28,n:'3 contre 3 au filet',p:['P','C','R4'],t:'transition',m:15,j:'Deux équipes de 3 avant',niv:3,mat:'Demi-largeur de terrain, ballons',but:'Bloc, transition, attaque en continu sur la zone avant.',d:['Chaque équipe : un passeur, un central, un ailier','Jeu sur la moitié avant du terrain (jusqu\'à 3 m)','Le coach remet une balle dès que la précédente meurt','Points doubles pour un bloc gagnant'],pts:['Après chaque bloc, le central doit appeler la courte','Le passeur lit le bloc adverse à 1 contre 1'],v:'Limiter les attaques en 4 pour obliger à jouer vite.'},
+{id:29,n:'Triangle réception-passe-attaque',p:['R4','P','C','L'],t:'recep',m:15,j:'Libéro, R4, passeur, central, serveurs',niv:2,mat:'Ballons',but:'Faire tourner l\'enchaînement complet avec des rôles fixes.',d:['Service sur le libéro ou le R4','Passeur en courte au central si la réception est parfaite, sinon en 4','Après l\'attaque, chaque joueur reprend sa place','Toutes les 8 balles, nouvelle rotation du passeur'],pts:['Le passeur annonce « 3 » à voix haute quand la réception est parfaite','Le central part même quand la balle n\'est pas pour lui'],v:'Ajouter le R4 arrière qui attaque en zone 1 ou à la pipe.'},
+{id:30,n:'Match à thème : bonus au centre',p:ALL,t:'jeu',m:20,j:'12 joueurs',niv:2,mat:'Terrain complet',but:'Pousser l\'équipe à utiliser le central.',d:['Match normal en 25 points','Un point gagné sur une attaque centrale vaut 2 points','Un point gagné par bloc vaut 2 points'],pts:['Passeur : chercher le central quand la réception le permet','Les ailiers en recul pour laisser la place'],v:'Bonus sur attaque arrière ou sur défense relancée.'},
+{id:31,n:'Réception de service flottant court',p:['L','R4'],t:'recep',m:10,j:'Réceptionneurs + serveurs',niv:2,mat:'Ballons',but:'Gérer les services courts et flottants qui bougent.',d:['Les serveurs servent flottant entre 3 m et 6 m','Les réceptionneurs commencent reculés et doivent avancer','Objectif : balle sur le passeur sans toucher le filet'],pts:['Avancer en pas chassés, pas en courant à reculons','Plateau stable, les jambes amortissent'],v:'Mélanger services courts et longs sans prévenir.'},
+{id:33,n:'Placements en réception à vide',p:ALL,t:'placement',m:12,j:'6 joueurs',niv:1,mat:'Plots ou coupelles pour marquer les places',but:'Connaître sa place en réception dans les 3 configurations du 4-2 (voir l\'ardoise tactique).',d:['Sans ballon, l\'équipe se place en réception avec le passeur avant en 2 : R4 avant, libéro et R4 arrière en ligne à 5-6 m du filet, passeur et central avant au filet, passeur arrière caché au fond','Au « service ! » du coach, le passeur avant rejoint sa zone de passe et les attaquants prennent leur élan','On tourne : même chose avec le passeur avant en 4, puis en 3','Recommencer les 3 configurations jusqu\'à ce que chacun se place seul'],pts:['Chacun vérifie son voisin de gauche, de droite, de devant et de derrière : pas de faute de position avant le service','En 4-2, les 3 configurations reviennent deux fois (une fois par passeur)','Le passeur avant ne réceptionne jamais'],v:'Le coach annonce une rotation au hasard, l\'équipe a 5 secondes pour se placer.'},
+{id:34,n:'Réception rotation par rotation',p:ALL,t:'recep',m:20,j:'6 joueurs + serveurs',niv:2,mat:'Ballons',but:'Réceptionner et attaquer dans chacune des 6 rotations.',d:['L\'équipe se place en réception (passeur avant en 2)','Les serveurs envoient 5 services, l\'équipe joue réception, passe, attaque','Compter les attaques réussies, puis tourner','Faire les 6 rotations et noter la plus faible'],pts:['Le passeur annonce la combinaison avant le service','Réception mauvaise : passe haute en 4 en sécurité'],v:'10 balles de plus sur la rotation la plus faible.'},
+{id:35,n:'Pénétration du passeur depuis la zone 4',p:['P','C','R4'],t:'placement',m:10,j:'Passeur + central + R4 + lanceur',niv:2,mat:'Ballons',but:'Quand le passeur avant part de la zone 4, traverser vite pour passer en 2-3.',d:['Placement en réception passeur avant en 4 : il se cache au filet à gauche, le central au filet à droite','Au service, le passeur longe le filet jusqu\'en 2-3','Le lanceur envoie une balle de réception, le passeur passe en 4 ou au central','Le central revient de la zone 2 et attaque en 3'],pts:['Le passeur passe devant le central, jamais derrière','Être arrêté et orienté avant que la balle arrive'],v:'Balles de réception un peu courtes pour presser le passeur.'},
+{id:36,n:'Croisée central et R4',p:['C','R4','P'],t:'attaque',m:15,j:'Passeur + central + R4 + lanceur',niv:3,mat:'Ballons',but:'Avec seulement deux attaquants devant en 4-2, créer de la confusion dans le bloc adverse.',d:['Le central appelle la courte devant le passeur','Le R4 croise derrière lui et attaque en décalée (entre 3 et 4)','Le passeur choisit : courte ou décalée','Ajouter le R4 arrière en pipe comme troisième option'],pts:['Le central part en premier, le R4 attend son passage','Les deux attaquants sautent même s\'ils n\'ont pas la balle'],v:'Croisée inversée : le central passe derrière le R4.'},
+{id:37,n:'Défense en 4-2 selon l\'attaque adverse',p:ALL,t:'placement',m:15,j:'6 joueurs + coach',niv:2,mat:'Plinth ou chaise',but:'Savoir où se placer quand l\'adversaire attaque en 4, au centre ou en 2.',d:['Le coach annonce la zone puis attaque depuis un plinth','Attaque en 4 adverse : passeur avant et central au bloc, le R4 avant recule à 3 m côté gauche','Attaque en 2 adverse : R4 avant et central au bloc, le passeur avant recule','Derrière : libéro au fond en 6, R4 arrière et passeur arrière sur les côtés'],pts:['Le joueur avant qui ne bloque pas recule à 3 m et prend les feintes','Personne ne défend dans l\'ombre du bloc'],v:'Le coach ne prévient plus : il faut lire la passe adverse.'},
+{id:38,n:'Lecture du serveur en réception',p:['L','R4'],t:'placement',m:10,j:'Réceptionneurs + serveurs',niv:2,mat:'Ballons',but:'Décaler la ligne de réception selon la position du serveur.',d:['Le serveur se place à gauche, au centre ou à droite de la ligne de fond','Avant chaque service, la ligne de réception se décale vers la trajectoire probable','Le libéro annonce le décalage à voix haute','10 services depuis chaque endroit'],pts:['Le libéro couvre la zone la plus large','Annoncer « out » ou « dedans » sur les balles longues'],v:'Le serveur change de type de service sans prévenir.'},
+{id:32,n:'Défense en 1 contre 1 au filet',p:ALL,t:'defense',m:10,j:'Par 2, un ballon',niv:1,mat:'Ballons',but:'Réactivité et contrôle en défense.',d:['Deux joueurs : un attaquant et un défenseur','L\'attaquant frappe depuis une chaise ou en sautant de l\'autre côté du filet','Le défenseur remonte la balle vers l\'attaquant, qui la récupère et recommence','10 balles puis on échange les rôles'],pts:['Position basse et pieds actifs','Bras bas avant l\'attaque, pas après'],v:'Défenseur dos tourné qui se retourne au signal.'}
+];
+const KEY='coach-volley-v1';
+let S={players:[],teams:[],plan:[],lineups:{},team:''};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')S={...S,...s};else{const old=JSON.parse(localStorage.getItem('volley-plan')||'[]');if(Array.isArray(old))S.plan=old;}}catch(e){}
+S.plan=S.plan.filter(id=>D.some(d=>d.id===id));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const player=id=>S.players.find(p=>p.id===id);
+const teamOf=id=>S.teams.find(t=>t.id===id);
+const badge=p=>`<span class="pb" style="--pc:${POS[p].c}" title="${POS[p].n}">${p==='X'?'Poly':p}</span>`;
+const teamOpts=(sel,none)=>`<option value="">${none}</option>`+S.teams.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.name)} (${t.members.length})</option>`).join('');
+
+/* ---------- navigation ---------- */
+const VIEWS=['exercices','seance','ardoise','equipes'];
+function go(v){if(!VIEWS.includes(v))v='exercices';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v==='ardoise')renderLineup();if(v==='equipes')renderTeams();if(v==='seance')renderPlan();window.scrollTo(0,0);}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(location.hash==='#'+b.dataset.v)go(b.dataset.v);else location.hash=b.dataset.v;});
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+/* ---------- exercices ---------- */
+let sel=new Set(['P','C']),mode='any',theme='';
+const isCombo=d=>d.p.length>=2&&d.p.length<ALL.length;
+function drawCourt(){
+  for(const r of ['front','back'])$(r).innerHTML=SPOTS[r].map(([p,z])=>`<button class="spot" data-p="${p}" style="--pc:${POS[p].c}" aria-pressed="${sel.has(p)}" aria-label="${POS[p].n}, zone ${z}">${p}<small>${POS[p].n.split('-')[0]}</small></button>`).join('');
+  document.querySelectorAll('.spot').forEach(b=>b.onclick=()=>{const p=b.dataset.p;sel.has(p)?sel.delete(p):sel.add(p);renderEx();});
+}
+const match=d=>{if(theme&&d.t!==theme)return false;if(!sel.size)return true;const h=[...sel].filter(p=>d.p.includes(p)).length;return mode==='all'?h===sel.size:h>0;};
+function card(d,inPlan){
+  const added=S.plan.includes(d.id);
+  return `<details class="d"><summary><h3>${esc(d.n)}</h3><span class="min">${d.m} min</span><span class="meta">${d.p.length===ALL.length?'<span class="th">Tous les postes</span>':d.p.map(badge).join('')}<span class="th">${TH[d.t]}</span>${isCombo(d)?'<span class="combo">Combiné</span>':''}<span>${NIV[d.niv]}</span></span></summary>
+  <div class="body"><h4>Objectif</h4><p>${esc(d.but)}</p><h4>Déroulement</h4><ol>${d.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><h4>Points clés à corriger</h4><ul>${d.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>Variante</h4><p>${esc(d.v)}</p>
+  <div class="facts"><div><b>Joueurs</b>${esc(d.j)}</div><div><b>Matériel</b>${esc(d.mat)}</div></div>
+  ${inPlan?'':`<div class="act"><button class="btn ${added?'alt':''}" data-add="${d.id}">${added?'Retirer de la séance':'Ajouter à la séance'}</button></div>`}</div></details>`;
+}
+function renderEx(){
+  drawCourt();
+  $('m-any').setAttribute('aria-pressed',mode==='any');$('m-all').setAttribute('aria-pressed',mode==='all');
+  const sc=d=>[...sel].filter(p=>d.p.includes(p)).length;
+  const list=D.filter(match).sort((a,b)=>sel.size?(sc(b)-sc(a))||(a.p.length===ALL.length)-(b.p.length===ALL.length):0);
+  const names=[...sel].map(p=>POS[p].n);
+  $('sum').innerHTML=`<b>${list.length}</b> exercice${list.length>1?'s':''} ${sel.size?(mode==='all'&&sel.size>1?'qui combinent ':'pour ')+esc(names.join(mode==='all'?' + ':', ')):'au total, tous postes'}${theme?' · '+TH[theme]:''}`;
+  $('themes').innerHTML=[['','Tous les thèmes'],...Object.entries(TH)].map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${theme===k}">${v}</button>`).join('');
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{theme=b.dataset.t;renderEx();});
+  $('list').innerHTML=list.length?list.map(d=>card(d)).join(''):`<div class="empty">Aucun exercice ne combine exactement ces postes avec ce thème. Passe en mode « Au moins un de ces postes » ou retire le thème.</div>`;
+  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const id=+b.dataset.add;S.plan.includes(id)?S.plan=S.plan.filter(x=>x!==id):S.plan.push(id);save();renderEx();const n=document.querySelector(`[data-add="${id}"]`);if(n)n.closest('details').open=true;});
+  $('cnt').textContent=S.plan.length;
+}
+$('m-any').onclick=()=>{mode='any';renderEx();};$('m-all').onclick=()=>{mode='all';renderEx();};$('clear').onclick=()=>{sel.clear();renderEx();};
+
+/* ---------- séance ---------- */
+function renderPlan(){
+  $('cnt').textContent=S.plan.length;
+  $('se-team').innerHTML=teamOpts(S.team,'Aucune équipe choisie');
+  const items=S.plan.map(id=>D.find(d=>d.id===id)),tot=items.reduce((s,d)=>s+d.m,0),by={};
+  items.forEach(d=>by[d.t]=(by[d.t]||0)+d.m);
+  $('tot').textContent=tot+' min';
+  $('bar').innerHTML=Object.entries(by).map(([t,m])=>`<i style="width:${m/tot*100}%;background:${TC[t]}" title="${TH[t]} ${m} min"></i>`).join('');
+  $('barl').innerHTML=Object.entries(by).map(([t,m])=>`<span style="white-space:nowrap"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${TC[t]}"></span> ${TH[t]} ${m}</span>`).join(' &nbsp; ');
+  const tm=teamOf(S.team);let t=0;
+  $('steps').innerHTML=(tm?`<p class="note" style="margin:0">Séance pour <b>${esc(tm.name)}</b> · ${tm.members.length} joueurs : ${tm.members.map(id=>esc(player(id)?.name)).filter(Boolean).join(', ')||'aucun joueur dans l\'équipe'}</p>`:'')+(items.length?items.map((d,i)=>{const s=t;t+=d.m;return `<div class="st"><div class="t">${s}′</div><div>${card(d,true)}<div class="mv"><button class="btn alt sm" data-up="${i}" ${i?'':'disabled'}>Monter</button><button class="btn alt sm" data-dn="${i}" ${i<items.length-1?'':'disabled'}>Descendre</button><button class="btn alt sm" data-rm="${i}">Retirer</button></div></div></div>`}).join('')+`<div class="st"><div class="t">${t}′</div><p class="note">Fin de séance : 5 min d'étirements et retour au calme.</p></div>`:`<div class="empty">Séance vide. Ajoute des exercices depuis l'onglet Exercices, ou choisis des postes puis appuie sur « Générer ».</div>`);
+  const sw=(i,j)=>{[S.plan[i],S.plan[j]]=[S.plan[j],S.plan[i]];save();renderPlan();};
+  document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>sw(+b.dataset.up,+b.dataset.up-1));
+  document.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>sw(+b.dataset.dn,+b.dataset.dn+1));
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.plan.splice(+b.dataset.rm,1);save();renderPlan();});
+}
+$('se-team').onchange=e=>{S.team=e.target.value;save();renderPlan();};
+$('gen').onclick=()=>{
+  const dur=+$('dur').value,ps=sel.size?[...sel]:ALL,out=[];let tot=0;
+  const used=new Set(),fits=d=>d&&!used.has(d.id)&&tot+d.m<=dur,add=d=>{if(fits(d)){out.push(d.id);used.add(d.id);tot+=d.m;}};
+  const score=d=>ps.filter(p=>d.p.includes(p)).length;
+  add(D.find(d=>d.id===2));add(D.find(d=>d.id===1));
+  const tech=D.filter(d=>d.p.length<=2&&score(d)>0&&!['jeu','echauf'].includes(d.t));
+  ps.forEach(p=>add(tech.find(d=>d.p.includes(p)&&fits(d))));
+  const combo=D.filter(d=>d.p.length>=3&&d.p.length<ALL.length&&score(d)>0).sort((a,b)=>score(b)-score(a));
+  const game=D.filter(d=>d.t==='jeu'&&d.p.length===ALL.length),reserve=Math.min(...game.map(d=>d.m));
+  for(const d of combo)if(tot+d.m<=dur-reserve)add(d);
+  add(game.find(fits));
+  for(const d of [...combo,...tech,D.find(x=>x.id===23)])if(dur-tot>=8)add(d);
+  S.plan=out;save();renderPlan();
+  $('gnote').textContent=`Séance générée pour ${ps.map(p=>POS[p].n).join(', ')} : ${tot} min sur ${dur}.`;
+};
+$('reset').onclick=()=>{S.plan=[];save();renderPlan();};
+
+/* ---------- ardoise ---------- */
+const AP={Pa:{l:'P',c:'#c48a00',f:1,n:'Passeur avant',pos:'P'},R4a:{l:'R4',c:'#d4552b',f:1,n:'R4 avant',pos:'R4'},C:{l:'C',c:'#b0306a',f:1,n:'Central',pos:'C'},Pb:{l:'P',c:'#c48a00',f:0,n:'Passeur arrière',pos:'P'},L:{l:'L',c:'#2f8a4b',f:0,n:'Libéro',pos:'L'},R4b:{l:'R4',c:'#d4552b',f:0,n:'R4 arrière',pos:'R4'}};
+const KEYS=Object.keys(AP),TARGET=[6,.9];
+const D2={R4a:[1.6,.5],C:[2.5,.5],Pa:[7.3,3.4],Pb:[.9,5.6],L:[4.2,8.2],R4b:[7.8,6.2]};
+const D3={C:[4.4,.5],Pa:[5.3,.5],R4a:[1.6,3.2],R4b:[7.8,6],L:[4.5,8.2],Pb:[1.2,6]};
+const D4={Pa:[7.4,.5],C:[6.5,.5],R4a:[1.8,3.4],R4b:[8.2,5.6],L:[4.8,8.2],Pb:[1.2,6.2]};
+const PRE={
+ r2:{g:'rec',b:'Passeur avant en 2',ball:[4.5,-4.2],pos:{Pa:[7,1],C:[4.5,1.2],R4a:[1.5,5.2],Pb:[.8,8.3],L:[4.5,6],R4b:[7.5,6]},after:{Pa:TARGET,C:[4.5,2.7],R4a:[.6,3.6]},t:'Réception, passeur avant en zone 2',b2:['Ligne de 3 réceptionneurs : R4 avant à gauche, libéro au centre, R4 arrière à droite, à 5-6 m du filet.','Le passeur avant reste collé au filet en 2, il ne réceptionne jamais.','Le central reste au filet devant le libéro, prêt pour la courte.','Le passeur arrière se cache au fond en 5.','Après le service, le passeur avant avance vers sa zone de passe (entre 2 et 3).']},
+ r4:{g:'rec',b:'Passeur avant en 4',ball:[4.5,-4.2],pos:{Pa:[1.2,1],R4a:[4.5,5.4],C:[7.8,1.2],L:[1.5,6.2],R4b:[6.8,6.6],Pb:[8.4,8.3]},after:{Pa:TARGET,C:[4.5,2.7],R4a:[.6,3.6]},t:'Réception, passeur avant en zone 4',b2:['Le passeur avant se cache au filet à gauche, le central au filet à droite (zone 2).','Réception : libéro à gauche, R4 avant au centre, R4 arrière à droite.','Jusqu\'au service, le R4 avant (zone 3) reste devant le R4 arrière (zone 6).','Après le service, le passeur longe le filet jusqu\'en 2-3, en passant devant le central.','Le central revient en 3, le R4 avant part prendre son élan en 4.']},
+ r3:{g:'rec',b:'Passeur avant en 3',ball:[4.5,-4.2],pos:{C:[1,1.2],Pa:[4.5,1],R4a:[4.9,5.3],L:[7.6,6.4],R4b:[1.5,6],Pb:[3.8,8.3]},after:{Pa:TARGET,C:[4.5,2.7],R4a:[.6,3.6]},t:'Réception, passeur avant en zone 3',b2:['Le central est au filet en 4, le passeur avant au filet en 3.','Réception : R4 arrière à gauche, R4 avant au centre, libéro à droite.','Le R4 avant (zone 2) reste à droite du passeur et devant le libéro jusqu\'au service.','Après le service : le passeur file en zone de passe, le central passe en 3, le R4 avant traverse vers la zone 4.']},
+ d4:{g:'def',b:'Attaque en 4 adverse',ball:[8.1,-.7],pos:D4,t:'Défense sur attaque en zone 4 adverse',b2:['Bloc à deux : le passeur avant (en 2) ferme la ligne, le central vient fermer contre lui.','Le R4 avant ne bloque pas : il recule à 3 m côté gauche et prend feintes et diagonale courte.','R4 arrière sur la ligne en 1, passeur arrière sur la diagonale longue en 5, libéro au fond en 6.']},
+ d3:{g:'def',b:'Attaque au centre adverse',ball:[4.5,-.7],pos:D3,t:'Défense sur attaque au centre',b2:['Le central bloque face à l\'attaquant, le passeur avant l\'aide.','Le R4 avant recule et couvre la feinte côté gauche.','Les trois arrière défendent hors de l\'ombre du bloc, le libéro au fond.']},
+ d2:{g:'def',b:'Attaque en 2 adverse',ball:[1,-.7],pos:D2,t:'Défense sur attaque en zone 2 adverse',b2:['Bloc à deux : le R4 avant ferme la ligne, le central ferme contre lui.','Le passeur avant ne bloque pas : il recule à droite, prêt à passer la contre-attaque.','Passeur arrière sur la ligne en 5, libéro au fond, R4 arrière sur la diagonale en 1.']},
+ cov:{g:'oth',b:'Couverture de notre attaque en 4',ball:[1.2,-.2],pos:{R4a:[1.2,.7],C:[2.6,2.2],Pa:[3.4,1.6],Pb:[1.3,3.2],L:[3.2,5.4],R4b:[6.4,5.6]},t:'Couverture de notre attaque en 4',b2:['Notre R4 avant attaque en 4 : si la balle revient du bloc, il faut la rattraper.','Trois joueurs près de l\'attaquant (central, passeur avant, passeur arrière), bas sur les jambes.','Deux joueurs plus loin (libéro, R4 arrière) pour les balles longues.','On regarde le bloc adverse, pas notre attaquant.']},
+ free:{g:'oth',b:'Balle facile adverse',ball:[4.5,-4],pos:{R4a:[1,3.8],C:[4.5,3.8],Pa:TARGET,Pb:[1.5,6.5],L:[4.5,6.5],R4b:[7.5,6.5]},t:'Balle facile adverse (« free »)',b2:['On crie « free » : les attaquants avant reculent à la ligne des 3 m pour avoir de l\'élan.','Le passeur avant file directement en zone de passe.','Les trois arrière se mettent en réception, le libéro prend la balle de préférence.','On en profite pour lancer une combinaison (courte + extérieur).']}
+};
+let pos={},ball=[0,0],amode='auto',cur='d4',pen=false,arrows=[],drag=null;
+const el={},nmEl={},svg=$('svg');
+function build(){
+  const h=[];
+  h.push(`<rect x="0" y="-5.5" width="9" height="5.5" fill="#d9752f"/><rect x="0" y="0" width="9" height="9" fill="#e9823a"/><g stroke="#fff" stroke-width=".08" fill="none"><rect x="0" y="-5.5" width="9" height="14.5"/><line x1="0" y1="3" x2="9" y2="3"/><line x1="0" y1="-3" x2="9" y2="-3"/></g><line x1="-.6" y1="0" x2="9.6" y2="0" stroke="#fff" stroke-width=".22"/><line x1="-.6" y1="0" x2="9.6" y2="0" stroke="#1a1a1a" stroke-width=".1" stroke-dasharray=".12 .12"/>`);
+  [['4',1.5,1.8],['3',4.5,1.8],['2',7.5,1.8],['5',1.5,6.3],['6',4.5,6.3],['1',7.5,6.3]].forEach(([z,x,y])=>h.push(`<text x="${x}" y="${y}" font-size="1.3" fill="#fff" fill-opacity=".22" text-anchor="middle" font-family="Barlow Condensed" font-weight="800">${z}</text>`));
+  [['Zone 2 adv.',1.5],['Zone 3 adv.',4.5],['Zone 4 adv.',7.5]].forEach(([t,x])=>h.push(`<text x="${x}" y="-1.4" font-size=".42" fill="#fff" fill-opacity=".8" text-anchor="middle" font-family="Barlow">${t}</text>`));
+  h.push(`<text x=".3" y="-4.8" font-size=".5" fill="#fff" fill-opacity=".85" font-family="Barlow" font-weight="600">Adversaire</text><text x="4.5" y="10.2" font-size=".5" fill="#fff" fill-opacity=".85" text-anchor="middle" font-family="Barlow" font-weight="600">Notre équipe</text>`);
+  h.push(`<polygon id="shadow" fill="#10243a" fill-opacity=".28"/><g id="draw"></g><g id="arr"></g><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd23f"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>`);
+  KEYS.forEach(k=>{const p=AP[k];h.push(`<g class="tok" id="t-${k}" data-k="${k}" tabindex="0" role="button" aria-label="${p.n}"><ellipse cx=".08" cy=".55" rx=".6" ry=".18" fill="#000" fill-opacity=".2"/><circle r=".62" fill="${p.c}" stroke="${p.f?'#1a1a1a':'#fff'}" stroke-width="${p.f?'.05':'.16'}" stroke-opacity="${p.f?.35:1}"/><text y=".19" font-size="${p.l.length>1?.48:.58}" fill="#fff" text-anchor="middle" font-family="Barlow Condensed" font-weight="800">${p.l}</text><text id="nm-${k}" y="1.12" font-size=".42" fill="#fff" text-anchor="middle" font-family="Barlow" font-weight="600" stroke="#10243a" stroke-width=".12" paint-order="stroke"></text></g>`)});
+  h.push(`<g class="tok" id="t-ball" data-k="ball" tabindex="0" role="button" aria-label="Ballon"><circle r=".9" fill="#fff" fill-opacity="0"/><circle r=".36" fill="#ffd23f" stroke="#1f3f8a" stroke-width=".06"/><path d="M-.36 0Q0 -.2 .36 0M0 -.36Q-.18 0 0 .36M-.22 -.28Q.1 -.05 .2 .3" fill="none" stroke="#1f3f8a" stroke-width=".05"/></g>`);
+  svg.innerHTML=h.join('');
+  KEYS.concat('ball').forEach(k=>el[k]=$('t-'+k));KEYS.forEach(k=>nmEl[k]=$('nm-'+k));
+}
+function place(k,x,y){(k==='ball'?ball:pos[k]).splice(0,2,x,y);el[k].style.transform=`translate(${x}px,${y}px)`;}
+function drawAll(){KEYS.forEach(k=>place(k,...pos[k]));place('ball',...ball);shadow();drawArrows();}
+function shadow(){
+  const s=$('shadow'),[bx,by]=ball,bl=KEYS.filter(k=>pos[k][1]<.9);
+  if(by>=-.1||by<-3||!bl.length){s.setAttribute('points','');return;}
+  const xs=bl.map(k=>pos[k][0]),a=Math.min(...xs)-.55,b=Math.max(...xs)+.55,f=(9-by)/(-by);
+  s.setAttribute('points',`${a},0 ${b},0 ${bx+(b-bx)*f},9 ${bx+(a-bx)*f},9`);
+}
+function drawArrows(){$('arr').innerHTML=arrows.map(([k,[x,y]])=>{const [a,b]=pos[k],d=Math.hypot(x-a,y-b);if(d<.9)return '';const ux=(x-a)/d,uy=(y-b)/d;return `<line x1="${a+ux*.7}" y1="${b+uy*.7}" x2="${x}" y2="${y}" stroke="#ffd23f" stroke-width=".11" stroke-dasharray=".25 .18" marker-end="url(#ah)"/>`}).join('');}
+const lerp=(A,B,t)=>{const o={};KEYS.forEach(k=>o[k]=[A[k][0]+(B[k][0]-A[k][0])*t,A[k][1]+(B[k][1]-A[k][1])*t]);return o;};
+const nameOf=k=>{const lu=S.lineups[S.team]||{},p=player(lu[k]);return p?p.name.split(' ')[0]:''};
+const who2=k=>{const n=nameOf(k);return n?`<b>${esc(n)}</b> (${AP[k].n.toLowerCase().replace('r4','R4')})`:`<b>${AP[k].n.replace(/^./,c=>c.toLowerCase()).replace('r4','R4')}</b>`;};
+function explain(t,items){$('ex-t').textContent=t;$('ex-b').innerHTML='<ul>'+items.map(x=>`<li>${x}</li>`).join('')+'</ul>';}
+function auto(){
+  const [bx,by]=ball;arrows=[];
+  if(by<-3){const p=PRE[cur.startsWith('r')?cur:'r2'];pos=JSON.parse(JSON.stringify(p.pos));explain(p.t,['Ballon loin chez l\'adversaire (service) : l\'équipe se met en réception.',...p.b2]);arrows=Object.entries(p.after);}
+  else if(by<0){const x=Math.max(1,Math.min(8,bx));pos=x<4.5?lerp(D2,D3,(x-1)/3.5):lerp(D3,D4,(x-4.5)/3.5);const z=x<2.75?'d2':x<6.25?'d3':'d4';explain(PRE[z].t,['L\'attaquant adverse frappe à l\'endroit du ballon : déplace-le le long du filet pour voir le bloc et la défense suivre.',...PRE[z].b2]);}
+  else{
+    const base={R4a:[1.5,5.2],L:[4.5,6],R4b:[7.5,6],Pb:[1.2,8],C:[4.5,1.4]};
+    const cand=by<2.5?['L','R4a','R4b','Pb','C']:['L','R4a','R4b','Pb'],dist=k=>Math.hypot(base[k][0]-bx,base[k][1]-by)*(k==='L'?.85:1);
+    const w=cand.reduce((m,k)=>dist(k)<dist(m)?k:m,cand[0]),home={Pa:TARGET,R4a:[.6,3.6],C:[4.5,2.7],R4b:[6.2,6],L:[4.5,7.2],Pb:[1.8,7]},n={...home};
+    const near=Math.hypot(bx-TARGET[0],by-TARGET[1])<1.2&&by<2;
+    if(near)n.Pa=[bx+.3,by+.5];else{if(w==='Pb')n.L=[3,7.2];if(w==='L')n.Pb=[3,7.2];n[w]=[Math.max(-.5,Math.min(9.5,bx)),Math.max(.6,by+.85)];}
+    KEYS.forEach(k=>pos[k]=[...n[k]]);
+    explain('La balle arrive chez nous',[near?'Balle directement sur la zone de passe : le passeur avant la joue.':`Balle pour ${who2(w)}, le plus proche : il appelle « j'ai » et remonte la balle vers la zone de passe.`,`${who2('Pa')} ne prend jamais la première touche : il file en zone de passe (entre 2 et 3, près du filet).`,'Le central prépare la courte en 3, le R4 avant prend son élan en 4, le R4 arrière prépare la pipe.','Les autres arrière restent en couverture.']);
+  }
+  drawAll();
+}
+function preset(id){cur=id;const p=PRE[id];ball=[...p.ball];pos=JSON.parse(JSON.stringify(p.pos));arrows=p.after?Object.entries(p.after):[];explain(p.t,p.b2);$('play').disabled=!p.after;drawAll();marks();}
+function marks(){document.querySelectorAll('[data-pre]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pre===cur));$('a-auto').setAttribute('aria-pressed',amode==='auto');$('a-free').setAttribute('aria-pressed',amode==='free');$('pen').setAttribute('aria-pressed',pen);}
+const pt=e=>{const m=svg.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [Math.max(-1.3,Math.min(10.3,p.x)),Math.max(-5.3,Math.min(10.8,p.y))];};
+svg.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.tok');
+  if(g){drag={k:g.dataset.k};g.classList.add('nt');svg.setPointerCapture(e.pointerId);e.preventDefault();return;}
+  if(pen){const [x,y]=pt(e),n=document.createElementNS(NS,'polyline');[['fill','none'],['stroke','#fff'],['stroke-width','.12'],['stroke-linecap','round'],['marker-end','url(#ahw)']].forEach(([a,v])=>n.setAttribute(a,v));$('draw').appendChild(n);drag={pen:[[x,y]],node:n};svg.setPointerCapture(e.pointerId);}
+});
+svg.addEventListener('pointermove',e=>{
+  if(!drag)return;const [x,y]=pt(e);
+  if(drag.pen){drag.pen.push([x,y]);drag.node.setAttribute('points',drag.pen.map(p=>p.join(',')).join(' '));return;}
+  if(drag.k==='ball'){place('ball',x,y);if(amode==='auto')auto();else shadow();}
+  else{if(amode==='auto'){amode='free';marks();}arrows=[];place(drag.k,x,y);shadow();drawArrows();}
+});
+const up=()=>{if(drag&&drag.k)el[drag.k].classList.remove('nt');drag=null;};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+document.addEventListener('keydown',e=>{const g=document.activeElement;if(!g||!g.classList||!g.classList.contains('tok'))return;const d={ArrowLeft:[-.3,0],ArrowRight:[.3,0],ArrowUp:[0,-.3],ArrowDown:[0,.3]}[e.key];if(!d)return;e.preventDefault();const k=g.dataset.k,c=k==='ball'?ball:pos[k];place(k,c[0]+d[0],c[1]+d[1]);if(k==='ball'&&amode==='auto')auto();else shadow();});
+Object.entries(PRE).forEach(([id,p])=>{const b=document.createElement('button');b.className='b';b.dataset.pre=id;b.textContent=p.b;b.onclick=()=>preset(id);$('g-'+p.g).appendChild(b);});
+$('a-auto').onclick=()=>{amode='auto';marks();auto();};$('a-free').onclick=()=>{amode='free';marks();};
+$('pen').onclick=()=>{pen=!pen;marks();};$('wipe').onclick=()=>{$('draw').innerHTML='';};
+$('play').onclick=()=>{const p=PRE[cur];if(!p.after)return;Object.entries(p.after).forEach(([k,v])=>pos[k]=[...v]);arrows=[];ball=[4.5,4.5];drawAll();explain('Après le service : chacun rejoint son poste',['Le passeur avant est en zone de passe, le central prêt pour la courte, le R4 avant en élan à l\'extérieur.','Glisse maintenant le ballon dans notre terrain pour voir qui doit le prendre.']);amode='auto';marks();};
+$('legend').innerHTML=[['#c48a00','Passeur'],['#d4552b','R4'],['#b0306a','Central'],['#2f8a4b','Libéro']].map(([c,n])=>`<span><i class="dot" style="background:${c}"></i>${n}</span>`).join('')+'<span><i class="dot ring" style="background:#8a97a6"></i>Cerclé blanc = joueur arrière</span>';
+function autoLineup(t){const lu={},used=new Set();const pick=ps=>{const m=t.members.map(player).filter(p=>p&&!used.has(p.id)&&ps.includes(p.pos));if(m[0]){used.add(m[0].id);return m[0].id;}return '';};KEYS.forEach(k=>lu[k]=pick([AP[k].pos]));KEYS.forEach(k=>{if(!lu[k])lu[k]=pick(['X','P','R4','C','L']);});return lu;}
+function renderLineup(){
+  $('ar-team').innerHTML=teamOpts(S.team,'Sans noms (rôles seulement)');
+  const t=teamOf(S.team);
+  if(t&&!S.lineups[t.id]){S.lineups[t.id]=autoLineup(t);save();}
+  const lu=t?S.lineups[t.id]:{};
+  $('lineup').innerHTML=t?KEYS.map(k=>`<label>${AP[k].n}<select data-lu="${k}"><option value="">—</option>${t.members.map(player).filter(Boolean).map(p=>`<option value="${p.id}" ${lu[k]===p.id?'selected':''}>${esc(p.name)} (${p.pos==='X'?'Poly':p.pos})</option>`).join('')}</select></label>`).join('')+`<div style="grid-column:1/-1" class="act"><button class="btn alt sm" id="lu-auto">Placer automatiquement selon les postes</button></div>`:`<p class="note" style="grid-column:1/-1">Choisis une équipe pour afficher les prénoms sur le terrain. Les équipes se créent dans l'onglet Équipes.</p>`;
+  document.querySelectorAll('[data-lu]').forEach(s=>s.onchange=()=>{S.lineups[t.id][s.dataset.lu]=s.value;save();names();});
+  if(t)$('lu-auto').onclick=()=>{S.lineups[t.id]=autoLineup(t);save();renderLineup();};
+  names();
+}
+function names(){KEYS.forEach(k=>nmEl[k].textContent=nameOf(k).slice(0,12));}
+$('ar-team').onchange=e=>{S.team=e.target.value;save();renderLineup();};
+
+/* ---------- équipes ---------- */
+let editing='',confirmDel='',draft=null;
+const posOrder={P:0,C:1,R4:2,L:3,X:4};
+function renderTeams(){
+  const ps=[...S.players].sort((a,b)=>posOrder[a.pos]-posOrder[b.pos]||a.name.localeCompare(b.name));
+  $('pcount').textContent=`(${S.players.length})`;
+  $('plist').innerHTML=ps.length?ps.map(p=>`<div class="prow"><span class="num">${p.num===''||p.num==null?'–':esc(p.num)}</span><span><span class="nm">${esc(p.name)}</span> ${badge(p.pos)}<br><span class="note" style="margin:0">${S.teams.filter(t=>t.members.includes(p.id)).map(t=>esc(t.name)).join(', ')||'Dans aucune équipe'}</span></span><span class="mv" style="margin:0"><button class="btn alt sm" data-ed="${p.id}">Modifier</button><button class="btn sm ${confirmDel===p.id?'danger':'alt'}" data-del="${p.id}">${confirmDel===p.id?'Confirmer':'Supprimer'}</button></span></div>`).join(''):`<div class="empty">Aucun joueur pour l'instant. Ajoute tes joueurs avec le formulaire, ou <button class="btn alt sm" id="demo">charge un exemple</button> pour essayer.</div>`;
+  if($('demo'))$('demo').onclick=demo;
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const p=player(b.dataset.ed);editing=p.id;$('p-name').value=p.name;$('p-num').value=p.num??'';$('p-pos').value=p.pos;$('p-save').textContent='Enregistrer';$('p-name').focus();});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;if(confirmDel!==id){confirmDel=id;renderTeams();return;}S.players=S.players.filter(p=>p.id!==id);S.teams.forEach(t=>t.members=t.members.filter(m=>m!==id));confirmDel='';save();renderTeams();});
+  $('tlist').innerHTML=S.teams.length?S.teams.map(t=>`<details class="team" ${t.open?'open':''} data-tid="${t.id}"><summary><b>${esc(t.name)}</b><span class="tag ${t.type==='tr'?'tr':''}">${t.type==='tr'?'Entraînement':'Club'}</span><span class="tag">${t.members.length} joueurs</span></summary><div class="checks">${ps.map(p=>`<label><input type="checkbox" data-mem="${t.id}" value="${p.id}" ${t.members.includes(p.id)?'checked':''}>${esc(p.name)} ${badge(p.pos)}</label>`).join('')||'<p class="note">Ajoute d\'abord des joueurs.</p>'}</div><div class="act" style="padding:0 14px 12px;margin:0"><input data-ren="${t.id}" value="${esc(t.name)}" aria-label="Renommer" style="width:auto;flex:1"><button class="btn sm ${confirmDel===t.id?'danger':'alt'}" data-tdel="${t.id}">${confirmDel===t.id?'Confirmer la suppression':'Supprimer l\'équipe'}</button></div></details>`).join(''):`<p class="note">Crée tes équipes du club (par exemple tes 4 équipes) puis coche leurs joueurs.</p>`;
+  document.querySelectorAll('details.team').forEach(d=>d.ontoggle=()=>{const t=teamOf(d.dataset.tid);if(t)t.open=d.open;});
+  document.querySelectorAll('[data-mem]').forEach(c=>c.onchange=()=>{const t=teamOf(c.dataset.mem);c.checked?t.members.push(c.value):t.members=t.members.filter(m=>m!==c.value);delete S.lineups[t.id];save();renderTeams();});
+  document.querySelectorAll('[data-ren]').forEach(i=>i.onchange=()=>{const t=teamOf(i.dataset.ren);if(i.value.trim()){t.name=i.value.trim();save();renderTeams();}});
+  document.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{const id=b.dataset.tdel;if(confirmDel!==id){confirmDel=id;renderTeams();return;}S.teams=S.teams.filter(t=>t.id!==id);delete S.lineups[id];if(S.team===id)S.team='';confirmDel='';save();renderTeams();});
+  const src=$('g-src').value;
+  $('g-src').innerHTML=teamOpts(src,'Tous les joueurs');
+  renderPres();
+}
+function renderPres(){
+  const t=teamOf($('g-src').value),pool=(t?t.members.map(player).filter(Boolean):S.players);
+  $('g-pres').innerHTML=pool.length?pool.map(p=>`<label><input type="checkbox" class="pres" value="${p.id}" checked>${esc(p.name)} ${badge(p.pos)}</label>`).join(''):'<p class="note">Aucun joueur.</p>';
+}
+$('g-src').onchange=renderPres;
+$('pform').onsubmit=e=>{e.preventDefault();const name=$('p-name').value.trim();if(!name)return;const v={name,num:$('p-num').value,pos:$('p-pos').value};if(editing){Object.assign(player(editing),v);editing='';$('p-save').textContent='Ajouter';}else S.players.push({id:uid(),...v});$('p-name').value='';$('p-num').value='';save();renderTeams();$('p-name').focus();};
+$('tform').onsubmit=e=>{e.preventDefault();const name=$('t-name').value.trim();if(!name)return;S.teams.push({id:uid(),name,type:$('t-type').value,members:[],open:true});$('t-name').value='';save();renderTeams();};
+$('g-go').onclick=()=>{
+  const ids=[...document.querySelectorAll('.pres:checked')].map(c=>c.value),n=+$('g-n').value;
+  if(ids.length<n){$('g-res').innerHTML='<p class="note">Pas assez de présents pour faire ces équipes.</p>';return;}
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const teams=Array.from({length:n},()=>[]),ps=ids.map(player);
+  ['P','C','R4','L','X'].forEach(po=>shuffle(ps.filter(p=>p.pos===po)).forEach(p=>{const cnt=t=>t.filter(x=>x.pos===po).length,m=Math.min(...teams.map(cnt)),cands=teams.filter(t=>cnt(t)===m),mm=Math.min(...cands.map(t=>t.length));shuffle(cands.filter(t=>t.length===mm))[0].push(p);}));
+  draft=teams;
+  $('g-res').innerHTML=teams.map((t,i)=>`<div><h3>Équipe ${'ABCD'[i]} · ${t.length}</h3>${t.map(p=>`<p>${badge(p.pos)} ${esc(p.name)}</p>`).join('')}</div>`).join('');
+  $('g-keep').hidden=false;
+};
+$('g-keep').onclick=()=>{if(!draft)return;const d=new Date().toLocaleDateString('fr-FR');draft.forEach((t,i)=>S.teams.push({id:uid(),name:`Entraînement ${'ABCD'[i]} (${d})`,type:'tr',members:t.map(p=>p.id)}));draft=null;$('g-keep').hidden=true;$('g-res').innerHTML='<p class="note">Équipes enregistrées dans la liste des équipes.</p>';save();renderTeams();};
+function demo(){
+  const names=[['Léa Martin',4,'P'],['Inès Petit',9,'P'],['Camille Roux',7,'R4'],['Sarah Blanc',11,'R4'],['Manon Garnier',14,'R4'],['Julie Faure',3,'R4'],['Chloé Morel',12,'C'],['Emma Girard',15,'C'],['Zoé Lambert',1,'L'],['Nina Bonnet',6,'X']];
+  const ids=names.map(([name,num,pos])=>{const id=uid()+num;S.players.push({id,name:name+' (exemple)',num,pos});return id;});
+  S.teams.push({id:uid(),name:'Équipe exemple',type:'club',members:ids.slice(0,9),open:true});save();renderTeams();
+}
+/* sauvegarde */
+const dump=()=>JSON.stringify({app:'coach-volley',v:1,players:S.players,teams:S.teams,plan:S.plan,lineups:S.lineups},null,1);
+$('x-exp').onclick=()=>{const s=dump();$('x-txt').value=s;$('x-dl').href='data:application/json;charset=utf-8,'+encodeURIComponent(s);$('x-msg').textContent='Sauvegarde prête : copie le texte ou télécharge le fichier.';};
+$('x-copy').onclick=async()=>{const s=$('x-txt').value||dump();$('x-txt').value=s;try{await navigator.clipboard.writeText(s);$('x-msg').textContent='Texte copié.';}catch(e){$('x-txt').select();$('x-msg').textContent='Sélectionne le texte et copie-le.';}};
+$('x-dl').onclick=()=>{$('x-dl').href='data:application/json;charset=utf-8,'+encodeURIComponent(dump());};
+function load(txt){try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.players)||!Array.isArray(o.teams))throw 0;S.players=o.players;S.teams=o.teams;S.plan=(o.plan||[]).filter(id=>D.some(d=>d.id===id));S.lineups=o.lineups||{};S.team='';save();renderTeams();renderEx();$('x-msg').textContent=`Importé : ${S.players.length} joueurs, ${S.teams.length} équipes.`;}catch(e){$('x-msg').textContent='Ce texte n\'est pas une sauvegarde Coach volley.';}}
+$('x-imp').onclick=()=>load($('x-txt').value);
+$('x-file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('x-txt').value=t;load(t);});};
+
+if(/claude/.test(location.hostname)){$('x-dl').hidden=true;}
+build();preset('d4');amode='auto';marks();renderEx();go(location.hash.slice(1)||'exercices');
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
+}
+</script>
+
+</body>
+</html>

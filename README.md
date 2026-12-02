@@ -1,0 +1,18 @@
+# Coach volley
+
+Application web pour l'entraîneur de volley (système 4-2), installable sur tablette et utilisable sans internet.
+
+- **Exercices** : 38 exercices filtrables par poste (passeur, R4, central, libéro) et par thème, dont des exercices combinés.
+- **Séance** : construire ou générer une séance (60, 90 ou 120 min) avec minutage.
+- **Ardoise** : terrain tactique où l'on déplace joueurs et ballon ; en mode « Le ballon guide l'équipe », l'équipe se replace en temps réel (réception, défense, couverture).
+- **Équipes** : liste des joueurs, équipes du club, équipes d'entraînement équilibrées, sauvegarde/import.
+
+Les données (joueurs, équipes, séances) restent sur l'appareil (stockage du navigateur). Utiliser « Sauvegarde » pour les transférer.
+
+## Mettre l'appli en ligne (GitHub Pages)
+
+1. Settings → Pages → Source : « Deploy from a branch », branche `main`, dossier `/ (root)`.
+2. L'adresse sera `https://<compte>.github.io/coach-volley/`.
+3. Sur la tablette, ouvrir cette adresse puis « Ajouter à l'écran d'accueil » (iPad : Safari → Partager ; Android : Chrome → menu → Installer).
+
+Après une modification, changer `VERSION` dans `sw.js` pour que les tablettes récupèrent la nouvelle version.
