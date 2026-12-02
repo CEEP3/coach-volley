@@ -121,8 +121,12 @@ textarea{min-height:110px;font:13px ui-monospace,monospace}
 .dot{width:18px;height:18px;border-radius:50%;display:inline-block}
 .ring{box-shadow:inset 0 0 0 3px #fff,0 0 0 1px #0003}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
-.form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.8fr) minmax(0,1.3fr) auto;gap:8px;align-items:end}
+.form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.3fr) auto;gap:8px;align-items:end}
 .form label{margin-top:0}
+.lv{white-space:nowrap;display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--chip);border:1px solid var(--line);font:600 13px Barlow,sans-serif;margin-left:4px}
+.lvsel{width:auto;min-height:36px;padding:4px 6px;margin:0}
+.cmp{border-collapse:collapse;font-size:14px;width:100%}
+.cmp th,.cmp td{border-top:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
 .prow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .num{font:800 22px "Barlow Condensed",sans-serif;text-align:center;color:var(--mut)}
 .prow .nm{font-weight:600}
@@ -271,6 +275,7 @@ a{color:var(--blue)}
       <form class="form" id="pform">
         <label class="wide">Prénom et nom<input id="p-name" autocomplete="off" required></label>
         <label>Numéro<input id="p-num" type="number" min="0" max="99" inputmode="numeric"></label>
+        <label>Niveau /10<select id="p-lvl"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label>
         <label>Poste<select id="p-pos"><option value="P">Passeur</option><option value="R4">R4</option><option value="C">Central</option><option value="L">Libéro</option><option value="X">Polyvalent</option></select></label>
         <button class="btn" id="p-save">Ajouter</button>
       </form>
@@ -288,7 +293,7 @@ a{color:var(--blue)}
       </div>
       <div class="panel" style="margin-top:16px">
         <h2>Équipes d'entraînement équilibrées</h2>
-        <p class="note">Coche les présents : l'appli répartit les passeurs, centraux, R4 et libéros de façon équilibrée.</p>
+        <p class="note">Coche les présents : l'appli répartit les postes (passeurs, centraux, R4, libéros), puis équilibre le niveau global de chaque équipe et le niveau poste par poste, pour qu'un R4 fort ne se retrouve pas face à un R4 débutant.</p>
         <label for="g-src">Joueurs de</label><select id="g-src"></select>
         <div class="checks" id="g-pres" style="padding:10px 0 0"></div>
         <div class="act"><select id="g-n" style="width:auto"><option value="2">2 équipes</option><option value="3">3 équipes</option><option value="4">4 équipes</option></select><button class="btn" id="g-go">Répartir</button><button class="btn alt" id="g-keep" hidden>Enregistrer ces équipes</button></div>
@@ -736,9 +741,10 @@ const posOrder={P:0,C:1,R4:2,L:3,X:4};
 function renderTeams(){
   const ps=[...S.players].sort((a,b)=>posOrder[a.pos]-posOrder[b.pos]||a.name.localeCompare(b.name));
   $('pcount').textContent=`(${S.players.length})`;
-  $('plist').innerHTML=ps.length?ps.map(p=>`<div class="prow"><span class="num">${p.num===''||p.num==null?'–':esc(p.num)}</span><span><span class="nm">${esc(p.name)}</span> ${badge(p.pos)}<br><span class="note" style="margin:0">${S.teams.filter(t=>t.members.includes(p.id)).map(t=>esc(t.name)).join(', ')||'Dans aucune équipe'}</span></span><span class="mv" style="margin:0"><button class="btn alt sm" data-ed="${p.id}">Modifier</button><button class="btn sm ${confirmDel===p.id?'danger':'alt'}" data-del="${p.id}">${confirmDel===p.id?'Confirmer':'Supprimer'}</button></span></div>`).join(''):`<div class="empty">Aucun joueur pour l'instant. Ajoute tes joueurs avec le formulaire, ou <button class="btn alt sm" id="demo">charge un exemple</button> pour essayer.</div>`;
+  $('plist').innerHTML=ps.length?ps.map(p=>`<div class="prow"><span class="num">${p.num===''||p.num==null?'–':esc(p.num)}</span><span><span class="nm">${esc(p.name)}</span> ${badge(p.pos)}<br><span class="note" style="margin:0">${S.teams.filter(t=>t.members.includes(p.id)).map(t=>esc(t.name)).join(', ')||'Dans aucune équipe'}</span></span><span class="mv" style="margin:0;align-items:center"><label style="margin:0;display:flex;align-items:center;gap:4px">Niv.<select class="lvsel" data-lvl="${p.id}" aria-label="Niveau de ${esc(p.name)}">${[...Array(11)].map((_,i)=>`<option ${LV(p)===i?'selected':''}>${i}</option>`).join('')}</select></label><button class="btn alt sm" data-ed="${p.id}">Modifier</button><button class="btn sm ${confirmDel===p.id?'danger':'alt'}" data-del="${p.id}">${confirmDel===p.id?'Confirmer':'Supprimer'}</button></span></div>`).join(''):`<div class="empty">Aucun joueur pour l'instant. Ajoute tes joueurs avec le formulaire, ou <button class="btn alt sm" id="demo">charge un exemple</button> pour essayer.</div>`;
   if($('demo'))$('demo').onclick=demo;
-  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const p=player(b.dataset.ed);editing=p.id;$('p-name').value=p.name;$('p-num').value=p.num??'';$('p-pos').value=p.pos;$('p-save').textContent='Enregistrer';$('p-name').focus();});
+  document.querySelectorAll('[data-lvl]').forEach(sl=>sl.onchange=()=>{player(sl.dataset.lvl).lvl=+sl.value;save();});
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const p=player(b.dataset.ed);editing=p.id;$('p-name').value=p.name;$('p-num').value=p.num??'';$('p-pos').value=p.pos;$('p-lvl').value=LV(p);$('p-save').textContent='Enregistrer';$('p-name').focus();});
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;if(confirmDel!==id){confirmDel=id;renderTeams();return;}S.players=S.players.filter(p=>p.id!==id);S.teams.forEach(t=>t.members=t.members.filter(m=>m!==id));confirmDel='';save();renderTeams();});
   $('tlist').innerHTML=S.teams.length?S.teams.map(t=>`<details class="team" ${t.open?'open':''} data-tid="${t.id}"><summary><b>${esc(t.name)}</b><span class="tag ${t.type==='tr'?'tr':''}">${t.type==='tr'?'Entraînement':'Club'}</span><span class="tag">${t.members.length} joueurs</span></summary><div class="checks">${ps.map(p=>`<label><input type="checkbox" data-mem="${t.id}" value="${p.id}" ${t.members.includes(p.id)?'checked':''}>${esc(p.name)} ${badge(p.pos)}</label>`).join('')||'<p class="note">Ajoute d\'abord des joueurs.</p>'}</div><div class="act" style="padding:0 14px 12px;margin:0"><input data-ren="${t.id}" value="${esc(t.name)}" aria-label="Renommer" style="width:auto;flex:1"><button class="btn sm ${confirmDel===t.id?'danger':'alt'}" data-tdel="${t.id}">${confirmDel===t.id?'Confirmer la suppression':'Supprimer l\'équipe'}</button></div></details>`).join(''):`<p class="note">Crée tes équipes du club (par exemple tes 4 équipes) puis coche leurs joueurs.</p>`;
   document.querySelectorAll('details.team').forEach(d=>d.ontoggle=()=>{const t=teamOf(d.dataset.tid);if(t)t.open=d.open;});
@@ -751,25 +757,68 @@ function renderTeams(){
 }
 function renderPres(){
   const t=teamOf($('g-src').value),pool=(t?t.members.map(player).filter(Boolean):S.players);
-  $('g-pres').innerHTML=pool.length?pool.map(p=>`<label><input type="checkbox" class="pres" value="${p.id}" checked>${esc(p.name)} ${badge(p.pos)}</label>`).join(''):'<p class="note">Aucun joueur.</p>';
+  $('g-pres').innerHTML=pool.length?pool.map(p=>`<label><input type="checkbox" class="pres" value="${p.id}" checked>${esc(p.name)} ${badge(p.pos)}<span class="lv">${LV(p)}</span></label>`).join(''):'<p class="note">Aucun joueur.</p>';
 }
 $('g-src').onchange=renderPres;
-$('pform').onsubmit=e=>{e.preventDefault();const name=$('p-name').value.trim();if(!name)return;const v={name,num:$('p-num').value,pos:$('p-pos').value};if(editing){Object.assign(player(editing),v);editing='';$('p-save').textContent='Ajouter';}else S.players.push({id:uid(),...v});$('p-name').value='';$('p-num').value='';save();renderTeams();$('p-name').focus();};
+$('pform').onsubmit=e=>{e.preventDefault();const name=$('p-name').value.trim();if(!name)return;const v={name,num:$('p-num').value,pos:$('p-pos').value,lvl:+$('p-lvl').value};if(editing){Object.assign(player(editing),v);editing='';$('p-save').textContent='Ajouter';}else S.players.push({id:uid(),...v});$('p-name').value='';$('p-num').value='';$('p-lvl').value='5';save();renderTeams();$('p-name').focus();};
 $('tform').onsubmit=e=>{e.preventDefault();const name=$('t-name').value.trim();if(!name)return;S.teams.push({id:uid(),name,type:$('t-type').value,members:[],open:true});$('t-name').value='';save();renderTeams();};
 $('g-go').onclick=()=>{
   const ids=[...document.querySelectorAll('.pres:checked')].map(c=>c.value),n=+$('g-n').value;
-  if(ids.length<n){$('g-res').innerHTML='<p class="note">Pas assez de présents pour faire ces équipes.</p>';return;}
-  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-  const teams=Array.from({length:n},()=>[]),ps=ids.map(player);
-  ['P','C','R4','L','X'].forEach(po=>shuffle(ps.filter(p=>p.pos===po)).forEach(p=>{const cnt=t=>t.filter(x=>x.pos===po).length,m=Math.min(...teams.map(cnt)),cands=teams.filter(t=>cnt(t)===m),mm=Math.min(...cands.map(t=>t.length));shuffle(cands.filter(t=>t.length===mm))[0].push(p);}));
-  draft=teams;
-  $('g-res').innerHTML=teams.map((t,i)=>`<div><h3>Équipe ${'ABCD'[i]} · ${t.length}</h3>${t.map(p=>`<p>${badge(p.pos)} ${esc(p.name)}</p>`).join('')}</div>`).join('');
-  $('g-keep').hidden=false;
+  if(ids.length<n){$('g-res').innerHTML='<p class="note">Pas assez de présents pour faire ces équipes.</p>';$('g-keep').hidden=true;return;}
+  const ps=ids.map(player).filter(Boolean);
+  draft=balance(ps,n);
+  showDraft();
 };
+/* répartition équilibrée : postes, puis niveau global, puis niveau poste par poste */
+const LV=p=>p.lvl==null||p.lvl===''?5:+p.lvl;
+const ORDER=['P','C','R4','L','X'];
+function cost(teams){
+  const n=teams.length,avg=teams.reduce((s,t)=>s+t.length,0)/n;
+  const tot=teams.map(t=>t.reduce((s,p)=>s+LV(p),0)/Math.max(1,t.length)*avg);
+  let c=(Math.max(...tot)-Math.min(...tot))**2*2;
+  tot.forEach(v=>{const m=tot.reduce((a,b)=>a+b,0)/n;c+=(v-m)**2;});
+  ORDER.forEach(po=>{const s=teams.map(t=>t.filter(p=>p.pos===po).reduce((a,p)=>a+LV(p),0));c+=(Math.max(...s)-Math.min(...s))**2*1.2;
+    const best=teams.map(t=>Math.max(-1,...t.filter(p=>p.pos===po).map(LV)));if(best.every(b=>b>=0))c+=(Math.max(...best)-Math.min(...best))**2*.6;});
+  return c;
+}
+function balance(ps,n){
+  let best=null,bestC=Infinity,cands=[];
+  for(let r=0;r<60;r++){
+    const teams=Array.from({length:n},()=>[]);
+    ORDER.forEach(po=>{
+      const g=ps.filter(p=>p.pos===po).map(p=>({p,k:LV(p)+Math.random()*1.5})).sort((a,b)=>b.k-a.k).map(o=>o.p);
+      g.forEach(p=>{const cnt=t=>t.filter(x=>x.pos===po).length,sum=t=>t.reduce((s,x)=>s+LV(x),0);
+        const m=Math.min(...teams.map(cnt)),c1=teams.filter(t=>cnt(t)===m),ms=Math.min(...c1.map(t=>t.length)),c2=c1.filter(t=>t.length===ms);
+        c2.sort((a,b)=>sum(a)-sum(b)||Math.random()-.5)[0].push(p);});
+    });
+    let c=cost(teams),improved=true;
+    while(improved){improved=false;
+      for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let i=0;i<teams[a].length;i++)for(let j=0;j<teams[b].length;j++){
+        const pa=teams[a][i],pb=teams[b][j];
+        if(pa.pos!==pb.pos&&pa.pos!=='X'&&pb.pos!=='X')continue;
+        teams[a][i]=pb;teams[b][j]=pa;const c2=cost(teams);
+        if(c2<c-1e-9){c=c2;improved=true;}else{teams[a][i]=pa;teams[b][j]=pb;}
+      }}
+    cands.push({teams:teams.map(t=>[...t]),c});
+    if(c<bestC){bestC=c;best=teams;}
+  }
+  const ok=cands.filter(x=>x.c<=bestC+0.5);
+  const pick=ok[Math.floor(Math.random()*ok.length)].teams;
+  return pick.map(t=>t.sort((a,b)=>ORDER.indexOf(a.pos)-ORDER.indexOf(b.pos)||LV(b)-LV(a)));
+}
+const f1=v=>v.toFixed(1).replace('.',',');
+function showDraft(){
+  const t=draft,avgs=t.map(x=>x.reduce((s,p)=>s+LV(p),0)/x.length);
+  const gap=Math.max(...avgs)-Math.min(...avgs);
+  const posLine=ORDER.filter(po=>t.some(x=>x.some(p=>p.pos===po))).map(po=>`<tr><td>${badge(po)}</td>${t.map(x=>{const g=x.filter(p=>p.pos===po);return `<td>${g.length?g.map(LV).join(' + '):'–'}</td>`;}).join('')}</tr>`).join('');
+  $('g-res').innerHTML=t.map((x,i)=>`<div><h3>Équipe ${'ABCD'[i]} · ${x.length}</h3><p class="note" style="margin:0 0 6px">Niveau moyen <b style="color:var(--ink)">${f1(avgs[i])}</b> / 10</p>${x.map(p=>`<p>${badge(p.pos)} ${esc(p.name)} <span class="lv">${LV(p)}</span></p>`).join('')}</div>`).join('')
+   +`<div style="grid-column:1/-1"><p style="margin:0 0 6px"><b>Écart de niveau moyen : ${f1(gap)}</b> ${gap<=.5?'· très équilibré':gap<=1?'· équilibré':'· difficile de faire mieux avec ces présents'}</p><div class="scroll"><table class="cmp"><thead><tr><th>Poste</th>${t.map((x,i)=>`<th>Équipe ${'ABCD'[i]}</th>`).join('')}</tr></thead><tbody>${posLine}</tbody></table></div><p class="note">Niveaux des joueurs de chaque poste, équipe par équipe. « Répartir » à nouveau propose une autre répartition aussi équilibrée.</p></div>`;
+  $('g-keep').hidden=false;
+}
 $('g-keep').onclick=()=>{if(!draft)return;const d=new Date().toLocaleDateString('fr-FR');draft.forEach((t,i)=>S.teams.push({id:uid(),name:`Entraînement ${'ABCD'[i]} (${d})`,type:'tr',members:t.map(p=>p.id)}));draft=null;$('g-keep').hidden=true;$('g-res').innerHTML='<p class="note">Équipes enregistrées dans la liste des équipes.</p>';save();renderTeams();};
 function demo(){
-  const names=[['Léa Martin',4,'P'],['Inès Petit',9,'P'],['Camille Roux',7,'R4'],['Sarah Blanc',11,'R4'],['Manon Garnier',14,'R4'],['Julie Faure',3,'R4'],['Chloé Morel',12,'C'],['Emma Girard',15,'C'],['Zoé Lambert',1,'L'],['Nina Bonnet',6,'X']];
-  const ids=names.map(([name,num,pos])=>{const id=uid()+num;S.players.push({id,name:name+' (exemple)',num,pos});return id;});
+  const names=[['Léa Martin',4,'P',7],['Inès Petit',9,'P',5],['Camille Roux',7,'R4',8],['Sarah Blanc',11,'R4',6],['Manon Garnier',14,'R4',4],['Julie Faure',3,'R4',2],['Chloé Morel',12,'C',7],['Emma Girard',15,'C',5],['Zoé Lambert',1,'L',6],['Nina Bonnet',6,'X',3],['Lou Robin',8,'R4',9],['Alice Henry',10,'C',3]];
+  const ids=names.map(([name,num,pos,lvl])=>{const id=uid()+num;S.players.push({id,name:name+' (exemple)',num,pos,lvl});return id;});
   S.teams.push({id:uid(),name:'Équipe exemple',type:'club',members:ids.slice(0,9),open:true});save();renderTeams();
 }
 /* sauvegarde */
