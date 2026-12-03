@@ -85,6 +85,17 @@ details.d h3{font-size:22px;font-weight:800}
 .btn.danger{background:#b3261e;color:#fff}
 .btn:disabled{opacity:.45;cursor:default}
 .empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:20px;color:var(--mut)}
+.sh{font-size:30px;font-weight:800}
+.kits{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:14px 0 26px}
+.kit{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.kit h3{font-size:22px;font-weight:800}
+.kit .bar{margin:2px 0}
+.kmeta{margin:0;font-size:14px;color:var(--mut)}
+.kmeta b{color:var(--ink);font:800 18px "Barlow Condensed",sans-serif}
+.kobj{margin:0;font-size:15px}
+.kit summary{cursor:pointer;color:var(--blue);font-size:14px;font-weight:600}
+.klist{margin:4px 0;padding-left:20px;font-size:14px}
+.klist li{margin:2px 0}
 .plan{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .sticky{position:sticky;top:80px}
@@ -204,9 +215,12 @@ a{color:var(--blue)}
   </div></div>
 </section>
 
-<section id="v-seance" class="wrap view" hidden><div class="inner plan">
+<section id="v-seance" class="wrap view" hidden>
+<div class="inner"><h2 class="sh">Séances clés en main</h2><p class="note" style="margin:6px 0 0">Des séances prêtes selon l'objectif de l'entraînement. Charge-en une, puis modifie-la à ta façon, ou enregistre tes propres séances types.</p><div class="kits" id="kits"></div><h2 class="sh">Ma séance</h2></div>
+<div class="inner plan" style="margin-top:12px">
   <aside class="panel sticky">
     <h2>Séance</h2>
+    <p class="note" id="se-nm" style="margin:2px 0 0"></p>
     <label for="se-team">Pour l'équipe</label>
     <select id="se-team"></select>
     <div class="total" id="tot">0 min</div>
@@ -215,6 +229,8 @@ a{color:var(--blue)}
     <label for="dur">Générer une séance (postes choisis dans Exercices)</label>
     <select id="dur"><option value="60">60 minutes</option><option value="90" selected>90 minutes</option><option value="120">120 minutes</option></select>
     <div class="act"><button class="btn" id="gen">Générer</button><button class="btn alt" id="reset">Vider</button></div>
+    <label for="se-save-n">Enregistrer comme séance type</label>
+    <div class="act" style="margin-top:4px"><input id="se-save-n" placeholder="Nom de la séance" autocomplete="off" style="flex:1;width:auto;margin:0"><button class="btn alt" id="se-save">Enregistrer</button></div>
     <p class="note" id="gnote">Échauffement, technique par poste, exercices combinés, puis jeu.</p>
   </aside>
   <div class="steps" id="steps"></div>
@@ -408,14 +424,14 @@ function renderEx(){
   $('themes').innerHTML=[['','Tous les thèmes'],...Object.entries(TH)].map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${theme===k}">${v}</button>`).join('');
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{theme=b.dataset.t;renderEx();});
   $('list').innerHTML=list.length?list.map(d=>card(d)).join(''):`<div class="empty">Aucun exercice ne combine exactement ces postes avec ce thème. Passe en mode « Au moins un de ces postes » ou retire le thème.</div>`;
-  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const id=+b.dataset.add;S.plan.includes(id)?S.plan=S.plan.filter(x=>x!==id):S.plan.push(id);save();renderEx();const n=document.querySelector(`[data-add="${id}"]`);if(n)n.closest('details').open=true;});
+  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const id=+b.dataset.add;S.plan.includes(id)?S.plan=S.plan.filter(x=>x!==id):S.plan.push(id);markMod();save();renderEx();const n=document.querySelector(`[data-add="${id}"]`);if(n)n.closest('details').open=true;});
   $('cnt').textContent=S.plan.length;
 }
 $('m-any').onclick=()=>{mode='any';renderEx();};$('m-all').onclick=()=>{mode='all';renderEx();};$('clear').onclick=()=>{sel.clear();renderEx();};
 
 /* ---------- séance ---------- */
 function renderPlan(){
-  $('cnt').textContent=S.plan.length;
+  $('cnt').textContent=S.plan.length;$('se-nm').textContent=S.plan.length&&S.planName?S.planName:'';renderKits();
   $('se-team').innerHTML=teamOpts(S.team,'Aucune équipe choisie');
   const items=S.plan.map(id=>D.find(d=>d.id===id)),tot=items.reduce((s,d)=>s+d.m,0),by={};
   items.forEach(d=>by[d.t]=(by[d.t]||0)+d.m);
@@ -424,10 +440,10 @@ function renderPlan(){
   $('barl').innerHTML=Object.entries(by).map(([t,m])=>`<span style="white-space:nowrap"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${TC[t]}"></span> ${TH[t]} ${m}</span>`).join(' &nbsp; ');
   const tm=teamOf(S.team);let t=0;
   $('steps').innerHTML=(tm?`<p class="note" style="margin:0">Séance pour <b>${esc(tm.name)}</b> · ${tm.members.length} joueurs : ${tm.members.map(id=>esc(player(id)?.name)).filter(Boolean).join(', ')||'aucun joueur dans l\'équipe'}</p>`:'')+(items.length?items.map((d,i)=>{const s=t;t+=d.m;return `<div class="st"><div class="t">${s}′</div><div>${card(d,true)}<div class="mv"><button class="btn alt sm" data-up="${i}" ${i?'':'disabled'}>Monter</button><button class="btn alt sm" data-dn="${i}" ${i<items.length-1?'':'disabled'}>Descendre</button><button class="btn alt sm" data-rm="${i}">Retirer</button></div></div></div>`}).join('')+`<div class="st"><div class="t">${t}′</div><p class="note">Fin de séance : 5 min d'étirements et retour au calme.</p></div>`:`<div class="empty">Séance vide. Ajoute des exercices depuis l'onglet Exercices, ou choisis des postes puis appuie sur « Générer ».</div>`);
-  const sw=(i,j)=>{[S.plan[i],S.plan[j]]=[S.plan[j],S.plan[i]];save();renderPlan();};
+  const sw=(i,j)=>{[S.plan[i],S.plan[j]]=[S.plan[j],S.plan[i]];markMod();save();renderPlan();};
   document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>sw(+b.dataset.up,+b.dataset.up-1));
   document.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>sw(+b.dataset.dn,+b.dataset.dn+1));
-  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.plan.splice(+b.dataset.rm,1);save();renderPlan();});
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.plan.splice(+b.dataset.rm,1);markMod();save();renderPlan();});
 }
 $('se-team').onchange=e=>{S.team=e.target.value;save();renderPlan();};
 $('gen').onclick=()=>{
@@ -442,10 +458,42 @@ $('gen').onclick=()=>{
   for(const d of combo)if(tot+d.m<=dur-reserve)add(d);
   add(game.find(fits));
   for(const d of [...combo,...tech,D.find(x=>x.id===23)])if(dur-tot>=8)add(d);
-  S.plan=out;save();renderPlan();
+  S.plan=out;S.planName='Séance générée';save();renderPlan();
   $('gnote').textContent=`Séance générée pour ${ps.map(p=>POS[p].n).join(', ')} : ${tot} min sur ${dur}.`;
 };
-$('reset').onclick=()=>{S.plan=[];save();renderPlan();};
+$('reset').onclick=()=>{S.plan=[];S.planName='';save();renderPlan();};
+/* ---------- séances clés en main ---------- */
+const KITS=[
+ {n:'Réception et side-out',niv:'Intermédiaire',pub:'Tous postes · 10 à 14 joueurs',obj:'Stabiliser la réception et marquer dès la première attaque.',ids:[2,1,38,9,31,29,25],pts:['Plateau orienté vers la cible avant l\'impact','Le passeur avant ne réceptionne jamais','Compter les réceptions notées 3 pour suivre les progrès']},
+ {n:'Attaque et combinaisons',niv:'Intermédiaire',pub:'Attaquants + passeurs',obj:'Varier les attaques : extérieur, courte, croisée, et utiliser le central.',ids:[2,1,23,10,13,36,30],pts:['Le central saute avant la passe','Tous les attaquants appellent, même sans recevoir la balle','Ligne avec le poignet, diagonale avec l\'épaule']},
+ {n:'Bloc et défense',niv:'Intermédiaire à confirmé',pub:'Tous postes · 12 joueurs',obj:'Un bloc à deux fermé et une défense placée hors de l\'ombre du bloc.',ids:[2,1,32,14,15,22,26],pts:['Mains en avant au-dessus du filet, pas de trou entre les bloqueurs','Le joueur avant qui ne bloque pas recule à 3 m','Défendre devant soi, poids du corps vers l\'avant']},
+ {n:'Transition et contre-attaque',niv:'Confirmé',pub:'Tous postes · 12 joueurs',obj:'Enchaîner bloc ou défense et contre-attaque sans temps mort.',ids:[2,1,23,16,27,28,26],pts:['Après le bloc, reculer en regardant la balle','Sur balle facile : « free », recul et combinaison','Ne jamais relâcher entre deux balles']},
+ {n:'Placements 4-2 et rotations',niv:'Tous niveaux',pub:'Équipe de 6 + remplaçants',obj:'Que chacun connaisse sa place dans les 6 rotations, en réception et en défense.',ids:[2,1,33,17,35,37,34],pts:['Vérifier ses voisins avant le service : pas de faute de position','Permuter tout de suite après le service','Noter la rotation la plus faible pour la retravailler']},
+ {n:'Spécial passeurs',niv:'Tous niveaux',pub:'Passeurs + 1 lanceur (et quelques attaquants)',obj:'Précision, pénétration, relais et lecture du bloc.',ids:[2,4,5,8,6,7],pts:['Être sous la balle avant qu\'elle arrive','Même posture pour une passe avant ou arrière','Regarder le bloc juste avant le contact']},
+ {n:'Service et réception',niv:'Tous niveaux',pub:'Tous postes · petit ou grand groupe',obj:'Des services ciblés et une ligne de réception solide.',ids:[2,23,24,9,31,38],pts:['Toujours la même routine avant de servir','Viser 1 et 5, et entre deux réceptionneurs','Le libéro couvre la zone la plus large']},
+ {n:'Reprise et fondamentaux',niv:'Débutant',pub:'Début de saison ou nouveaux joueurs',obj:'Revoir les gestes de base et les placements simples, sans intensité excessive.',ids:[2,1,32,23,10,14,33,3],pts:['Qualité du geste avant la vitesse','Corriger un seul point à la fois par joueur','Beaucoup de touches de balle, peu d\'attente']},
+ {n:'Veille de match',niv:'Tous niveaux',pub:'L\'équipe qui joue',obj:'Garder les automatismes et la confiance, sans fatiguer.',ids:[2,1,24,29,30],pts:['Intensité modérée, séance courte','Finir sur une réussite','Rappeler les placements et la stratégie du match']},
+ {n:'Séance express',niv:'Tous niveaux',pub:'Tous postes · créneau court',obj:'L\'essentiel en une heure : service, réception, attaque, transition.',ids:[2,1,24,29,27],pts:['Enchaîner vite les exercices','Préparer le matériel avant la séance']},
+ {n:'Petit effectif (6 à 8)',niv:'Tous niveaux',pub:'6 à 8 joueurs présents',obj:'Beaucoup de touches de balle quand il y a peu de monde.',ids:[2,1,3,10,13,20,28],pts:['Rotations rapides dans les exercices','Le coach joue le rôle de lanceur ou d\'attaquant']},
+ {n:'Séance complète 2 h',niv:'Intermédiaire',pub:'Tous postes · 12 joueurs et plus',obj:'Une séance longue qui touche à tout, du service au 6 contre 6.',ids:[2,1,23,9,10,13,14,27,25],pts:['Prévoir une pause boisson à mi-séance','Finir par le 6 contre 6 pour mettre en jeu']}
+];
+if(!S.mySessions)S.mySessions=[];
+let kitAsk='';
+const kitDur=ids=>ids.reduce((s,id)=>{const d=D.find(x=>x.id===id);return s+(d?d.m:0);},0);
+function kitBar(ids){const by={};ids.forEach(id=>{const d=D.find(x=>x.id===id);if(d)by[d.t]=(by[d.t]||0)+d.m;});const tot=kitDur(ids)||1;return `<div class="bar">${Object.entries(by).map(([t,m])=>`<i style="width:${m/tot*100}%;background:${TC[t]}" title="${TH[t]} ${m} min"></i>`).join('')}</div>`;}
+function renderKits(){
+  const list=[...KITS.map((k,i)=>({...k,key:'k'+i})),...S.mySessions.map(k=>({...k,key:k.id,mine:true}))];
+  $('kits').innerHTML=list.map(k=>{const ids=k.ids.filter(id=>D.some(d=>d.id===id));return `<div class="kit"><h3>${esc(k.n)}</h3><p class="kmeta"><b>${kitDur(ids)} min</b>${k.niv?' · '+esc(k.niv):''}${k.mine?' · <span class="tag tr">Ma séance</span>':''}</p>${kitBar(ids)}${k.obj?`<p class="kobj">${esc(k.obj)}</p>`:''}
+  <details><summary>Voir le contenu (${ids.length} exercices)</summary>${k.pub?`<p class="note" style="margin:6px 0">${esc(k.pub)}</p>`:''}<ol class="klist">${ids.map(id=>{const d=D.find(x=>x.id===id);return `<li>${esc(d.n)} <span class="note">· ${d.m} min</span></li>`;}).join('')}</ol>${k.pts?`<p class="note" style="margin:6px 0 2px"><b>Points clés de la séance</b></p><ul class="klist">${k.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</details>
+  <div class="act" style="margin-top:auto;padding-top:6px"><button class="btn ${kitAsk===k.key?'danger':''}" data-kit="${k.key}">${kitAsk===k.key?'Remplacer ma séance actuelle ?':'Charger cette séance'}</button>${k.mine?`<button class="btn alt sm" data-kdel="${k.key}">Supprimer</button>`:''}</div></div>`;}).join('');
+  document.querySelectorAll('[data-kit]').forEach(b=>b.onclick=()=>{const k=list.find(x=>x.key===b.dataset.kit);
+    if(S.plan.length&&kitAsk!==k.key&&S.plan.join()!==k.ids.join()){kitAsk=k.key;renderKits();return;}
+    kitAsk='';S.plan=k.ids.filter(id=>D.some(d=>d.id===id));S.planName=k.n;save();renderPlan();$('gnote').textContent=`Séance « ${k.n} » chargée. Tu peux la modifier librement.`;$('steps').scrollIntoView({behavior:'smooth',block:'start'});});
+  document.querySelectorAll('[data-kdel]').forEach(b=>b.onclick=()=>{if(kitAsk!=='del'+b.dataset.kdel){kitAsk='del'+b.dataset.kdel;b.textContent='Confirmer';b.classList.add('danger');return;}S.mySessions=S.mySessions.filter(x=>x.id!==b.dataset.kdel);kitAsk='';save();renderKits();});
+}
+const markMod=()=>{if(S.planName&&!S.planName.endsWith(' (modifiée)'))S.planName+=' (modifiée)';};
+$('se-save').onclick=()=>{const n=$('se-save-n').value.trim();if(!S.plan.length){$('gnote').textContent='Ta séance est vide : ajoute des exercices avant de l\'enregistrer.';return;}if(!n){$('se-save-n').focus();$('gnote').textContent='Donne un nom à ta séance type.';return;}S.mySessions.push({id:uid(),n,ids:[...S.plan]});S.planName=n;$('se-save-n').value='';save();renderPlan();$('gnote').textContent=`« ${n} » est enregistrée dans les séances clés en main.`;};
+
 
 /* ---------- ardoise ---------- */
 const AP={Pa:{l:'P',c:'#c48a00',f:1,n:'Passeur avant',pos:'P'},R4a:{l:'R4',c:'#d4552b',f:1,n:'R4 avant',pos:'R4'},C:{l:'C',c:'#b0306a',f:1,n:'Central',pos:'C'},Pb:{l:'P',c:'#c48a00',f:0,n:'Passeur arrière',pos:'P'},L:{l:'L',c:'#2f8a4b',f:0,n:'Libéro',pos:'L'},R4b:{l:'R4',c:'#d4552b',f:0,n:'R4 arrière',pos:'R4'}};
@@ -822,11 +870,11 @@ function demo(){
   S.teams.push({id:uid(),name:'Équipe exemple',type:'club',members:ids.slice(0,9),open:true});save();renderTeams();
 }
 /* sauvegarde */
-const dump=()=>JSON.stringify({app:'coach-volley',v:1,players:S.players,teams:S.teams,plan:S.plan,lineups:S.lineups},null,1);
+const dump=()=>JSON.stringify({app:'coach-volley',v:1,players:S.players,teams:S.teams,plan:S.plan,lineups:S.lineups,mySessions:S.mySessions},null,1);
 $('x-exp').onclick=()=>{const s=dump();$('x-txt').value=s;$('x-dl').href='data:application/json;charset=utf-8,'+encodeURIComponent(s);$('x-msg').textContent='Sauvegarde prête : copie le texte ou télécharge le fichier.';};
 $('x-copy').onclick=async()=>{const s=$('x-txt').value||dump();$('x-txt').value=s;try{await navigator.clipboard.writeText(s);$('x-msg').textContent='Texte copié.';}catch(e){$('x-txt').select();$('x-msg').textContent='Sélectionne le texte et copie-le.';}};
 $('x-dl').onclick=()=>{$('x-dl').href='data:application/json;charset=utf-8,'+encodeURIComponent(dump());};
-function load(txt){try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.players)||!Array.isArray(o.teams))throw 0;S.players=o.players;S.teams=o.teams;S.plan=(o.plan||[]).filter(id=>D.some(d=>d.id===id));S.lineups=o.lineups||{};S.team='';save();renderTeams();renderEx();$('x-msg').textContent=`Importé : ${S.players.length} joueurs, ${S.teams.length} équipes.`;}catch(e){$('x-msg').textContent='Ce texte n\'est pas une sauvegarde Coach volley.';}}
+function load(txt){try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.players)||!Array.isArray(o.teams))throw 0;S.players=o.players;S.teams=o.teams;S.plan=(o.plan||[]).filter(id=>D.some(d=>d.id===id));S.lineups=o.lineups||{};S.mySessions=Array.isArray(o.mySessions)?o.mySessions:S.mySessions;S.team='';save();renderTeams();renderEx();$('x-msg').textContent=`Importé : ${S.players.length} joueurs, ${S.teams.length} équipes.`;}catch(e){$('x-msg').textContent='Ce texte n\'est pas une sauvegarde Coach volley.';}}
 $('x-imp').onclick=()=>load($('x-txt').value);
 $('x-file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('x-txt').value=t;load(t);});};
 
