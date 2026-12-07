@@ -22,13 +22,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Préparer les fichiers du site
-        run: |
-          mkdir -p _site
-          cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png .nojekyll _site/
+      # L'appli est maintenant servie par le serveur CEEP3 : Pages ne publie plus qu'une redirection.
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: pages-redirection
       - id: deployment
         uses: actions/deploy-pages@v4
