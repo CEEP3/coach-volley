@@ -383,6 +383,9 @@ const D=[
 {id:38,n:'Lecture du serveur en réception',p:['L','R4'],t:'placement',m:10,j:'Réceptionneurs + serveurs',niv:2,mat:'Ballons',but:'Décaler la ligne de réception selon la position du serveur.',d:['Le serveur se place à gauche, au centre ou à droite de la ligne de fond','Avant chaque service, la ligne de réception se décale vers la trajectoire probable','Le libéro annonce le décalage à voix haute','10 services depuis chaque endroit'],pts:['Le libéro couvre la zone la plus large','Annoncer « out » ou « dedans » sur les balles longues'],v:'Le serveur change de type de service sans prévenir.'},
 {id:32,n:'Défense en 1 contre 1 au filet',p:ALL,t:'defense',m:10,j:'Par 2, un ballon',niv:1,mat:'Ballons',but:'Réactivité et contrôle en défense.',d:['Deux joueurs : un attaquant et un défenseur','L\'attaquant frappe depuis une chaise ou en sautant de l\'autre côté du filet','Le défenseur remonte la balle vers l\'attaquant, qui la récupère et recommence','10 balles puis on échange les rôles'],pts:['Position basse et pieds actifs','Bras bas avant l\'attaque, pas après'],v:'Défenseur dos tourné qui se retourne au signal.'}
 ];
+/* déménagement depuis ceep3.github.io : les données arrivent dans l'adresse (#ceep3-demenagement=…), jamais envoyées au serveur */
+const DEM=location.hash.startsWith('#ceep3-demenagement=')?location.hash:'';if(DEM)history.replaceState(null,'',location.pathname+location.search);
+async function lireColis(h){try{const m=h.match(/^#ceep3-demenagement=([zj])\.([A-Za-z0-9_-]+)$/);if(!m)return null;const b=atob(m[2].replace(/-/g,'+').replace(/_/g,'/'));const o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);const t=m[1]==='z'?await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).text():new TextDecoder().decode(o);return JSON.parse(t);}catch(e){return null;}}
 const KEY='coach-volley-v1';
 let S={players:[],teams:[],plan:[],lineups:{},team:''};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')S={...S,...s};else{const old=JSON.parse(localStorage.getItem('volley-plan')||'[]');if(Array.isArray(old))S.plan=old;}}catch(e){}
@@ -880,6 +883,7 @@ $('x-file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=
 
 if(/claude/.test(location.hostname)){$('x-dl').hidden=true;}
 build();preset('d4');amode='auto';marks();renderEx();go(location.hash.slice(1)||'exercices');
+if(DEM)(async()=>{const MARQUE='ceep3-demenagement:coach-volley';try{if(localStorage.getItem(MARQUE))return;}catch(e){return;}const o=await lireColis(DEM);if(!o||o.app!=='coach-volley'||!Array.isArray(o.players))return;const vide=!S.players.length&&!S.teams.length&&!S.plan.length&&!(S.mySessions||[]).length;if(vide||confirm('Tes données de l\'ancienne adresse (ceep3.github.io) sont arrivées. Remplacer celles déjà présentes ici ?')){load(JSON.stringify(o));alert(`Tes données ont suivi le déménagement : ${S.players.length} joueurs, ${S.teams.length} équipes.`);}try{localStorage.setItem(MARQUE,'1');}catch(e){}})();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 }
 </script>
