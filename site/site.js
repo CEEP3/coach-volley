@@ -29,6 +29,8 @@ async function api(chemin, corps, avecJeton = true) {
     const msg = champ?.message || j?.message || 'Une erreur est survenue.';
     throw new Error(traduire(msg, champ?.code));
   }
+  // Adresse e-mail changée : PocketBase a fermé les anciennes sessions, le serveur en donne une nouvelle.
+  if (j?.nouveau_jeton && avecJeton && s) session.ecrire({ ...session.lire(), token: j.nouveau_jeton });
   return j;
 }
 function traduire(msg, code) {

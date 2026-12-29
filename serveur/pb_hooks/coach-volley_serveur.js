@@ -99,6 +99,20 @@ function adresseDuCompte(app, uid, email) {
   app.save(u);
 }
 
+// PocketBase invalide toutes les sessions d'un compte dont l'adresse e-mail change (nouvelle « tokenKey »).
+// Les routes qui peuvent changer l'adresse renvoient donc un nouveau jeton (nouveau_jeton), que le site garde :
+// sans ça, l'entraîneur serait déconnecté juste après avoir donné son adresse.
+function avecNouveauJeton(fn) {
+  return (e, app, b) => {
+    const a = compte(e);
+    const avant = a.tokenKey();
+    const res = fn(e, app, b);
+    const u = app.findRecordById('users', a.id);
+    if (u.tokenKey() !== avant) res.nouveau_jeton = u.newAuthToken();
+    return res;
+  };
+}
+
 // ---------- Fondateurs ----------
 // Les 100 premiers comptes qui activent la formule Entraîneur avant la fin du lancement reçoivent une place (1 à 100),
 // dans l'ordre d'activation. Une place perdue (abonnement arrêté) n'est pas redonnée : le compte est simple et vérifiable.
@@ -140,11 +154,11 @@ const F = {
   contact(e, app) {
     return resumeContact(contactDe(app, compte(e).id));
   },
-  contact_maj(e, app, b) {
+  contact_maj: avecNouveauJeton((e, app, b) => {
     const a = compte(e);
-    return enregistrerContact(app, a.id, b.email, b.nouveautes);
-  },
-  choisir(e, app, b) {
+    return { contact: enregistrerContact(app, a.id, b.email, b.nouveautes) };
+  }),
+  choisir: avecNouveauJeton((e, app, b) => {
     const a = compte(e);
     const id = String(b.formule || '');
     const f = FORMULES[id];
@@ -183,7 +197,7 @@ const F = {
     if (r.getString('statut') !== 'annule') placeFondateur(app, r);
     app.save(r);
     return { abonnement: resume(r) };
-  },
+  }),
   annuler(e, app) {
     const a = compte(e);
     const r = abonnementDe(app, a.id);
