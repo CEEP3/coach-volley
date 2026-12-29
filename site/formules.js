@@ -51,16 +51,14 @@ window.FORMULES = [
    "Espace club : le responsable technique invite les entraîneurs par lien",
    "Joueurs classés par équipe, déplacés en un geste",
    "Convocations aux matchs et entraînements : un lien à partager, les joueurs répondent sans compte",
+   "Joueurs du club directement dans l'appli de chaque entraîneur, équipe partagée avec l'adjoint",
+   "Bibliothèque commune : séances, exercices et situations d'ardoise",
+   "Planning de saison partagé : cycles et matchs",
+   "Suivi des séances faites pour le responsable technique",
    "Paiement à la saison, facture au nom de l'association",
    "Petits clubs (moins de 50 licenciés) : 69 € la saison"
   ],
-  "aVenir": [
-   "Bibliothèque de séances et d'exercices commune au club",
-   "Partage d'une équipe entre l'entraîneur et son adjoint",
-   "Planning de saison (cycles, matchs) partagé",
-   "Joueurs du club directement dans l'appli de chaque entraîneur",
-   "Tableau de bord du responsable technique (séances faites)"
-  ],
+  "aVenir": [],
   "misEnAvant": false
  },
  {

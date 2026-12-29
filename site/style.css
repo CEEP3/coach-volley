@@ -399,3 +399,16 @@ label.case input{width:auto;margin-top:4px;flex:none}
 /* case « À vie » de la page gérant */
 label.case{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;cursor:pointer}
 label.case input{width:auto;margin:0}
+
+/* Espace club : entraîneurs d'une équipe, planning, suivi, bibliothèque */
+.cases{display:flex;flex-wrap:wrap;gap:8px 16px}.cases label{display:flex;align-items:center;gap:6px;margin:0;font-weight:600}.cases input{width:auto;margin:0}
+.fenetre .deux{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.planning .mois{margin:22px 0 8px;font-size:1.1rem;text-transform:capitalize}
+.planning .ligne{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid #0001;margin-bottom:8px}
+.planning .ligne.cycle{border-left:6px solid #1f5fa8}.planning .ligne.match{border-left:6px solid #d4552b}.planning .ligne.encours{background:#fff8dc}
+.planning .quand{min-width:120px;font-weight:700}.planning .quoi{flex:1}
+.suivi-chiffres{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:14px 0}
+.suivi-chiffres .carte{padding:14px}.suivi-chiffres b{font-size:1.6rem;display:block}
+.barre-themes{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:6px;background:#0001}.barre-themes i{display:block;height:100%}
+.liste-faites .ligne{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #0001}
+.biblio-groupe h3{margin:22px 0 8px}.biblio-groupe .ligne{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid #0001;margin-bottom:8px}
