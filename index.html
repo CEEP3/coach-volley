@@ -136,7 +136,7 @@ textarea{min-height:110px;font:13px ui-monospace,monospace}
 .board svg{display:block;width:100%;height:100%}
 .tok{cursor:grab;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
 .tok.nt{transition:none}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.sitlist{display:grid;gap:6px;margin-top:8px}.sitrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#ffffff10;border-radius:10px;padding:6px 8px}.sitrow span{flex:1;min-width:120px}.sitrow small{opacity:.7}
 .b{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:9px 14px;font:500 15px Barlow,sans-serif;cursor:pointer;min-height:44px;text-align:left}
 .b[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .b.main{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
@@ -323,6 +323,10 @@ a{color:var(--blue)}
     <h3>Joueurs sur le terrain</h3>
     <select id="ar-team" aria-label="Équipe sur l'ardoise"></select>
     <div class="lineup" id="lineup"></div>
+    <h3>Mes situations</h3>
+    <p class="note" id="sit-note" style="margin:0 0 6px"></p>
+    <div class="seg"><button class="b" id="sit-save">Enregistrer cette situation</button><button class="b" id="sit-img">📷 Image de l'ardoise</button></div>
+    <div id="sit-list" class="sitlist"></div>
     <h3 id="h-rec">Réception (service adverse)</h3>
     <p class="note" id="rot-note" style="margin:0 0 6px"></p>
     <div class="seg" id="g-rec"></div>
@@ -568,7 +572,7 @@ normSys();
 /* Droits de la formule. Sans compte : Découverte. Avec un compte, le serveur les donne (/coachvolley/moi) et l'appli
    les garde (clé coach-volley-droits) pour marcher sans internet au gymnase. Formules payantes : 5-1, équipes du club
    sans limite, synchronisation. Rien de ce qui existe déjà n'est effacé : on empêche seulement d'en ajouter. */
-const CLE_DROITS='coach-volley-droits',DECOUVERTE={formule:'decouverte',cinq_un:false,synchro:false,equipes:1};
+const CLE_DROITS='coach-volley-droits',DECOUVERTE={formule:'decouverte',cinq_un:false,synchro:false,equipes:1,situations:3,image:false};
 function droits(){try{const s=JSON.parse(localStorage.getItem('coachvolley-site-session')||'null'),d=JSON.parse(localStorage.getItem(CLE_DROITS)||'null');if(s&&s.token&&d&&d.user===s.id&&d.droits)return Object.assign({},DECOUVERTE,d.droits);}catch(e){}return DECOUVERTE;}
 const ouvert51=()=>droits().cinq_un;
 const nbClub=()=>S.teams.filter(t=>t.type!=='tr').length;
@@ -793,10 +797,71 @@ function renderPresets(){['rec','def','oth'].forEach(g=>$('g-'+g).innerHTML='');
 renderPresets();
 const sysSet=v=>{if(v==='51'&&!ouvert51()){offre('Le 5-1 (passeur, pointu, les 6 rotations) fait partie des formules payantes : Entraîneur, Club ou Structure. Si tu as une formule ou un code, connecte-toi avec le bouton Compte.');return;}if(S.sys===v)return;S.sys=v;save();setSys();renderPresets();rebuild();renderLineup();legend();if(amode==='auto')auto();else preset(cur[0]==='q'||cur[0]==='r'?recId():cur);marks();};
 $('sys-42').onclick=()=>sysSet('42');$('sys-51').onclick=()=>sysSet('51');
+/* ---- Mes situations : une photo de l'ardoise (système, rotation, adversaire, pions, ballon, dessins),
+   gardée dans S.situations (synchronisée comme les joueurs). Découverte : 3 ; formules payantes : sans limite.
+   Au-delà de la limite, rien n'est effacé : on ne peut plus en ajouter. */
+if(!Array.isArray(S.situations))S.situations=[];
+const copie=o=>JSON.parse(JSON.stringify(o));
+const peutSituation=()=>{const n=droits().situations;return n==null||S.situations.length<n;};
+const traits=()=>[...$('draw').querySelectorAll('polyline')].map(l=>l.getAttribute('points')||'').filter(Boolean).slice(0,60);
+function dessiner(liste){const g=$('draw');g.innerHTML='';(liste||[]).forEach(pts=>{if(typeof pts!=='string'||!/^[-\d., ]*$/.test(pts))return;const n=document.createElementNS(NS,'polyline');[['fill','none'],['stroke','#fff'],['stroke-width','.12'],['stroke-linecap','round'],['marker-end','url(#ahw)'],['points',pts]].forEach(([a,v])=>n.setAttribute(a,v));g.appendChild(n);});}
+function renderSits(){
+  const n=droits().situations,l=S.situations;
+  $('sit-note').textContent=n==null?'Enregistre les placements que tu veux retrouver (sans limite).':`Formule Découverte : ${n} situations enregistrées (tu en as ${l.length}). Sans limite avec une formule payante.`;
+  $('sit-img').textContent=droits().image?'📷 Image de l\'ardoise':'🔒 Image de l\'ardoise';
+  $('sit-list').innerHTML=l.map(x=>`<div class="sitrow"><span><b>${esc(x.nom)}</b><br><small>${x.sys==='51'?'5-1':'4-2'}, rotation ${esc(x.rot)} · ${esc(new Date(x.quand).toLocaleDateString('fr-FR'))}</small></span><button class="btn alt sm" data-sit="${esc(x.id)}">Voir</button><button class="btn sm ${confirmSit===x.id?'danger':'alt'}" data-sitdel="${esc(x.id)}">${confirmSit===x.id?'Confirmer':'Supprimer'}</button></div>`).join('')||'<p class="note">Aucune situation enregistrée pour l\'instant.</p>';
+}
+let confirmSit='';
+$('sit-save').onclick=()=>{
+  if(EX){alert('Reviens d\'abord à l\'ardoise tactique (bouton en haut des options).');return;}
+  if(!peutSituation()){offre(`La formule Découverte garde ${droits().situations} situations. Supprime-en une, ou passe à une formule payante pour en garder sans limite.`);return;}
+  const r=rotNow(),def=`${S.sys==='51'?'5-1':'4-2'}, rotation ${r}`;
+  const nom=(prompt('Nom de la situation (ex. Réception rotation 1 contre Lyon) :',def)||'').trim().slice(0,60);if(!nom)return;
+  S.situations.push({id:uid(),nom,quand:Date.now(),sys:S.sys,rot:r,back:S.back,opp:copie(S.opp),team:S.team||'',pos:copie(pos),ball:[...ball],opos:S.opp.on?copie(opos):{},arrows:copie(arrows),traits:traits(),titre:lastEx?String(lastEx[0]).slice(0,120):''});
+  save();renderSits();
+};
+function voirSit(x){
+  if(x.sys==='51'&&!ouvert51()){offre('Cette situation est en 5-1 : le 5-1 fait partie des formules payantes (Entraîneur, Club, Structure).');return;}
+  if(EX)exitEx(false);
+  S.sys=x.sys==='51'?'51':'42';if(okRot(S.sys,x.rot))S.rot[S.sys]=x.rot;S.back=x.back==='C'?'C':'L';if(x.opp&&typeof x.opp==='object')S.opp=copie(x.opp);
+  if(x.team&&teamOf(x.team))S.team=x.team;
+  save();setBack();setSys();renderPresets();renderORot();rebuild();renderLineup();legend();
+  amode='free';weServe=false;
+  if(KEYS.every(k=>Array.isArray(x.pos&&x.pos[k])))pos=copie(x.pos);
+  if(Array.isArray(x.ball))ball=[...x.ball];
+  if(S.opp.on&&x.opos&&x.opos.z1)opos=copie(x.opos);
+  arrows=Array.isArray(x.arrows)?x.arrows.filter(a=>Array.isArray(a)&&pos[a[0]]):[];
+  dessiner(x.traits);drawAll();
+  explain(x.nom,[x.titre?'Enregistrée depuis : '+esc(x.titre)+'.':'Situation enregistrée.','Mode placement libre : déplace les pions pour la modifier, puis enregistre-la sous un autre nom si tu veux garder les deux.']);
+  $('play').disabled=true;marks();
+}
+$('sit-list').onclick=ev=>{
+  const v=ev.target.closest('[data-sit]'),d=ev.target.closest('[data-sitdel]');
+  if(v){const x=S.situations.find(s=>s.id===v.dataset.sit);if(x){voirSit(x);if(narrow())closeOpts();}return;}
+  if(d){const id=d.dataset.sitdel;if(confirmSit!==id){confirmSit=id;renderSits();return;}S.situations=S.situations.filter(s=>s.id!==id);confirmSit='';save();renderSits();}
+};
+/* image de l'ardoise (PNG) : copie du terrain avec ses couleurs, puis partage ou téléchargement */
+const STYLES=['fill','stroke','stroke-width','stroke-dasharray','stroke-linecap','opacity','fill-opacity','stroke-opacity','font-family','font-size','font-weight','text-anchor','dominant-baseline','transform','display','visibility'];
+async function imageArdoise(){
+  const src=$('svg'),cl=src.cloneNode(true),a=[src,...src.querySelectorAll('*')],b=[cl,...cl.querySelectorAll('*')];
+  a.forEach((e,i)=>{const c=getComputedStyle(e);b[i].setAttribute('style',STYLES.map(k=>`${k}:${c.getPropertyValue(k)}${k==='font-family'?',Arial,sans-serif':''}`).join(';'));});
+  const vb=src.viewBox.baseVal,L=1600,H=Math.round(L*vb.height/vb.width);
+  cl.setAttribute('xmlns','http://www.w3.org/2000/svg');cl.setAttribute('width',L);cl.setAttribute('height',H);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(cl)],{type:'image/svg+xml'}));
+  const img=new Image();await new Promise((ok,ko)=>{img.onload=ok;img.onerror=ko;img.src=url;});
+  const cv=document.createElement('canvas');cv.width=L;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#1f5fa8';x.fillRect(0,0,L,H);x.drawImage(img,0,0,L,H);URL.revokeObjectURL(url);
+  const t=($('ex-t').textContent||'Ardoise').trim();x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H-64,L,64);x.fillStyle='#fff';x.font='600 30px sans-serif';x.fillText(t.slice(0,80)+'  ·  Coach volley',24,H-22);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const nom=(t.replace(/[^\wÀ-ÿ -]+/g,'').trim().slice(0,50)||'ardoise')+'.png';
+  const f=typeof File==='function'?new File([blob],nom,{type:'image/png'}):null;
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:t});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=nom;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove();},1000);
+}
+$('sit-img').onclick=()=>{if(!droits().image){offre('L\'image de l\'ardoise (à envoyer à tes joueurs) fait partie des formules payantes : Entraîneur, Club ou Structure.');return;}imageArdoise().catch(()=>alert('L\'image n\'a pas pu être faite sur cet appareil.'));};
+renderSits();window.renderSits=renderSits;
 function marque51(){const b=$('sys-51');b.textContent=ouvert51()?'5-1 (un passeur, un pointu)':'🔒 5-1 (formules payantes)';}
 marque51();
 /* appelé quand les droits changent (connexion, déconnexion, code utilisé sur le site) */
-window.appliquerDroits=()=>{marque51();if(S.sys==='51'&&!ouvert51())sysSet('42');renderTeams();};
+window.appliquerDroits=()=>{marque51();renderSits();if(S.sys==='51'&&!ouvert51())sysSet('42');renderTeams();};
 function renderORot(){const s=S.opp.sys;$('op-rot-h').hidden=$('op-rot').hidden=s==='c';
   $('op-rot').innerHTML=s==='51'?ROT51.map(r=>`<button class="b" data-or="${r}">${ROTLAB('51',r)}</button>`).join(''):s==='42'?[2,3,4].map(r=>`<button class="b" data-or="${r}">${ROTLAB('42',r)}</button>`).join(''):'';
   document.querySelectorAll('[data-or]').forEach(b=>b.onclick=()=>{S.opp.rot[S.opp.sys]=+b.dataset.or;save();oppRefresh();renderOppLineup();});}
@@ -1061,11 +1126,11 @@ function demo(){
   if(peutEquipe())S.teams.push({id:uid(),name:'Équipe exemple',type:'club',members:ids.slice(0,9),open:true});save();renderTeams();
 }
 /* sauvegarde */
-const dump=()=>JSON.stringify({app:'coach-volley',v:1,players:S.players,teams:S.teams,plan:S.plan,lineups:S.lineups,mySessions:S.mySessions},null,1);
+const dump=()=>JSON.stringify({app:'coach-volley',v:1,players:S.players,teams:S.teams,plan:S.plan,lineups:S.lineups,mySessions:S.mySessions,situations:S.situations},null,1);
 $('x-exp').onclick=()=>{const s=dump();$('x-txt').value=s;$('x-dl').href='data:application/json;charset=utf-8,'+encodeURIComponent(s);$('x-msg').textContent='Sauvegarde prête : copie le texte ou télécharge le fichier.';};
 $('x-copy').onclick=async()=>{const s=$('x-txt').value||dump();$('x-txt').value=s;try{await navigator.clipboard.writeText(s);$('x-msg').textContent='Texte copié.';}catch(e){$('x-txt').select();$('x-msg').textContent='Sélectionne le texte et copie-le.';}};
 $('x-dl').onclick=()=>{$('x-dl').href='data:application/json;charset=utf-8,'+encodeURIComponent(dump());};
-function load(txt){try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.players)||!Array.isArray(o.teams))throw 0;S.players=o.players;S.teams=o.teams;S.plan=(o.plan||[]).filter(id=>D.some(d=>d.id===id));S.lineups=o.lineups||{};S.mySessions=Array.isArray(o.mySessions)?o.mySessions:S.mySessions;S.team='';save();renderTeams();renderEx();$('x-msg').textContent=`Importé : ${S.players.length} joueurs, ${S.teams.length} équipes.`;}catch(e){$('x-msg').textContent='Ce texte n\'est pas une sauvegarde Coach volley.';}}
+function load(txt){try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.players)||!Array.isArray(o.teams))throw 0;S.players=o.players;S.teams=o.teams;S.plan=(o.plan||[]).filter(id=>D.some(d=>d.id===id));S.lineups=o.lineups||{};S.mySessions=Array.isArray(o.mySessions)?o.mySessions:S.mySessions;if(Array.isArray(o.situations))S.situations=o.situations;S.team='';save();if(window.renderSits)renderSits();renderTeams();renderEx();$('x-msg').textContent=`Importé : ${S.players.length} joueurs, ${S.teams.length} équipes.`;}catch(e){$('x-msg').textContent='Ce texte n\'est pas une sauvegarde Coach volley.';}}
 $('x-imp').onclick=()=>load($('x-txt').value);
 $('x-file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('x-txt').value=t;load(t);});};
 
@@ -1081,9 +1146,9 @@ if(DEM)(async()=>{const MARQUE='ceep3-demenagement:coach-volley';try{if(localSto
    tablette est gardé). Avant tout changement de ses données par la synchro, la tablette en garde une copie. */
 (()=>{
 const PB='../pb/api',CLE_SES='coachvolley-site-session',CLE_ETAT='coach-volley-synchro',CLE_COPIES='coach-volley-copies';
-const PAR_ID=['players','teams','mySessions'],PAR_CLE=['lineups','oppLineups'],VALEURS=['plan','planName','back','opp','sys','rot'];
+const PAR_ID=['players','teams','mySessions','situations'],PAR_CLE=['lineups','oppLineups'],VALEURS=['plan','planName','back','opp','sys','rot'];
 const CHAMPS=[...PAR_ID,...PAR_CLE,...VALEURS];
-const VIDE=()=>({players:[],teams:[],mySessions:[],lineups:{},oppLineups:{},plan:[],planName:''});
+const VIDE=()=>({players:[],teams:[],mySessions:[],situations:[],lineups:{},oppLineups:{},plan:[],planName:''});
 const lireJ=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}};
 const ecrireJ=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}};
 const ses={lire:()=>{const s=lireJ(CLE_SES,null);return s&&s.token&&s.id?s:null;},ecrire:s=>ecrireJ(CLE_SES,s)};
@@ -1094,18 +1159,18 @@ const appareil=(()=>{const u=navigator.userAgent;const o=/iPad/.test(u)||(/Macin
 
 /* les données de l'appli qui voyagent (pas l'équipe sélectionnée à l'écran) */
 function donnees(){const d={};CHAMPS.forEach(k=>{if(S[k]!==undefined)d[k]=S[k];});return d;}
-const estVide=d=>!d||(!(d.players||[]).length&&!(d.teams||[]).length&&!(d.mySessions||[]).length&&!(d.plan||[]).length);
+const estVide=d=>!d||(!(d.players||[]).length&&!(d.teams||[]).length&&!(d.mySessions||[]).length&&!(d.situations||[]).length&&!(d.plan||[]).length);
 function appliquer(d){
   const v=VIDE(),backAvant=S.back,sysAvant=canon([S.sys,S.rot,S.opp]);
   CHAMPS.forEach(k=>{if(d[k]!==undefined)S[k]=d[k];else if(k in v)S[k]=v[k];});
-  if(!Array.isArray(S.players))S.players=[];if(!Array.isArray(S.teams))S.teams=[];if(!Array.isArray(S.mySessions))S.mySessions=[];
+  if(!Array.isArray(S.players))S.players=[];if(!Array.isArray(S.teams))S.teams=[];if(!Array.isArray(S.mySessions))S.mySessions=[];if(!Array.isArray(S.situations))S.situations=[];
   if(!Array.isArray(S.plan))S.plan=[];S.plan=S.plan.filter(id=>D.some(x=>x.id===id));
   if(!S.lineups||typeof S.lineups!=='object')S.lineups={};
   if(!S.back)S.back='L';if(!S.opp||typeof S.opp!=='object')S.opp={on:false,sys:'51',lib:true};normSys();
   if(S.team&&!teamOf(S.team))S.team='';
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
   // on redessine ce qui est à l'écran
-  try{renderEx();renderPlan();renderTeams();if(S.back!==backAvant||canon([S.sys,S.rot,S.opp])!==sysAvant){setBack();setSys();renderPresets();renderORot();if(!EX){rebuild();if(amode==='auto')auto();else preset(cur[0]==='q'||cur[0]==='r'?recId():cur);}}renderLineup();marks();legend();}catch(e){console.error(e);}
+  try{renderEx();renderPlan();renderTeams();if(window.renderSits)renderSits();if(S.back!==backAvant||canon([S.sys,S.rot,S.opp])!==sysAvant){setBack();setSys();renderPresets();renderORot();if(!EX){rebuild();if(amode==='auto')auto();else preset(cur[0]==='q'||cur[0]==='r'?recId():cur);}}renderLineup();marks();legend();}catch(e){console.error(e);}
 }
 /* fusion à trois : B = dernière version commune (null = première synchro de cet appareil : on réunit tout) */
 function fusion(B,L,R){

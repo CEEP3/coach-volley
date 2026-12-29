@@ -126,7 +126,7 @@ function formuleEffective(app, uid) {
 // Ce que l'appli ouvre selon la formule (l'appli le garde pour marcher sans internet).
 function droitsDe(formule) {
   const payant = formule !== 'decouverte';
-  return { formule, cinq_un: payant, synchro: payant, equipes: payant ? null : 1 };
+  return { formule, cinq_un: payant, synchro: payant, equipes: payant ? null : 1, situations: payant ? null : 3, image: payant };
 }
 function synchroPermise(app, uid) {
   return formuleEffective(app, uid) !== 'decouverte';
