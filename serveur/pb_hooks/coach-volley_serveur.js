@@ -114,8 +114,21 @@ function avecNouveauJeton(fn) {
   };
 }
 
+// La formule dont le compte profite vraiment : la sienne si elle est ouverte et payante (ou offerte),
+// sinon celle de son club ; « decouverte » sinon. Le gérant a tout, pour montrer l'appli.
+function formuleEffective(app, uid) {
+  if (GERANT.estGerant(app, uid)) return 'structure';
+  const a = resume(aJour(app, abonnementDe(app, uid)));
+  if (a.ouvert && a.formule !== 'decouverte') return a.formule;
+  return CLUB.formuleParLeClub(app, uid) || 'decouverte';
+}
+// Ce que l'appli ouvre selon la formule (l'appli le garde pour marcher sans internet).
+function droitsDe(formule) {
+  const payant = formule !== 'decouverte';
+  return { formule, cinq_un: payant, synchro: payant, equipes: payant ? null : 1 };
+}
 function synchroPermise(app, uid) {
-  return true;
+  return formuleEffective(app, uid) !== 'decouverte';
 }
 const TAILLE_MAX = 1500000;   // caractères de JSON par compte (la collection accepte 2 Mo)
 function donneesDe(app, uid) {
@@ -129,7 +142,7 @@ function etat(r) {
   return { version: r ? r.getInt('version') : 0, appareil: r ? r.getString('appareil') : '', maj: r ? r.getString('updated') : null };
 }
 function verifierSynchro(app, a) {
-  if (!synchroPermise(app, a.id)) throw new ForbiddenError('La synchronisation n\'est pas comprise dans ta formule.');
+  if (!synchroPermise(app, a.id)) throw new ForbiddenError('La synchronisation entre appareils fait partie des formules payantes (Entraîneur, Club, Structure).');
 }
 
 const F = {
@@ -139,7 +152,7 @@ const F = {
   },
   moi(e, app) {
     const a = compte(e);
-    return { pseudo: a.getString('pseudo'), abonnement: resume(aJour(app, abonnementDe(app, a.id))), contact: resumeContact(contactDe(app, a.id)) };
+    return { pseudo: a.getString('pseudo'), abonnement: resume(aJour(app, abonnementDe(app, a.id))), contact: resumeContact(contactDe(app, a.id)), droits: droitsDe(formuleEffective(app, a.id)) };
   },
   contact(e, app) {
     return resumeContact(contactDe(app, compte(e).id));

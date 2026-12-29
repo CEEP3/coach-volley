@@ -12,7 +12,7 @@ window.FORMULES = [
    "Les 38 exercices par poste et par thème, avec fiches complètes",
    "Les 12 séances clés en main et le générateur de séance (60, 90, 120 min)",
    "L'ardoise tactique 4-2 complète : le ballon guide l'équipe en réception, défense et couverture, adversaire affiché",
-   "1 équipe et jusqu'à 14 joueurs, équipes d'entraînement équilibrées",
+   "1 équipe du club et jusqu'à 14 joueurs, équipes d'entraînement équilibrées",
    "Fonctionne sans internet, données gardées sur la tablette, sauvegarde en fichier"
   ],
   "aVenir": [
@@ -32,7 +32,7 @@ window.FORMULES = [
    "Compte Coach volley : données synchronisées sur la tablette, le téléphone et l'ordinateur",
    "Mensuel mis en pause en juillet-août",
    "Toujours utilisable sans internet au gymnase",
-   "Ardoise et replacements en 5-1 : passeur, pointu, libéro, les 6 rotations (ouverte à tous pour l'instant)"
+   "Ardoise et replacements en 5-1 : passeur, pointu, libéro, les 6 rotations"
   ],
   "aVenir": [
    "Situations d'ardoise personnelles illimitées et partage en image ou en lien",
