@@ -227,8 +227,9 @@ a{color:var(--blue)}
       <label>Pseudo<input id="c-pseudo" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false"></label>
       <label>Mot de passe<input id="c-mdp" type="password" autocomplete="new-password"></label>
       <label id="c-bloc-mdp2">Mot de passe, encore une fois<input id="c-mdp2" type="password" autocomplete="new-password"></label>
-      <p class="note" id="c-aide">Pseudo : 3 à 20 caractères (lettres sans accent, chiffres, - ou _). Mot de passe : 6 caractères au moins. Pas d'e-mail. Le même compte sert sur le site de l'appli.</p>
+      <p class="note" id="c-aide">Pseudo : 3 à 20 caractères (lettres sans accent, chiffres, - ou _). Mot de passe : 12 caractères au moins (une petite phrase marche très bien). Le même compte sert sur le site de l'appli, où tu peux ajouter ton adresse e-mail pour pouvoir le changer si tu l'oublies.</p>
       <button class="btn" id="c-go">Créer mon compte</button>
+      <p class="note" id="c-oubli" hidden><a href="site/mot-de-passe.html">Mot de passe oublié ?</a></p>
       <p class="c-msg" id="c-msg" role="status"></p>
     </form>
   </div>
@@ -1121,7 +1122,7 @@ function copier(ici,serveur,raison){
 }
 
 /* appels au serveur ; « horsLigne » = pas d'internet ou serveur éteint (la nuit) */
-const traduire=(m,code)=>code==='validation_not_unique'||/unique/i.test(m)?'Ce pseudo est déjà pris. Choisis-en un autre.':/Failed to authenticate/i.test(m)?'Pseudo ou mot de passe incorrect.':/too many|rate/i.test(m)?'Trop d\'essais d\'un coup. Patiente une minute.':/Invalid format|regex/i.test(m)?'Pseudo : 3 à 20 caractères, lettres sans accent, chiffres, - ou _.':/at least|min/i.test(m)?'Le mot de passe doit faire au moins 6 caractères.':m;
+const traduire=(m,code)=>code==='validation_not_unique'||/unique/i.test(m)?'Ce pseudo est déjà pris. Choisis-en un autre.':/Failed to authenticate/i.test(m)?'Pseudo ou mot de passe incorrect.':/too many|rate/i.test(m)?'Trop d\'essais d\'un coup. Patiente une minute.':/Invalid format|regex/i.test(m)?'Pseudo : 3 à 20 caractères, lettres sans accent, chiffres, - ou _.':/at least|min/i.test(m)?'Le mot de passe doit faire au moins 12 caractères.':m;
 async function api(chemin,corps,jeton=true){
   const s=ses.lire(),h={'Content-Type':'application/json'};if(jeton&&s)h.Authorization=s.token;
   const ac=typeof AbortController==='function'?new AbortController():null,t=setTimeout(()=>ac&&ac.abort(),15000);
@@ -1214,14 +1215,14 @@ function majCompte(){
   $('c-sync').disabled=etat==='encours';
 }
 const cmsg=(t,ok)=>{const m=$('c-msg');m.textContent=t||'';m.className='c-msg'+(t?(ok?' ok':' erreur'):'');};
-function modeEntree(m){mode=m;$('c-t-ins').setAttribute('aria-selected',m==='inscription');$('c-t-con').setAttribute('aria-selected',m==='connexion');$('c-bloc-mdp2').hidden=m==='connexion';$('c-aide').hidden=m==='connexion';$('c-mdp').autocomplete=m==='connexion'?'current-password':'new-password';$('c-go').textContent=m==='connexion'?'Se connecter':'Créer mon compte';cmsg('');}
+function modeEntree(m){mode=m;$('c-t-ins').setAttribute('aria-selected',m==='inscription');$('c-t-con').setAttribute('aria-selected',m==='connexion');$('c-bloc-mdp2').hidden=m==='connexion';$('c-aide').hidden=m==='connexion';$('c-oubli').hidden=m!=='connexion';$('c-mdp').autocomplete=m==='connexion'?'current-password':'new-password';$('c-go').textContent=m==='connexion'?'Se connecter':'Créer mon compte';cmsg('');}
 $('c-t-ins').onclick=()=>modeEntree('inscription');$('c-t-con').onclick=()=>modeEntree('connexion');
 $('c-form').onsubmit=async ev=>{
   ev.preventDefault();
   const pseudo=$('c-pseudo').value.trim(),mdp=$('c-mdp').value;
   if(mode==='inscription'){
     if(!/^[A-Za-z0-9_-]{3,20}$/.test(pseudo))return cmsg('Pseudo : 3 à 20 caractères, lettres sans accent, chiffres, - ou _.');
-    if(mdp.length<6)return cmsg('Le mot de passe doit faire au moins 6 caractères.');
+    if(mdp.length<12)return cmsg('Le mot de passe doit faire au moins 12 caractères (une petite phrase marche très bien).');
     if(mdp!==$('c-mdp2').value)return cmsg('Les deux mots de passe ne sont pas pareils.');
   }else if(!pseudo||!mdp)return cmsg('Indique ton pseudo et ton mot de passe.');
   $('c-go').disabled=true;cmsg(mode==='inscription'?'Création du compte…':'Connexion…',true);
