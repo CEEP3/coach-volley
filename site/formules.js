@@ -71,13 +71,12 @@ window.FORMULES = [
    "Tout Club, entraîneurs et équipes illimités",
    "Accompagnement à la mise en place (import des effectifs, séances du club)",
    "Réponse prioritaire aux demandes d'amélioration",
+   "Statistiques de match au bord du terrain (service, réception, attaque, bloc), bilan par joueur et par set",
+   "Plans de jeu par adversaire, avec les matchs déjà joués contre lui",
+   "Export tableur pour le staff (matchs, joueurs, suivi des séances)",
    "Prix sur devis"
   ],
-  "aVenir": [
-   "Statistiques de match simples (service, réception, attaque, bloc) au bord du terrain",
-   "Plans de jeu par adversaire",
-   "Export des données (tableur) pour le staff"
-  ],
+  "aVenir": [],
   "misEnAvant": false
  }
 ];

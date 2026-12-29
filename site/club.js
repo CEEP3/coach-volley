@@ -216,6 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
     optionsVoir($('#sv-equipe'), 'Toutes les équipes');
     const f = $('#sv-equipe').value, g = D.role === 'gestionnaire';
     $('#sv-qui').textContent = g ? 'Tout le club' : 'Tes séances';
+    $('#sv-csv').classList.toggle('cache', D.club.formule !== 'structure');
     const l = (D.faites || []).filter((x) => !f || x.equipe === f);
     const il30 = Date.now() - 30 * 864e5, recentes = l.filter((x) => new Date(x.quand).getTime() >= il30);
     const th = {}; recentes.forEach((x) => Object.entries(x.themes || {}).forEach(([k, m]) => th[k] = (th[k] || 0) + m));
@@ -234,6 +235,16 @@ document.addEventListener('DOMContentLoaded', () => {
     $$('#sv-liste [data-faite]').forEach((b) => b.onclick = () => { if (confirm('Enlever cette séance du suivi ?')) agir(b, 'seance_faite_supprimer', { id: b.dataset.faite }); });
   }
   $('#sv-equipe').onchange = () => rendreSuivi();
+  // Export en tableur (formule Structure) : CSV pour Excel ou LibreOffice
+  $('#sv-csv').onclick = () => {
+    const f = $('#sv-equipe').value, l = (D.faites || []).filter((x) => !f || x.equipe === f);
+    const c = (v) => { const t = String(v == null ? '' : v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const lignes = [['Date', 'Entraîneur', 'Équipe', 'Séance', 'Durée (min)', ...Object.values(TH).map((t) => t + ' (min)'), 'Exercices']]
+      .concat(l.map((x) => [new Date(x.quand).toLocaleDateString('fr-FR'), x.entraineur, x.equipe ? equipeNom(x.equipe) : '', x.nom, x.duree, ...Object.keys(TH).map((k) => x.themes[k] || ''), x.exercices.join(' / ')]));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + lignes.map((r) => r.map(c).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'suivi des seances.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  };
 
   // ---------- Bibliothèque ----------
   function rendreBiblio() {
