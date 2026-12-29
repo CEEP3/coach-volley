@@ -1,10 +1,10 @@
 # Coach volley
 
-Application web pour l'entraîneur de volley (système 4-2), installable sur tablette et utilisable sans internet.
+Application web pour l'entraîneur de volley (systèmes 4-2 et 5-1), installable sur tablette et utilisable sans internet.
 
 - **Exercices** : 38 exercices filtrables par poste (passeur, R4, central, libéro) et par thème, dont des exercices combinés.
 - **Séance** : construire ou générer une séance (60, 90 ou 120 min) avec minutage.
-- **Ardoise** : terrain tactique où l'on déplace joueurs et ballon ; en mode « Le ballon guide l'équipe », l'équipe se replace en temps réel (réception, défense, couverture).
+- **Ardoise** : terrain tactique où l'on déplace joueurs et ballon ; en mode « Le ballon guide l'équipe », l'équipe se replace en temps réel (réception, défense, couverture, balle facile, notre service). Notre équipe en 4-2 ou en 5-1 (passeur, pointu « Po », 2 R4, 2 centraux, libéro ; 6 rotations, réception à 3 avec pénétration du passeur, placements conformes à la règle de chevauchement). L'adversaire a les mêmes options : système (5-1, 4-2, passe au centre), rotation, libéro ou central, noms ; il réceptionne quand nous servons. Le 5-1 est ouvert à tous pendant le lancement ; pour le réserver plus tard à la formule Entraîneur, il suffit de changer `ouvert51()` dans `index.html`.
 - **Équipes** : liste des joueurs, équipes du club, équipes d'entraînement équilibrées, sauvegarde/import.
 
 ## Le site vitrine (`site/`)
