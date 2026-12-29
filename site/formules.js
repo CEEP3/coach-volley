@@ -32,13 +32,11 @@ window.FORMULES = [
    "Mensuel mis en pause en juillet-août",
    "Toujours utilisable sans internet au gymnase",
    "Ardoise et replacements en 5-1 : passeur, pointu, libéro, les 6 rotations",
-   "Situations d'ardoise personnelles illimitées, image de l'ardoise à envoyer aux joueurs"
-  ],
-  "aVenir": [
-   "Partage d'une situation par lien",
-   "Exercices personnels (créer ses propres fiches)",
+   "Situations d'ardoise personnelles illimitées, en image ou par lien à envoyer aux joueurs (ils l'ouvrent sans compte)",
+   "Exercices personnels : crée tes propres fiches, utilisables dans tes séances",
    "Séance imprimable ou en PDF à partager"
   ],
+  "aVenir": [],
   "misEnAvant": true
  },
  {
