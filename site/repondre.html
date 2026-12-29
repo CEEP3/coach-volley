@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<title>Répondre à une convocation · Coach volley</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1826" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icon-192.png">
+<link rel="preload" href="polices/BarlowCondensed-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/Barlow-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+<script src="repondre.js" defer></script>
+</head>
+<body>
+<main>
+<section class="bloc serre">
+ <div class="cadre repondre">
+  <p id="chargement" class="gris centre">Chargement de la convocation…</p>
+  <div class="message" id="m-erreur" role="alert"></div>
+  <div id="convocation" class="convocation cache">
+   <div class="repere" id="r-type">Convocation</div>
+   <h1 id="r-titre"></h1>
+   <p><b id="r-quand"></b><br><span id="r-lieu"></span></p>
+   <p class="gris" id="r-equipe"></p>
+   <p id="r-note" class="mot-coach cache"></p>
+   <p><span class="statut actif" id="r-presents"></span></p>
+
+   <div id="r-formulaire">
+    <h3 style="margin-top:24px">1. Qui es-tu ?</h3>
+    <div class="noms" id="r-noms" role="group" aria-label="Choisis ton prénom"></div>
+    <p class="indice">Ton nom n'est pas dans la liste ? Demande à ton entraîneur de t'ajouter.</p>
+    <h3 style="margin-top:24px">2. Tu viens ?</h3>
+    <div class="repondre-choix" role="group" aria-label="Ta réponse">
+     <button type="button" data-rep="present" aria-pressed="false">Présent</button>
+     <button type="button" data-rep="peutetre" aria-pressed="false">Peut-être</button>
+     <button type="button" data-rep="absent" aria-pressed="false">Absent</button>
+    </div>
+    <label for="r-mot">Un petit mot pour l'entraîneur (facultatif)</label>
+    <input id="r-mot" maxlength="140" autocomplete="off" placeholder="ex. j'arrive à 18 h 15">
+    <div class="indice">Pas d'information de santé ici : dis-le directement à ton entraîneur.</div>
+    <div class="message" id="m-reponse" role="alert"></div>
+    <button class="bouton jaune grand" style="width:100%;margin-top:18px" id="b-envoyer">Envoyer ma réponse</button>
+   </div>
+   <p id="r-ferme" class="gris cache">Cette convocation est passée : les réponses sont fermées.</p>
+  </div>
+  <p class="indice centre" style="margin-top:22px">Pas besoin de compte. Seul ton entraîneur voit ta réponse et ton mot. <a href="confidentialite.html">Confidentialité</a></p>
+ </div>
+</section>
+</main>
+</body>
+</html>

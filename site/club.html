@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<title>Espace club · Coach volley</title>
+<meta name="description" content="L'espace club de Coach volley : entraîneurs, équipes, joueurs et convocations aux matchs.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1826" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icon-192.png">
+<link rel="preload" href="polices/BarlowCondensed-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/Barlow-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+<script src="club.js" defer></script>
+</head>
+<body>
+<main>
+<section class="bloc serre">
+ <div class="cadre">
+  <p id="chargement" class="gris centre">Chargement de l'espace club…</p>
+  <div class="message" id="m-general" role="alert"></div>
+
+  <!-- Pas connecté -->
+  <div id="vue-connexion" class="cache">
+   <div class="centre"><div class="repere">Espace club</div><h1>L'espace de ton club</h1>
+   <p class="chapeau">Entraîneurs, équipes, joueurs et convocations aux matchs, au même endroit. Connecte-toi avec ton compte Coach volley pour y entrer.</p>
+   <p style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px"><a class="bouton jaune" id="l-connexion" href="compte.html?retour=club.html#connexion">Se connecter</a> <a class="bouton contour" id="l-inscription" href="compte.html?retour=club.html#inscription">Créer un compte</a></p></div>
+  </div>
+
+  <!-- Invitation reçue (club.html#invitation=CODE) -->
+  <div id="vue-invitation" class="cache">
+   <div class="boite centre">
+    <div class="repere">Invitation</div>
+    <h2 id="inv-titre">Rejoindre un club</h2>
+    <p id="inv-texte" class="gris"></p>
+    <button class="bouton jaune" style="width:100%" id="b-rejoindre">Rejoindre le club</button>
+    <div class="message" id="m-invitation" role="alert"></div>
+   </div>
+  </div>
+
+  <!-- Connecté, sans club -->
+  <div id="vue-sans-club" class="cache">
+   <div class="centre"><div class="repere">Espace club</div><h1>Pas encore de club</h1></div>
+   <div class="tableau-bord" style="margin-top:28px">
+    <div class="carte" id="carte-creer">
+     <h3>Créer l'espace de mon club</h3>
+     <div id="creer-ok" class="cache">
+      <p class="gris">Tu deviens le gestionnaire (responsable technique) : tu invites les entraîneurs, et chacun gère joueurs, équipes et convocations.</p>
+      <form id="f-creer"><label for="c-nom">Nom du club</label><input id="c-nom" maxlength="80" placeholder="ex. Volley Club de …">
+      <div class="message" id="m-creer" role="alert"></div>
+      <button class="bouton jaune" style="width:100%;margin-top:18px">Créer le club</button></form>
+     </div>
+     <div id="creer-non" class="cache">
+      <p class="gris">Il faut la formule <b>Club</b> (10 entraîneurs, 15 équipes) ou <b>Structure</b> (sans limite). Pendant le lancement, elles sont gratuites jusqu'au 31 août 2027.</p>
+      <p><a class="bouton plein" href="compte.html?formule=club&amp;per=saison#abonnement">Choisir la formule Club</a></p>
+     </div>
+    </div>
+    <div class="carte">
+     <h3>J'ai reçu une invitation</h3>
+     <p class="gris">Le gestionnaire de ton club t'a envoyé un lien ou un code : ouvre le lien, ou colle-le ici.</p>
+     <form id="f-code"><label for="c-code">Lien ou code d'invitation</label><input id="c-code" autocomplete="off" spellcheck="false">
+     <div class="message" id="m-code" role="alert"></div>
+     <button class="bouton plein" style="width:100%;margin-top:18px">Continuer</button></form>
+    </div>
+   </div>
+  </div>
+
+  <!-- Le club -->
+  <div id="vue-club" class="cache">
+   <div class="club-tete">
+    <div>
+     <div class="repere">Espace club</div>
+     <h1 id="club-nom"></h1>
+     <p id="club-statut" class="gris"></p>
+    </div>
+    <a class="bouton jaune grand" href="../">Ouvrir l'application <span class="fleche">→</span></a>
+   </div>
+   <div class="message" id="m-club" role="alert"></div>
+
+   <div class="onglets club-onglets" role="tablist">
+    <button role="tab" data-onglet="joueurs" aria-selected="true">Joueurs</button>
+    <button role="tab" data-onglet="evenements" aria-selected="false">Convocations</button>
+    <button role="tab" data-onglet="entraineurs" aria-selected="false">Entraîneurs</button>
+    <button role="tab" data-onglet="reglages" aria-selected="false">Le club</button>
+   </div>
+
+   <section data-panneau="joueurs">
+    <div class="barre">
+     <button class="bouton plein" id="b-joueur">+ Joueur</button>
+     <button class="bouton contour" id="b-equipe">+ Équipe</button>
+     <span class="gris" id="compte-equipes"></span>
+    </div>
+    <p class="indice">Pour changer un joueur d'équipe : « Déplacer vers… », ou fais-le glisser sur une autre équipe (souris).</p>
+    <div class="equipes" id="equipes"></div>
+   </section>
+
+   <section data-panneau="evenements" class="cache">
+    <div class="barre">
+     <button class="bouton plein" id="b-evenement">+ Match, entraînement ou autre</button>
+    </div>
+    <p class="indice">Chaque convocation a son lien : partage-le dans le groupe de l'équipe (WhatsApp, SMS…). Les joueurs répondent sans compte, en choisissant leur prénom.</p>
+    <div id="evenements" class="liste-evenements"></div>
+   </section>
+
+   <section data-panneau="entraineurs" class="cache">
+    <div class="barre">
+     <button class="bouton plein" id="b-inviter">Inviter un entraîneur</button>
+     <span class="gris" id="compte-entraineurs"></span>
+    </div>
+    <div id="invitation-neuve" class="carte cache"></div>
+    <div id="membres" class="liste-membres"></div>
+    <div id="invitations"></div>
+   </section>
+
+   <section data-panneau="reglages" class="cache">
+    <div class="tableau-bord">
+     <div class="carte gestion">
+      <h3>Nom du club</h3>
+      <form id="f-renommer"><label for="r-nom">Nom</label><input id="r-nom" maxlength="80">
+      <button class="bouton plein" style="margin-top:14px">Enregistrer</button></form>
+     </div>
+     <div class="carte">
+      <h3>La formule</h3>
+      <p id="formule-detail" class="gris"></p>
+      <p><a class="bouton contour petit" href="compte.html#abonnement">Page Compte</a></p>
+     </div>
+     <div class="carte">
+      <h3>Quitter ou supprimer</h3>
+      <p class="gris gestion">Supprimer le club efface ses équipes, joueurs, convocations et réponses. Les entraîneurs gardent leur compte et leurs données personnelles de l'appli.</p>
+      <p class="gris non-gestion">Quitter le club : tu gardes ton compte et tes données de l'appli.</p>
+      <button class="bouton contour petit danger non-gestion" id="b-quitter">Quitter le club</button>
+      <button class="bouton contour petit danger gestion" id="b-supprimer-club">Supprimer le club</button>
+     </div>
+    </div>
+   </section>
+  </div>
+ </div>
+</section>
+
+<!-- Fenêtres -->
+<dialog id="d-joueur" class="fenetre">
+ <form method="dialog" id="f-joueur">
+  <h3 id="dj-titre">Nouveau joueur</h3>
+  <label for="j-nom">Prénom ou initiales</label>
+  <input id="j-nom" maxlength="30" required autocomplete="off">
+  <div class="indice">Les joueurs sont souvent mineurs : un prénom, un surnom ou des initiales suffisent.</div>
+  <div class="deux">
+   <div><label for="j-num">Numéro</label><input id="j-num" type="number" min="0" max="99" inputmode="numeric"></div>
+   <div><label for="j-niv">Niveau (1 à 10)</label><input id="j-niv" type="number" min="1" max="10" inputmode="numeric"></div>
+  </div>
+  <label for="j-poste">Poste</label>
+  <select id="j-poste"><option value="">Pas de poste fixe</option><option value="P">Passeur</option><option value="R4">Réceptionneur-attaquant</option><option value="C">Central</option><option value="Po">Pointu</option><option value="L">Libéro</option></select>
+  <label for="j-equipe">Équipe</label>
+  <select id="j-equipe"></select>
+  <div class="message" id="m-joueur" role="alert"></div>
+  <div class="actions-fenetre">
+   <button type="button" class="bouton contour danger cache" id="j-suppr">Supprimer</button>
+   <button type="button" class="bouton contour" data-fermer>Annuler</button>
+   <button class="bouton plein" value="ok">Enregistrer</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="d-equipe" class="fenetre">
+ <form method="dialog" id="f-equipe">
+  <h3 id="de-titre">Nouvelle équipe</h3>
+  <label for="e-nom">Nom de l'équipe</label><input id="e-nom" maxlength="40" required placeholder="ex. M15 filles 1">
+  <label for="e-cat">Catégorie (facultatif)</label><input id="e-cat" maxlength="40" placeholder="ex. M15, Seniors, Loisir">
+  <div class="message" id="m-equipe" role="alert"></div>
+  <div class="actions-fenetre">
+   <button type="button" class="bouton contour danger cache" id="e-suppr">Supprimer</button>
+   <button type="button" class="bouton contour" data-fermer>Annuler</button>
+   <button class="bouton plein" value="ok">Enregistrer</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="d-evenement" class="fenetre">
+ <form method="dialog" id="f-evenement">
+  <h3 id="dv-titre">Nouvelle convocation</h3>
+  <div class="choix" role="group" aria-label="Type">
+   <button type="button" data-type="match" aria-pressed="true">Match</button>
+   <button type="button" data-type="entrainement" aria-pressed="false">Entraînement</button>
+   <button type="button" data-type="autre" aria-pressed="false">Autre</button>
+  </div>
+  <label for="v-titre">Titre</label><input id="v-titre" maxlength="80" required placeholder="ex. Match contre Lyon">
+  <label for="v-debut">Date et heure</label><input id="v-debut" type="datetime-local" required>
+  <label for="v-lieu">Lieu (facultatif)</label><input id="v-lieu" maxlength="120" placeholder="ex. Gymnase Jean-Moulin, rendez-vous 13 h 30">
+  <label for="v-equipe">Équipe invitée</label><select id="v-equipe"></select>
+  <label for="v-note">Mot pour les joueurs (facultatif)</label><textarea id="v-note" maxlength="300" rows="2" placeholder="ex. Maillot bleu, gourde"></textarea>
+  <div class="message" id="m-evenement" role="alert"></div>
+  <div class="actions-fenetre">
+   <button type="button" class="bouton contour danger cache" id="v-suppr">Supprimer</button>
+   <button type="button" class="bouton contour" data-fermer>Annuler</button>
+   <button class="bouton plein" value="ok">Enregistrer</button>
+  </div>
+ </form>
+</dialog>
+</main>
+</body>
+</html>
