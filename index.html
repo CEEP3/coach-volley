@@ -29,7 +29,26 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;
 .wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .inner{max-width:1240px;margin:0 auto}
 .top{background:var(--blue);color:#fff;position:sticky;top:env(safe-area-inset-top,0px);z-index:10}
-.lien-site{margin-left:auto;color:#fff;font-weight:650;font-size:.9rem;text-decoration:none;padding:8px 12px;border:1px solid #fff6;border-radius:10px;white-space:nowrap}.lien-site:hover{background:#fff2}
+.lien-site{background:transparent;font-family:Barlow,sans-serif;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:7px;margin-left:auto;color:#fff;font-weight:650;font-size:.9rem;text-decoration:none;padding:8px 12px;border:1px solid #fff6;border-radius:10px;white-space:nowrap}.lien-site:hover{background:#fff2}
+.lien-site .pt{width:9px;height:9px;border-radius:50%;background:#fff8;flex:none}
+.lien-site[data-etat=ok] .pt{background:#57d68d}.lien-site[data-etat=encours] .pt,.lien-site[data-etat=attente] .pt{background:var(--yellow)}.lien-site[data-etat=horsligne] .pt{background:#b9c6d4}.lien-site[data-etat=erreur] .pt{background:#ff7a6b}
+/* panneau Compte et synchronisation */
+#compte{border:0;border-radius:14px;padding:22px 22px 18px;width:min(520px,94vw);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}
+#compte::backdrop{background:#0b1a2cb3}
+#compte h2{font-size:30px;margin-right:48px}
+#compte .c-ferme{position:absolute;top:14px;right:14px;margin:0}
+.c-onglets{display:flex;gap:4px;background:var(--chip);border-radius:999px;padding:4px;margin-top:14px}
+.c-onglets button{flex:1;border:0;background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif;padding:8px 10px;border-radius:999px;cursor:pointer;min-height:40px}
+.c-onglets button[aria-selected=true]{background:var(--blue);color:#fff}
+#c-form .btn{width:100%;margin-top:14px}
+.c-msg{min-height:1.4em;margin:10px 0 0;font-weight:600;font-size:15px}.c-msg.erreur{color:#d93a2b}.c-msg.ok{color:var(--mut)}
+.c-etat{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;background:var(--chip);margin-top:12px;font-weight:600}
+.c-etat i{width:12px;height:12px;border-radius:50%;background:#8a97a6;flex:none}
+.c-etat[data-etat=ok] i{background:#2f9e5b}.c-etat[data-etat=encours] i,.c-etat[data-etat=attente] i{background:#e0a800}.c-etat[data-etat=erreur] i{background:#d93a2b}
+.c-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.c-actions .btn{text-decoration:none;display:inline-flex;align-items:center}
+#c-copies{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}#c-copies summary{cursor:pointer;font-weight:600}
+.c-copie{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.c-copie .btn{margin:6px 6px 0 0}
+#compte [hidden]{display:none}
 .top .inner{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-block:10px}
 .brand{font:800 26px "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:10px;margin-right:auto}
 .brand svg{width:30px;height:30px}
@@ -194,9 +213,38 @@ a{color:var(--blue)}
       <button data-v="ardoise">Ardoise</button>
       <button data-v="equipes">Équipes</button>
     </nav>
-    <a class="lien-site" id="lien-site" href="site/compte.html">Compte et formules</a>
+    <button class="lien-site" id="lien-site" type="button" aria-haspopup="dialog"><span class="pt" aria-hidden="true"></span><span id="lien-txt">Compte</span></button>
   </div>
 </header>
+
+<dialog id="compte" aria-labelledby="c-titre">
+  <form method="dialog" class="c-ferme"><button class="btn alt sm" aria-label="Fermer">✕</button></form>
+  <h2 id="c-titre">Mon compte</h2>
+  <div id="c-entree">
+    <p class="note">Avec un compte, tes joueurs, équipes et séances sont gardés sur le serveur et te suivent sur une autre tablette ou ton téléphone. Sans compte, l'appli marche pareil : tout reste sur cet appareil.</p>
+    <div class="c-onglets" role="tablist"><button type="button" role="tab" id="c-t-ins">Créer un compte</button><button type="button" role="tab" id="c-t-con">Se connecter</button></div>
+    <form id="c-form" novalidate>
+      <label>Pseudo<input id="c-pseudo" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false"></label>
+      <label>Mot de passe<input id="c-mdp" type="password" autocomplete="new-password"></label>
+      <label id="c-bloc-mdp2">Mot de passe, encore une fois<input id="c-mdp2" type="password" autocomplete="new-password"></label>
+      <p class="note" id="c-aide">Pseudo : 3 à 20 caractères (lettres sans accent, chiffres, - ou _). Mot de passe : 6 caractères au moins. Pas d'e-mail. Le même compte sert sur le site de l'appli.</p>
+      <button class="btn" id="c-go">Créer mon compte</button>
+      <p class="c-msg" id="c-msg" role="status"></p>
+    </form>
+  </div>
+  <div id="c-moi" hidden>
+    <p style="margin:12px 0 0">Connecté en tant que <b id="c-qui"></b></p>
+    <div class="c-etat" id="c-etat" role="status"><i></i><span id="c-etat-txt"></span></div>
+    <p class="note" id="c-quand"></p>
+    <div class="c-actions">
+      <button class="btn" id="c-sync" type="button">Synchroniser maintenant</button>
+      <a class="btn alt" href="site/compte.html">Formules et abonnement</a>
+      <button class="btn alt" id="c-sortir" type="button">Se déconnecter</button>
+    </div>
+  </div>
+  <details id="c-copies" hidden><summary>Copies de sécurité</summary><p class="note">Avant de changer les données de cette tablette, la synchronisation en garde une copie ici (les 3 dernières).</p><div id="c-liste"></div></details>
+  <p class="note">Le serveur s'éteint la nuit (de 2 h 30 à 12 h 30) : l'appli continue sans lui et envoie tes changements dès qu'il revient.</p>
+</dialog>
 
 <section id="v-exercices" hidden>
   <div class="hero wrap"><div class="inner">
@@ -392,7 +440,7 @@ const KEY='coach-volley-v1';
 let S={players:[],teams:[],plan:[],lineups:{},team:''};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')S={...S,...s};else{const old=JSON.parse(localStorage.getItem('volley-plan')||'[]');if(Array.isArray(old))S.plan=old;}}catch(e){}
 S.plan=S.plan.filter(id=>D.some(d=>d.id===id));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.CoachSynchro)CoachSynchro.modifie();};
 const player=id=>S.players.find(p=>p.id===id);
 const teamOf=id=>S.teams.find(t=>t.id===id);
 const badge=p=>`<span class="pb" style="--pc:${POS[p].c}" title="${POS[p].n}">${p==='X'?'Poly':p}</span>`;
@@ -886,8 +934,222 @@ $('x-file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=
 if(/claude/.test(location.hostname)){$('x-dl').hidden=true;}
 build();preset('d4');amode='auto';marks();renderEx();go(location.hash.slice(1)||'exercices');
 if(DEM)(async()=>{const MARQUE='ceep3-demenagement:coach-volley';try{if(localStorage.getItem(MARQUE))return;}catch(e){return;}const o=await lireColis(DEM);if(!o||o.app!=='coach-volley'||!Array.isArray(o.players))return;const vide=!S.players.length&&!S.teams.length&&!S.plan.length&&!(S.mySessions||[]).length;if(vide||confirm('Tes données de l\'ancienne adresse (ceep3.github.io) sont arrivées. Remplacer celles déjà présentes ici ?')){load(JSON.stringify(o));alert(`Tes données ont suivi le déménagement : ${S.players.length} joueurs, ${S.teams.length} équipes.`);}try{localStorage.setItem(MARQUE,'1');}catch(e){}})();
-// Lien vers le site : affiche le pseudo si l'on s'est connecté sur le site (même adresse, même stockage)
-try{const s=JSON.parse(localStorage.getItem('coachvolley-site-session'));if(s&&s.pseudo)$('lien-site').textContent='👤 '+s.pseudo;}catch(e){}
+/* ---------- Compte et synchronisation ----------
+   Le compte est celui du site (même adresse, même stockage : clé coachvolley-site-session).
+   Les données (joueurs, équipes, séances…) partent sur le serveur (routes /api/coachvolley/charger et /sauver).
+   Règle anti-perte : le serveur n'écrase jamais une version plus récente ; s'il en a une (autre tablette),
+   l'appli réunit les deux par identifiant (fusion à trois : ce qui a changé d'un seul côté est pris,
+   un élément supprimé d'un côté mais modifié de l'autre est gardé, modifié des deux côtés : celui de cette
+   tablette est gardé). Avant tout changement de ses données par la synchro, la tablette en garde une copie. */
+(()=>{
+const PB='../pb/api',CLE_SES='coachvolley-site-session',CLE_ETAT='coach-volley-synchro',CLE_COPIES='coach-volley-copies';
+const PAR_ID=['players','teams','mySessions'],PAR_CLE=['lineups','oppLineups'],VALEURS=['plan','planName','back','opp'];
+const CHAMPS=[...PAR_ID,...PAR_CLE,...VALEURS];
+const VIDE=()=>({players:[],teams:[],mySessions:[],lineups:{},oppLineups:{},plan:[],planName:''});
+const lireJ=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}};
+const ecrireJ=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}};
+const ses={lire:()=>{const s=lireJ(CLE_SES,null);return s&&s.token&&s.id?s:null;},ecrire:s=>ecrireJ(CLE_SES,s)};
+// texte « canonique » (clés triées) : le serveur ne rend pas les clés dans le même ordre
+const canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,c)=>(o[c]=v[c],o),{}):v);
+const egal=(a,b)=>canon(a)===canon(b);
+const appareil=(()=>{const u=navigator.userAgent;const o=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Téléphone Android':'Tablette Android'):/Windows/.test(u)?'PC Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Appareil';const n=/Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'';return n?o+' · '+n:o;})();
+
+/* les données de l'appli qui voyagent (pas l'équipe sélectionnée à l'écran) */
+function donnees(){const d={};CHAMPS.forEach(k=>{if(S[k]!==undefined)d[k]=S[k];});return d;}
+const estVide=d=>!d||(!(d.players||[]).length&&!(d.teams||[]).length&&!(d.mySessions||[]).length&&!(d.plan||[]).length);
+function appliquer(d){
+  const v=VIDE(),backAvant=S.back;
+  CHAMPS.forEach(k=>{if(d[k]!==undefined)S[k]=d[k];else if(k in v)S[k]=v[k];});
+  if(!Array.isArray(S.players))S.players=[];if(!Array.isArray(S.teams))S.teams=[];if(!Array.isArray(S.mySessions))S.mySessions=[];
+  if(!Array.isArray(S.plan))S.plan=[];S.plan=S.plan.filter(id=>D.some(x=>x.id===id));
+  if(!S.lineups||typeof S.lineups!=='object')S.lineups={};
+  if(!S.back)S.back='L';if(!S.opp||typeof S.opp!=='object')S.opp={on:false,sys:'51',lib:true};
+  if(S.team&&!teamOf(S.team))S.team='';
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  // on redessine ce qui est à l'écran
+  try{renderEx();renderPlan();renderTeams();if(S.back!==backAvant){setBack();rebuild();if(amode==='auto')auto();else preset(cur);}renderLineup();marks();legend();}catch(e){console.error(e);}
+}
+/* fusion à trois : B = dernière version commune (null = première synchro de cet appareil : on réunit tout) */
+function fusion(B,L,R){
+  const out={},b=B||{};let deuxCotes=0;
+  const carte=(x,tab)=>{const m=new Map();if(tab){(Array.isArray(x)?x:[]).forEach(e=>{if(e&&e.id!=null)m.set(String(e.id),e);});}else if(x&&typeof x==='object')Object.keys(x).forEach(k=>m.set(k,x[k]));return m;};
+  CHAMPS.forEach(k=>{
+    if(VALEURS.includes(k)){const l=L[k],r=R[k];const v=egal(l,r)?l:(B&&egal(l,b[k]))?r:(l!==undefined?l:r);if(v!==undefined)out[k]=v;return;}
+    const tab=PAR_ID.includes(k),mb=carte(b[k],tab),ml=carte(L[k],tab),mr=carte(R[k],tab),res=[];
+    [...ml.keys(),...[...mr.keys()].filter(i=>!ml.has(i))].forEach(i=>{
+      const vl=ml.get(i),vr=mr.get(i),vb=mb.get(i);let v;
+      if(egal(vl,vr))v=vl;
+      else if(B&&egal(vl,vb))v=vr;          // changé (ou supprimé) seulement sur l'autre appareil
+      else if(B&&egal(vr,vb))v=vl;          // changé (ou supprimé) seulement ici
+      else{v=vl!==undefined?vl:vr;if(vl!==undefined&&vr!==undefined)deuxCotes++;}  // jamais de suppression dans le doute
+      if(v!==undefined)res.push([i,v]);
+    });
+    out[k]=tab?res.map(x=>x[1]):Object.fromEntries(res);
+  });
+  return {d:out,deuxCotes};
+}
+/* copies de sécurité : les 3 dernières, avec la version de cette tablette et celle reçue du serveur */
+function copier(ici,serveur,raison){
+  if(estVide(ici)&&estVide(serveur))return;
+  const l=lireJ(CLE_COPIES,[]);l.unshift({quand:Date.now(),raison,ici,serveur});
+  while(l.length>3||(l.length>1&&!ecrireJ(CLE_COPIES,l)))l.pop();
+  ecrireJ(CLE_COPIES,l);afficherCopies();
+}
+
+/* appels au serveur ; « horsLigne » = pas d'internet ou serveur éteint (la nuit) */
+const traduire=(m,code)=>code==='validation_not_unique'||/unique/i.test(m)?'Ce pseudo est déjà pris. Choisis-en un autre.':/Failed to authenticate/i.test(m)?'Pseudo ou mot de passe incorrect.':/too many|rate/i.test(m)?'Trop d\'essais d\'un coup. Patiente une minute.':/Invalid format|regex/i.test(m)?'Pseudo : 3 à 20 caractères, lettres sans accent, chiffres, - ou _.':/at least|min/i.test(m)?'Le mot de passe doit faire au moins 6 caractères.':m;
+async function api(chemin,corps,jeton=true){
+  const s=ses.lire(),h={'Content-Type':'application/json'};if(jeton&&s)h.Authorization=s.token;
+  const ac=typeof AbortController==='function'?new AbortController():null,t=setTimeout(()=>ac&&ac.abort(),15000);
+  let r;
+  try{r=await fetch(PB+chemin,{method:'POST',headers:h,body:JSON.stringify(corps||{}),cache:'no-store',signal:ac?ac.signal:undefined});}
+  catch(e){throw Object.assign(new Error('Pas de connexion au serveur.'),{horsLigne:true});}
+  finally{clearTimeout(t);}
+  const j=await r.json().catch(()=>null);
+  if(!r.ok||!j){
+    if(!j||r.status>=502)throw Object.assign(new Error('Le serveur ne répond pas.'),{horsLigne:true});
+    if(r.status===401&&jeton&&s){ses.ecrire(null);majCompte();}
+    const champ=j.data&&Object.values(j.data)[0];
+    throw Object.assign(new Error(traduire((champ&&champ.message)||j.message||'Une erreur est survenue.',champ&&champ.code)),{status:r.status});
+  }
+  return j;
+}
+
+/* état de la synchro : {user, pseudo, version, base (texte des données au dernier accord avec le serveur), quand} */
+let etat='sans',message='',derniereNote='',enCours=null,encore=false,minuteur=null;
+function etatPour(s){let e=lireJ(CLE_ETAT,null);if(!e||e.user!==s.id)e={user:s.id,pseudo:s.pseudo,version:0,base:null,quand:0};return e;}
+function aEnvoyer(){const s=ses.lire();if(!s)return false;const e=etatPour(s);return e.base===null||canon(donnees())!==e.base;}
+function montrer(et,msg){etat=et;message=msg||'';majCompte();}
+async function uneFois(){
+  const s=ses.lire();if(!s){montrer('sans');return;}
+  if(navigator.onLine===false){montrer('horsligne');return;}
+  montrer('encours');
+  let e=etatPour(s),note='';
+  for(let tour=0;tour<5;tour++){
+    const ici=donnees(),iciT=canon(ici);
+    if(e.base!==null&&iciT===e.base){
+      // rien de neuf ici : on regarde si une autre tablette a envoyé du neuf
+      const r=await api('/coachvolley/charger');
+      if(canon(donnees())!==iciT)continue;   // modifié pendant l'appel : on recommence
+      if(r.version!==e.version){
+        if(!r.donnees){e.version=r.version;e.base=null;continue;}   // plus rien sur le serveur : on renvoie tout
+        appliquer(r.donnees);e.version=r.version;e.base=canon(donnees());
+        note='Données reçues'+(r.appareil?' de : '+r.appareil:'')+'.';
+      }
+      break;
+    }
+    // du neuf ici (ou première synchro de cet appareil) : on envoie, en disant sur quelle version on s'appuie
+    const r=await api('/coachvolley/sauver',{donnees:ici,version_base:e.version,appareil});
+    if(!r.conflit){e.version=r.version;e.base=iciT;if(!note)note='Données envoyées.';break;}
+    // le serveur a plus récent : on réunit les deux, sans rien perdre
+    if(canon(donnees())!==iciT)continue;
+    const R=r.donnees||VIDE(),premiere=e.base===null;
+    const f=fusion(premiere?null:JSON.parse(e.base),ici,R);
+    // copie avant de changer quoi que ce soit, ou quand la version de l'autre appareil n'est pas gardée
+    if((!egal(f.d,ici)&&!estVide(ici))||f.deuxCotes)copier(ici,R,premiere?'Première synchronisation de cet appareil':'Changements sur deux appareils');
+    if(!egal(f.d,ici))appliquer(f.d);
+    e.version=r.version;e.base=canon(R);
+    note=premiere&&!estVide(ici)&&!estVide(R)?'Les données de cet appareil ont été réunies avec celles de ton compte.':'Changements de l\'autre appareil ajoutés.';
+    if(f.deuxCotes)note+=` ${f.deuxCotes} fiche${f.deuxCotes>1?'s modifiées':' modifiée'} sur les deux appareils : celle d'ici est gardée, l'autre est dans les copies de sécurité.`;
+  }
+  e.pseudo=s.pseudo;e.quand=Date.now();ecrireJ(CLE_ETAT,e);
+  if(note)derniereNote=note;
+  montrer(aEnvoyer()?'attente':'ok',derniereNote);
+}
+function synchroniser(){
+  clearTimeout(minuteur);
+  if(enCours){encore=true;return enCours;}
+  enCours=(async()=>{
+    try{do{encore=false;try{await uneFois();}catch(err){
+      if(err.horsLigne)montrer('horsligne');
+      else if(!ses.lire())montrer('sans','Ta session a expiré : reconnecte-toi pour reprendre la synchronisation.');
+      else montrer('erreur',err.message);
+    }}while(encore);}
+    finally{enCours=null;}
+  })();
+  return enCours;
+}
+async function prolonger(){
+  const s=ses.lire();if(!s||Date.now()-(s.quand||0)<864e5)return;
+  try{const j=await api('/collections/users/auth-refresh');ses.ecrire({...s,token:j.token,quand:Date.now()});}catch(e){}
+}
+
+/* ---------- le panneau ---------- */
+const dlg=$('compte');let mode='inscription';
+const quandTxt=t=>{if(!t)return 'jamais';const m=Math.round((Date.now()-t)/6e4);if(m<1)return 'à l\'instant';if(m<60)return `il y a ${m} min`;const d=new Date(t),auj=new Date();return (d.toDateString()===auj.toDateString()?'aujourd\'hui':'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':',' h ');};
+const TXT={ok:'À jour : tout est sur le serveur.',encours:'Synchronisation…',attente:'Changements pas encore envoyés.',horsligne:'Hors ligne : tes changements partiront dès le retour du réseau (ou au réveil du serveur).',erreur:'La synchronisation a échoué.',sans:''};
+function majCompte(){
+  const s=ses.lire(),b=$('lien-site');
+  $('lien-txt').textContent=s?'👤 '+s.pseudo:'Compte';
+  b.dataset.etat=s?etat:'';b.title=s?(TXT[etat]||''):'Créer un compte ou se connecter';
+  $('c-entree').hidden=!!s;$('c-moi').hidden=!s;
+  if(!s){if(message&&etat==='sans')cmsg(message);return;}
+  $('c-qui').textContent=s.pseudo;$('c-etat').dataset.etat=etat;
+  $('c-etat-txt').textContent=(TXT[etat]||'')+(message&&etat!=='encours'?' '+message:'');
+  const e=lireJ(CLE_ETAT,null);$('c-quand').textContent='Dernière synchronisation : '+quandTxt(e&&e.user===s.id?e.quand:0)+'. Appareil : '+appareil+'.';
+  $('c-sync').disabled=etat==='encours';
+}
+const cmsg=(t,ok)=>{const m=$('c-msg');m.textContent=t||'';m.className='c-msg'+(t?(ok?' ok':' erreur'):'');};
+function modeEntree(m){mode=m;$('c-t-ins').setAttribute('aria-selected',m==='inscription');$('c-t-con').setAttribute('aria-selected',m==='connexion');$('c-bloc-mdp2').hidden=m==='connexion';$('c-aide').hidden=m==='connexion';$('c-mdp').autocomplete=m==='connexion'?'current-password':'new-password';$('c-go').textContent=m==='connexion'?'Se connecter':'Créer mon compte';cmsg('');}
+$('c-t-ins').onclick=()=>modeEntree('inscription');$('c-t-con').onclick=()=>modeEntree('connexion');
+$('c-form').onsubmit=async ev=>{
+  ev.preventDefault();
+  const pseudo=$('c-pseudo').value.trim(),mdp=$('c-mdp').value;
+  if(mode==='inscription'){
+    if(!/^[A-Za-z0-9_-]{3,20}$/.test(pseudo))return cmsg('Pseudo : 3 à 20 caractères, lettres sans accent, chiffres, - ou _.');
+    if(mdp.length<6)return cmsg('Le mot de passe doit faire au moins 6 caractères.');
+    if(mdp!==$('c-mdp2').value)return cmsg('Les deux mots de passe ne sont pas pareils.');
+  }else if(!pseudo||!mdp)return cmsg('Indique ton pseudo et ton mot de passe.');
+  $('c-go').disabled=true;cmsg(mode==='inscription'?'Création du compte…':'Connexion…',true);
+  try{
+    if(mode==='inscription')await api('/collections/users/records',{pseudo,password:mdp,passwordConfirm:mdp},false);
+    const j=await api('/collections/users/auth-with-password',{identity:pseudo,password:mdp},false);
+    // cette tablette a des données d'un autre compte : on demande avant de les mélanger
+    const avant=lireJ(CLE_ETAT,null),ici=donnees();
+    if(avant&&avant.user&&avant.user!==j.record.id&&!estVide(ici)&&!confirm(`Les données de cette tablette viennent du compte « ${avant.pseudo||'?'} ».\n\nOK : les ajouter au compte « ${j.record.pseudo} ».\nAnnuler : les mettre de côté (copie de sécurité) et prendre seulement celles de « ${j.record.pseudo} ».`)){
+      copier(ici,null,`Mises de côté en passant au compte « ${j.record.pseudo} »`);appliquer(VIDE());
+    }
+    ses.ecrire({token:j.token,id:j.record.id,pseudo:j.record.pseudo,quand:Date.now()});
+    if(!avant||avant.user!==j.record.id)ecrireJ(CLE_ETAT,{user:j.record.id,pseudo:j.record.pseudo,version:0,base:null,quand:0});
+    $('c-mdp').value=$('c-mdp2').value='';cmsg('');
+    majCompte();
+    await synchroniser();   // tout de suite : les données de la tablette partent sur le compte
+  }catch(err){cmsg(err.horsLigne?'Le serveur ne répond pas (pas d\'internet, ou il est éteint de 2 h 30 à 12 h 30). Réessaie plus tard : l\'appli marche sans compte en attendant.':err.message);}
+  finally{$('c-go').disabled=false;}
+};
+$('c-sync').onclick=()=>synchroniser();
+$('c-sortir').onclick=async()=>{
+  if(aEnvoyer()&&navigator.onLine!==false)await synchroniser();
+  const reste=aEnvoyer();
+  if(!confirm((reste?'Attention : tes derniers changements ne sont pas encore sur le serveur (ils restent sur cette tablette).\n\n':'')+'Se déconnecter ? Tes données restent sur cette tablette ; la synchronisation s\'arrête jusqu\'à la prochaine connexion.'))return;
+  ses.ecrire(null);etat='sans';message='';majCompte();modeEntree('connexion');
+};
+function afficherCopies(){
+  const l=lireJ(CLE_COPIES,[]);$('c-copies').hidden=!l.length;
+  const resume=d=>d?`${(d.players||[]).length} joueurs, ${(d.teams||[]).length} équipes, ${(d.mySessions||[]).length} séances`:'';
+  $('c-liste').innerHTML=l.map((c,i)=>`<div class="c-copie"><b>${esc(new Date(c.quand).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</b> · ${esc(c.raison||'')}<br>
+    <button class="btn alt sm" data-copie="${i}" data-cote="ici">Remettre celle de cette tablette (${resume(c.ici)})</button>${c.serveur&&!estVide(c.serveur)?`<button class="btn alt sm" data-copie="${i}" data-cote="serveur">Remettre celle du serveur (${resume(c.serveur)})</button>`:''}</div>`).join('');
+}
+$('c-liste').onclick=ev=>{
+  const b=ev.target.closest('[data-copie]');if(!b)return;
+  const c=lireJ(CLE_COPIES,[])[+b.dataset.copie],d=c&&c[b.dataset.cote];if(!d)return;
+  if(!confirm('Remplacer les données actuelles par cette copie ? Les données actuelles sont gardées dans une nouvelle copie de sécurité.'))return;
+  copier(donnees(),null,'Avant de remettre une copie');appliquer(d);
+  if(ses.lire())synchroniser();
+};
+$('lien-site').onclick=()=>{majCompte();afficherCopies();if(!ses.lire())modeEntree(lireJ(CLE_ETAT,null)?'connexion':'inscription');if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');};
+
+/* ---------- quand synchroniser ---------- */
+window.CoachSynchro={modifie(){if(!ses.lire())return;if(etat!=='encours'&&aEnvoyer())montrer(navigator.onLine===false?'horsligne':'attente',derniereNote);clearTimeout(minuteur);minuteur=setTimeout(synchroniser,4000);},synchroniser,fusion};
+addEventListener('online',()=>synchroniser());
+addEventListener('offline',()=>{if(ses.lire())montrer('horsligne');});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')synchroniser();});
+setInterval(()=>{if(document.visibilityState==='visible'&&ses.lire())synchroniser();},180000);
+// connexion ou déconnexion faite sur le site, dans un autre onglet
+addEventListener('storage',ev=>{if(ev.key===CLE_SES){etat='sans';message='';majCompte();if(ses.lire())synchroniser();}});
+majCompte();afficherCopies();
+if(ses.lire())prolonger().finally(()=>setTimeout(synchroniser,DEM?3000:600));
+})();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 }
 </script>
