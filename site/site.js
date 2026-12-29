@@ -36,7 +36,7 @@ function traduire(msg, code) {
   if (/Failed to authenticate/i.test(msg)) return 'Pseudo ou mot de passe incorrect.';
   if (/too many|rate/i.test(msg)) return 'Trop d\'essais d\'un coup. Patiente une minute.';
   if (/Invalid format|regex/i.test(msg)) return 'Pseudo : 3 à 20 caractères, lettres sans accent, chiffres, - ou _.';
-  if (/at least|min/i.test(msg) && code) return 'Le mot de passe doit faire au moins 6 caractères.';
+  if (/at least|min/i.test(msg) && code) return 'Le mot de passe doit faire au moins 12 caractères.';
   return msg;
 }
 const compte = {
@@ -69,7 +69,7 @@ function retenirClub(c) {
   session.ecrire({ ...s, club: c ? { nom: c.nom, role: c.role } : null, clubVu: Date.now() });
   lienClub();
 }
-window.CoachSite = { compte, session, club, retenirClub, echap, $, $$ };
+window.CoachSite = { compte, session, club, retenirClub, echap, $, $$, api };
 
 // ---------- En-tête et pied de page ----------
 const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffd23f" stroke="#1f5fa8" stroke-width="2.4"/><path d="M4 13q12 2 22-7M6 24q8-10 22-8M16 2q-4 14 4 28" fill="none" stroke="#1f5fa8" stroke-width="2.2"/></svg>';

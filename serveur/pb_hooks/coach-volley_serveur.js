@@ -77,13 +77,26 @@ const resumeContact = (r) => ({ email: r ? r.getString('email') : '', nouveautes
 function enregistrerContact(app, uid, email, nouveautes) {
   email = String(email || '').trim().toLowerCase();
   let r = contactDe(app, uid);
-  if (!email) { if (r) app.delete(r); return resumeContact(null); }
+  if (!email) { if (r) app.delete(r); adresseDuCompte(app, uid, ''); return resumeContact(null); }
   if (email.length > 254 || !RE_EMAIL.test(email)) throw new ErreurSite('Cette adresse e-mail ne semble pas valide.');
+  const deja = rows(app, 'SELECT id FROM users WHERE LOWER(email) = {:m} AND id != {:u} LIMIT 1', { m: email, u: uid }, { id: '' });
+  if (deja.length) throw new ErreurSite('Cette adresse e-mail est déjà liée à un autre compte. Utilise une autre adresse, ou connecte-toi à ce compte-là.');
+  adresseDuCompte(app, uid, email);
   if (!r) { r = new Record(app.findCollectionByNameOrId('coachvolley_contacts')); r.set('user', uid); }
   r.set('email', email);
   r.set('nouveautes', !!nouveautes);
   app.save(r);
   return resumeContact(r);
+}
+
+// L'adresse est aussi posée sur le compte du studio (champ email de users, jamais visible des autres) :
+// c'est elle que PocketBase utilise pour le lien « mot de passe oublié ».
+function adresseDuCompte(app, uid, email) {
+  const u = app.findRecordById('users', uid);
+  if (u.email() === email) return;
+  u.setEmail(email);
+  u.setEmailVisibility(false);
+  app.save(u);
 }
 
 // ---------- Fondateurs ----------
@@ -116,6 +129,10 @@ function verifierSynchro(app, a) {
 }
 
 const F = {
+  // Sans compte : la page « mot de passe oublié » demande si l'envoi d'e-mails est en service.
+  config(e, app) {
+    return { reinitialisation: !!app.settings().smtp.enabled };
+  },
   moi(e, app) {
     const a = compte(e);
     return { pseudo: a.getString('pseudo'), abonnement: resume(aJour(app, abonnementDe(app, a.id))), contact: resumeContact(contactDe(app, a.id)) };
