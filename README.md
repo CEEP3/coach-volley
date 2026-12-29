@@ -7,6 +7,20 @@ Application web pour l'entraîneur de volley (système 4-2), installable sur tab
 - **Ardoise** : terrain tactique où l'on déplace joueurs et ballon ; en mode « Le ballon guide l'équipe », l'équipe se replace en temps réel (réception, défense, couverture).
 - **Équipes** : liste des joueurs, équipes du club, équipes d'entraînement équilibrées, sauvegarde/import.
 
+## Le site vitrine (`site/`)
+
+Servi à `/coach-volley/site/` : accueil, fonctionnalités, guide pas à pas, tarifs, questions fréquentes, compte.
+Pages HTML sans construction, script commun `site/site.js`, formules dans `site/formules.js`.
+
+- **Compte** : le compte unique du studio (PocketBase, pseudo + mot de passe). Session gardée dans `localStorage`
+  (`coachvolley-site-session`), lue aussi par l'appli (lien « Compte et formules » de l'en-tête).
+- **Abonnement** : collection fermée `coachvolley_abonnements` (`serveur/pb_migrations/`) et routes
+  `POST /api/coachvolley/moi|choisir|annuler` (`serveur/pb_hooks/`). Premier choix payant = 30 jours d'essai,
+  une fois par compte ; ensuite « en attente de paiement ». **Le paiement en ligne n'est pas branché** : le statut
+  « actif » se met à la main dans l'administration de PocketBase.
+- Les formules et prix sont à deux endroits : `site/formules.js` et `serveur/pb_hooks/coach-volley_serveur.js`.
+- L'analyse de l'appli et de l'offre pour les clubs : `site/OFFRE.md`.
+
 Les données (joueurs, équipes, séances) restent sur l'appareil (stockage du navigateur). Utiliser « Sauvegarde » pour les transférer.
 
 ## Mettre l'appli en ligne (GitHub Pages avec GitHub Actions)

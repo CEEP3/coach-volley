@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<title>Guide d'utilisation · Coach volley</title>
+<meta name="description" content="Installer Coach volley sur la tablette, trouver un exercice, générer une séance, utiliser l'ardoise et gérer ses équipes : le guide pas à pas.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+<script defer>
+// Sommaire : surligne le chapitre en cours de lecture
+document.addEventListener('DOMContentLoaded', () => {
+  const liens = [...document.querySelectorAll('.sommaire a')];
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) liens.forEach((a) => a.classList.toggle('actif', a.hash === '#' + e.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('.chapitre').forEach((c) => io.observe(c));
+});
+</script>
+</head>
+<body>
+<main>
+<section class="section" style="padding-bottom:24px">
+ <div class="conteneur centre">
+  <span class="sur-titre">Guide d'utilisation</span>
+  <h1>De la première ouverture au premier entraînement</h1>
+  <p class="intro">Six chapitres courts. Garde l'appli ouverte dans un autre onglet et suis les étapes : <a href="../">ouvrir Coach volley</a>.</p>
+ </div>
+</section>
+<div class="conteneur mise-en-page-guide">
+ <nav class="sommaire" aria-label="Sommaire">
+  <a href="#installer">1. Installer</a><a href="#exercices">2. Exercices</a><a href="#seance">3. Séance</a>
+  <a href="#ardoise">4. Ardoise</a><a href="#equipes">5. Équipes</a><a href="#compte">6. Compte et sauvegarde</a>
+ </nav>
+ <div>
+  <section class="chapitre" id="installer">
+   <h2>1. Installer l'appli sur la tablette</h2>
+   <div class="etapes">
+    <div class="etape apparait"><div><h3>Ouvre l'adresse de l'appli</h3><p>Dans Chrome (Android) ou Safari (iPad), ouvre <a href="../">l'appli Coach volley</a>.</p></div></div>
+    <div class="etape apparait"><div><h3>Ajoute-la à l'écran d'accueil</h3><p><b>Android :</b> menu ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil ». <b>iPad / iPhone :</b> bouton Partager ⬆️ puis « Sur l'écran d'accueil ».</p></div></div>
+    <div class="etape apparait"><div><h3>Ouvre-la une fois avec internet</h3><p>Elle se garde alors en mémoire : au gymnase, elle s'ouvre même sans réseau.</p></div></div>
+   </div>
+   <div class="astuce">💡 Les mises à jour arrivent toutes seules : il suffit d'ouvrir l'appli avec internet de temps en temps.</div>
+  </section>
+
+  <section class="chapitre" id="exercices">
+   <h2>2. Trouver le bon exercice</h2>
+   <div class="etapes">
+    <div class="etape apparait"><div><h3>Onglet « Exercices »</h3><p>Touche un ou plusieurs postes sur le mini-terrain : P (passeur), R4 (réceptionneur-attaquant), C (central), L (libéro).</p></div></div>
+    <div class="etape apparait"><div><h3>Choisis le mode</h3><p>« Au moins un de ces postes » montre tout ce qui concerne l'un des postes. « Tous ensemble » ne garde que les exercices combinés qui font travailler tous les postes choisis.</p></div></div>
+    <div class="etape apparait"><div><h3>Filtre par thème et ouvre la fiche</h3><p>Réception, attaque, bloc, défense… La fiche donne le but, le déroulé, les points clés et une variante. Certaines s'animent sur l'ardoise avec « Étape ▶ ».</p></div></div>
+   </div>
+  </section>
+
+  <section class="chapitre" id="seance">
+   <h2>3. Préparer une séance</h2>
+   <div class="etapes">
+    <div class="etape apparait"><div><h3>Prends une séance clés en main…</h3><p>Onglet « Séance » : 12 séances prêtes (réception et side-out, veille de match, petit effectif, séance express…).</p></div></div>
+    <div class="etape apparait"><div><h3>… ou fais-en générer une</h3><p>Choisis 60, 90 ou 120 minutes et les postes à travailler, puis « Générer ». Essaie ci-dessous :</p></div></div>
+   </div>
+   <div data-seance-demo class="carte" style="margin:18px 0">
+    <div class="choix"><button data-duree="60" aria-pressed="false">60 min</button><button data-duree="90" aria-pressed="true">90 min</button><button data-duree="120" aria-pressed="false">120 min</button></div>
+    <div class="choix"><button data-theme="reception" aria-pressed="true">Réception-défense</button><button data-theme="attaque" aria-pressed="false">Attaque</button><button data-generer>🎲 Générer</button></div>
+    <div class="seance-demo"></div>
+   </div>
+   <div class="etapes">
+    <div class="etape apparait"><div><h3>Ajuste et enregistre</h3><p>« Monter », « Descendre », « Retirer » pour réordonner. Choisis l'équipe, puis « Enregistrer » pour en faire une séance type réutilisable.</p></div></div>
+   </div>
+   <div class="astuce">💡 L'heure de début de chaque bloc (0′, 15′, 35′…) s'affiche : un coup d'œil suffit pendant l'entraînement.</div>
+  </section>
+
+  <section class="chapitre" id="ardoise">
+   <h2>4. Expliquer avec l'ardoise</h2>
+   <div class="grille-2" style="align-items:start">
+    <div class="etapes">
+     <div class="etape apparait"><div><h3>Place l'équipe</h3><p>« Placer automatiquement selon les postes », ou déplace les pions au doigt en « Placement libre ».</p></div></div>
+     <div class="etape apparait"><div><h3>Active « Le ballon guide l'équipe »</h3><p>Déplace le ballon : l'équipe se replace en réception, défense et couverture. Essaie à droite.</p></div></div>
+     <div class="etape apparait"><div><h3>Montre l'adversaire</h3><p>« Afficher l'adversaire » (5-1, 4-2 ou passe au centre), « ▶ Après le service », « Dessiner » pour tracer des flèches, « Plein écran » pour le groupe.</p></div></div>
+    </div>
+    <div class="terrain" data-ardoise></div>
+   </div>
+  </section>
+
+  <section class="chapitre" id="equipes">
+   <h2>5. Gérer joueurs et équipes</h2>
+   <div class="etapes">
+    <div class="etape apparait"><div><h3>Ajoute tes joueurs</h3><p>Onglet « Équipes » : nom, numéro, poste, niveau sur 10. Pas encore de joueurs ? « charge un exemple ».</p></div></div>
+    <div class="etape apparait"><div><h3>Crée les équipes du club</h3><p>« Créer » une équipe, coche ses joueurs. Leurs noms apparaissent ensuite sur l'ardoise.</p></div></div>
+    <div class="etape apparait"><div><h3>Fais des équipes équilibrées</h3><p>« Répartir » en 2, 3 ou 4 équipes : l'appli équilibre les postes et les niveaux. « Enregistrer ces équipes » pour les garder.</p></div></div>
+   </div>
+  </section>
+
+  <section class="chapitre" id="compte">
+   <h2>6. Compte, abonnement et sauvegarde</h2>
+   <div class="etapes">
+    <div class="etape apparait"><div><h3>Sauvegarde tes données</h3><p>Elles restent sur la tablette. « Exporter » crée un fichier (ou un texte à copier) ; « Importer le texte » les remet sur un autre appareil.</p></div></div>
+    <div class="etape apparait"><div><h3>Crée ton compte</h3><p>Sur la <a href="compte.html#inscription">page Compte</a> : un pseudo et un mot de passe, sans e-mail. C'est le même compte que pour les jeux du studio CEEP3.</p></div></div>
+    <div class="etape apparait"><div><h3>Choisis ta formule</h3><p>Sur la <a href="tarifs.html">page Tarifs</a>. Les formules payantes commencent par 30 jours d'essai gratuit, sans carte bancaire.</p></div></div>
+   </div>
+   <div class="astuce">💡 Bientôt, le compte se branchera dans l'appli pour retrouver tes données sur tous tes appareils, sans exporter à la main.</div>
+  </section>
+ </div>
+</div>
+</main>
+</body>
+</html>

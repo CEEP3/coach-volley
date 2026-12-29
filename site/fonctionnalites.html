@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonctionnalités · Coach volley</title>
+<meta name="description" content="Exercices par poste, séances minutées, ardoise tactique 4-2, équipes équilibrées, hors ligne : tout ce que fait Coach volley.">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<main>
+<section class="section">
+ <div class="conteneur centre">
+  <span class="sur-titre">Fonctionnalités</span>
+  <h1>Quatre onglets, tout ce qu'il faut pour l'entraînement</h1>
+  <p class="intro">Exercices, Séance, Ardoise et Équipes. Voici ce que chacun fait aujourd'hui, et ce qui arrive ensuite.</p>
+ </div>
+</section>
+
+<section class="section alt" id="exercices">
+ <div class="conteneur grille-2">
+  <div class="apparait">
+   <span class="sur-titre">Onglet Exercices</span>
+   <h2>38 exercices écrits comme par un entraîneur</h2>
+   <p>Chaque fiche donne le but, le déroulé, les points clés, une variante, la durée, le nombre de joueurs, le niveau (débutant, intermédiaire, confirmé) et le matériel.</p>
+   <ul>
+    <li><b>Filtre par poste</b> en touchant le mini-terrain : passeur, réceptionneur-attaquant (R4), central, libéro.</li>
+    <li><b>10 thèmes</b> : échauffement, passe, réception, attaque, bloc, défense, service, transition, placement, jeu.</li>
+    <li><b>Exercices combinés</b> : le mode « tous ensemble » trouve ceux qui font travailler plusieurs postes à la fois.</li>
+    <li>Certains exercices s'<b>animent pas à pas sur l'ardoise</b>.</li>
+   </ul>
+  </div>
+  <div class="carte apparait">
+   <span class="puce">P · Passe</span> <span class="puce">Débutant</span> <span class="puce">10 min</span>
+   <h3 style="margin-top:12px">Passe sur cible en zone 4</h3>
+   <p class="mut"><b>Joueurs :</b> passeur + 1 lanceur. <b>Matériel :</b> cerceau ou tapis en zone 4, ballons.</p>
+   <p class="mut"><b>But :</b> régularité de la passe haute vers l'extérieur.</p>
+   <p class="mut"><b>Déroulé :</b> le lanceur envoie depuis la zone 6 ; le passeur se place face au poste 4 et passe dans le cerceau ; série de 10, compter les réussites.</p>
+   <p class="mut"><b>Points clés :</b> être sous la balle avant qu'elle n'arrive ; hanches et épaules vers la cible ; contact au-dessus du front, poussée des jambes.</p>
+   <p class="mut"><b>Variante :</b> déplacer la cible en 2 et alterner passes avant et arrière.</p>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="seance">
+ <div class="conteneur grille-2">
+  <div data-seance-demo class="apparait">
+   <div class="choix"><button data-duree="60" aria-pressed="false">60 min</button><button data-duree="90" aria-pressed="true">90 min</button><button data-duree="120" aria-pressed="false">120 min</button></div>
+   <div class="choix"><button data-theme="reception" aria-pressed="true">Réception-défense</button><button data-theme="attaque" aria-pressed="false">Attaque</button><button data-generer class="btn-contour">🎲 Une autre</button></div>
+   <div class="seance-demo"></div>
+  </div>
+  <div class="apparait">
+   <span class="sur-titre">Onglet Séance</span>
+   <h2>12 séances clés en main et un générateur</h2>
+   <p>Réception et side-out, attaque, bloc-défense, transition, placements 4-2, spécial passeurs, service, reprise, veille de match, séance express, petit effectif, séance de 2 h : chaque séance type montre sa répartition par thème.</p>
+   <p>Le <b>générateur</b> compose une séance de 60, 90 ou 120 minutes selon les postes choisis. Tu peux la réordonner, retirer un bloc, choisir l'équipe et l'<b>enregistrer comme séance type</b>.</p>
+  </div>
+ </div>
+</section>
+
+<section class="section alt" id="ardoise">
+ <div class="conteneur grille-2">
+  <div class="apparait">
+   <span class="sur-titre">Onglet Ardoise</span>
+   <h2>Le ballon guide l'équipe</h2>
+   <p>Un terrain plein écran où l'on déplace les joueurs au doigt. En mode <b>« Le ballon guide l'équipe »</b>, l'équipe se replace en temps réel : réception, défense, couverture, ombre du bloc, avec des flèches de déplacement.</p>
+   <ul>
+    <li>Libéro ou central à l'arrière, au choix.</li>
+    <li>Adversaire affiché en 5-1 (avec pointu), 4-2 ou passe au centre.</li>
+    <li>Situations toutes prêtes, « ▶ Après le service », dessin à main levée.</li>
+    <li>Les noms de tes joueurs sur les pions.</li>
+   </ul>
+   <p class="mut">Essaie ci-contre : c'est une version simplifiée de l'ardoise de l'appli.</p>
+  </div>
+  <div class="apparait" style="max-width:420px;justify-self:center;width:100%"><div class="terrain" data-ardoise></div></div>
+ </div>
+</section>
+
+<section class="section" id="equipes">
+ <div class="conteneur">
+  <div class="centre"><span class="sur-titre">Onglet Équipes</span><h2>Tes joueurs, tes équipes</h2></div>
+  <div class="grille-3" style="margin-top:24px">
+   <div class="carte apparait"><div class="icone">👥</div><h3>Liste des joueurs</h3><p>Nom, numéro, poste et niveau sur 10. Des données d'exemple pour essayer.</p></div>
+   <div class="carte apparait"><div class="icone">⚖️</div><h3>Équipes équilibrées</h3><p>2 à 4 équipes d'entraînement, réparties par poste puis par niveau, poste à poste.</p></div>
+   <div class="carte apparait"><div class="icone">💾</div><h3>Sauvegarde</h3><p>Exporte tout dans un fichier et réimporte-le sur une autre tablette.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="section alt">
+ <div class="conteneur">
+  <div class="centre"><span class="sur-titre">Feuille de route</span><h2>Ce qui arrive avec les comptes</h2>
+  <p class="intro">Ces nouveautés sont prévues pour les formules payantes. Elles sont annoncées honnêtement : elles ne sont pas encore dans l'appli.</p></div>
+  <div class="grille-3">
+   <div class="carte apparait"><span class="puce bientot">à venir</span><h3 style="margin-top:10px">Synchronisation</h3><p>Retrouver joueurs, équipes et séances sur la tablette, le téléphone et l'ordinateur.</p></div>
+   <div class="carte apparait"><span class="puce bientot">à venir</span><h3 style="margin-top:10px">Espace club</h3><p>Bibliothèque commune, équipe partagée avec l'adjoint, planning de saison.</p></div>
+   <div class="carte apparait"><span class="puce bientot">à venir</span><h3 style="margin-top:10px">Présences et suivi</h3><p>Qui était là, quelles séances ont été faites, progression par joueur.</p></div>
+   <div class="carte apparait"><span class="puce bientot">à venir</span><h3 style="margin-top:10px">Exercices personnels</h3><p>Écrire ses propres fiches et les ranger avec les 38 autres.</p></div>
+   <div class="carte apparait"><span class="puce bientot">à venir</span><h3 style="margin-top:10px">Système 5-1</h3><p>Ardoise et placements avec pointu, pour le niveau régional et au-dessus.</p></div>
+   <div class="carte apparait"><span class="puce bientot">à venir</span><h3 style="margin-top:10px">Statistiques de match</h3><p>Service, réception, attaque, bloc, notés au bord du terrain.</p></div>
+  </div>
+ </div>
+</section>
+</main>
+</body>
+</html>

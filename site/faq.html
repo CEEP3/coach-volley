@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<title>Questions fréquentes · Coach volley</title>
+<meta name="description" content="Prix, essai gratuit, hors ligne, données des joueurs, système 4-2 ou 5-1 : les réponses aux questions sur Coach volley.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+<script defer>
+// Recherche dans les questions
+document.addEventListener('DOMContentLoaded', () => {
+  const champ = document.querySelector('.recherche'), rien = document.querySelector('#rien');
+  const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  champ.addEventListener('input', () => {
+    const q = norm(champ.value.trim()); let n = 0;
+    document.querySelectorAll('.faq details').forEach((d) => { const ok = !q || norm(d.textContent).includes(q); d.hidden = !ok; if (ok) n++; if (q && ok) d.open = true; });
+    document.querySelectorAll('.faq h2').forEach((h) => { let el = h.nextElementSibling, vis = false; while (el && el.tagName === 'DETAILS') { if (!el.hidden) vis = true; el = el.nextElementSibling; } h.hidden = !vis; });
+    rien.hidden = n > 0;
+  });
+});
+</script>
+</head>
+<body>
+<main>
+<section class="section">
+ <div class="conteneur" style="max-width:820px">
+  <div class="centre"><span class="sur-titre">Questions fréquentes</span><h1>On répond à tout</h1>
+  <input class="recherche" type="search" placeholder="Rechercher : prix, hors ligne, 5-1, club…" aria-label="Rechercher une question"></div>
+  <p id="rien" class="centre mut" hidden>Aucune question ne correspond. Écris-nous via le <a href="../../studio/">QG du studio</a>.</p>
+  <div class="faq">
+   <h2>L'appli</h2>
+   <details><summary>Faut-il internet au gymnase ?</summary><div>Non. Une fois ouverte une première fois avec internet, l'appli marche hors ligne. Les données sont enregistrées sur la tablette.</div></details>
+   <details><summary>Sur quels appareils marche Coach volley ?</summary><div>Tablette d'abord (Android ou iPad), mais aussi téléphone et ordinateur, dans le navigateur. Elle s'installe sur l'écran d'accueil comme une appli, sans passer par un magasin d'applications.</div></details>
+   <details><summary>Mon équipe joue en 5-1, l'appli me sert-elle ?</summary><div>Les 38 exercices et les séances servent à tous les systèmes. L'ardoise automatique, elle, place aujourd'hui ton équipe en 4-2 (l'adversaire peut être en 5-1). Le 5-1 pour ton équipe est prévu dans la formule Structure.</div></details>
+   <details><summary>Puis-je ajouter mes propres exercices ?</summary><div>Pas encore : c'est prévu avec les comptes (formule Entraîneur et au-dessus). En attendant, tu peux enregistrer tes propres séances types à partir des exercices existants.</div></details>
+   <h2>Compte et données</h2>
+   <details><summary>Pourquoi pas d'e-mail pour créer un compte ?</summary><div>Pour aller vite et en dire le moins possible sur toi : un pseudo et un mot de passe suffisent. C'est le même compte que pour les jeux du studio CEEP3. Note bien ton mot de passe : sans e-mail, il ne peut pas être envoyé à nouveau.</div></details>
+   <details><summary>Où sont les noms de mes joueurs ?</summary><div>Sur ta tablette uniquement. Ils ne sont pas envoyés sur internet. Avec la future synchronisation, ils seront copiés sur le serveur du studio, en France, seulement si tu l'actives.</div></details>
+   <details><summary>Comment changer de tablette ?</summary><div>Onglet « Équipes », « Exporter », puis sur la nouvelle tablette « Importer le texte ». La synchronisation par le compte le fera bientôt automatiquement.</div></details>
+   <details><summary>Comment supprimer mon compte ?</summary><div>Sur la page <a href="compte.html">Mon compte</a>, bouton « Supprimer mon compte ». Tout ce qui y est relié part avec lui, y compris dans les jeux du studio.</div></details>
+   <h2>Abonnement</h2>
+   <details><summary>Comment marche l'essai gratuit ?</summary><div>Choisis une formule payante sur la page <a href="tarifs.html">Tarifs</a> : l'essai de 30 jours commence tout de suite, sans carte bancaire. Un seul essai par compte.</div></details>
+   <details><summary>Comment payer à la fin de l'essai ?</summary><div>Le paiement en ligne n'est pas encore ouvert. À la fin de l'essai, ton abonnement passe « en attente de paiement » et la page Mon compte t'indiquera comment régler dès que ce sera possible (carte, ou virement et facture pour les associations). Rien n'est prélevé automatiquement.</div></details>
+   <details><summary>Que veut dire « à la saison » ?</summary><div>Un paiement pour la saison sportive, de septembre à juin : environ 2 à 3 mois offerts par rapport au mois par mois.</div></details>
+   <details><summary>Y a-t-il une remise pour les clubs ?</summary><div>Oui : 20 % pour les clubs affiliés à la FFVB et les associations, sur les formules Club et Structure. En cours de saison, le prix est calculé au prorata.</div></details>
+   <details><summary>Puis-je arrêter quand je veux ?</summary><div>Oui, depuis <a href="compte.html">Mon compte</a>, à tout moment. Tu repasses sur la formule Découverte, gratuite, et tu gardes tes données.</div></details>
+   <details><summary>Le service est-il disponible la nuit ?</summary><div>L'appli, oui, toujours : elle tourne sur ta tablette. Le site et les comptes sont hébergés sur un serveur qui s'éteint la nuit pour économiser l'énergie, d'environ 2 h 30 à 12 h 30. Crée ton compte et choisis ta formule en dehors de ces heures.</div></details>
+  </div>
+ </div>
+</section>
+</main>
+</body>
+</html>

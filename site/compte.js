@@ -1,0 +1,115 @@
+// Page Compte : inscription, connexion, abonnement (routes /api/coachvolley/… du serveur), déconnexion, suppression.
+document.addEventListener('DOMContentLoaded', () => {
+  const { compte, session, echap, $ } = window.CoachSite;
+  const F = window.FORMULES;
+  const param = new URLSearchParams(location.search);
+  const nomDe = (id) => (F.find((f) => f.id === id) || {}).nom || id;
+  const msg = (el, texte, ok) => { el.textContent = texte || ''; el.className = 'message' + (texte ? (ok ? ' ok' : ' erreur') : ''); };
+  const occupe = (b, oui) => { b.disabled = oui; };
+
+  // ---------- Entrée : créer un compte ou se connecter ----------
+  let mode = location.hash === '#connexion' ? 'connexion' : 'inscription';
+  const tI = $('#t-inscription'), tC = $('#t-connexion'), bC = $('#b-compte'), mC = $('#m-compte');
+  const modeEntree = (m) => {
+    mode = m;
+    tI.setAttribute('aria-selected', m === 'inscription'); tC.setAttribute('aria-selected', m === 'connexion');
+    $('#bloc-mdp2').classList.toggle('cache', m === 'connexion');
+    $('#i-pseudo').classList.toggle('cache', m === 'connexion');
+    $('#i-mdp').classList.toggle('cache', m === 'connexion');
+    $('#mdp').autocomplete = m === 'connexion' ? 'current-password' : 'new-password';
+    bC.textContent = m === 'connexion' ? 'Se connecter' : 'Créer mon compte';
+    msg(mC, '');
+  };
+  tI.onclick = () => modeEntree('inscription');
+  tC.onclick = () => modeEntree('connexion');
+  $('#f-compte').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const pseudo = $('#pseudo').value.trim(), mdp = $('#mdp').value;
+    if (mode === 'inscription') {
+      if (!/^[A-Za-z0-9_-]{3,20}$/.test(pseudo)) return msg(mC, 'Pseudo : 3 à 20 caractères, lettres sans accent, chiffres, - ou _.');
+      if (mdp.length < 6) return msg(mC, 'Le mot de passe doit faire au moins 6 caractères.');
+      if (mdp !== $('#mdp2').value) return msg(mC, 'Les deux mots de passe ne sont pas pareils.');
+    } else if (!pseudo || !mdp) return msg(mC, 'Indique ton pseudo et ton mot de passe.');
+    occupe(bC, true); msg(mC, mode === 'inscription' ? 'Création du compte…' : 'Connexion…', true);
+    try {
+      if (mode === 'inscription') await compte.creer(pseudo, mdp); else await compte.connecter(pseudo, mdp);
+      location.hash = 'abonnement';
+      location.reload();     // l'en-tête affiche alors le pseudo
+    } catch (e) { msg(mC, e.message); } finally { occupe(bC, false); }
+  };
+
+  // ---------- Connecté : abonnement ----------
+  const selF = $('#formule'), selP = $('#per'), bA = $('#b-abo'), mA = $('#m-abo');
+  selF.innerHTML = F.map((f) => `<option value="${f.id}">${echap(f.nom)}${f.prixMois ? ` · ${f.prixMois} €/mois` : ' · gratuit'}</option>`).join('');
+  const majPrix = () => {
+    const f = F.find((x) => x.id === selF.value);
+    $('#bloc-club').classList.toggle('cache', !['club', 'structure'].includes(f.id));
+    selP.disabled = !f.prixMois;
+    $('#abo-prix').textContent = f.prixMois
+      ? `${selP.value === 'mois' ? f.prixMois + ' € par mois' : f.prixAn + ' € pour la saison'}. Rien n'est prélevé : le paiement en ligne n'est pas encore ouvert.`
+      : 'Gratuit, pour toujours.';
+  };
+  selF.onchange = majPrix; selP.onchange = majPrix;
+
+  const STATUTS = { essai: ['essai', 'Essai gratuit'], actif: ['actif', 'Actif'], attente_paiement: ['attente', 'En attente de paiement'], gratuit: ['annule', 'Gratuit'] };
+  const afficherAbo = (a) => {
+    const [cls, txt] = STATUTS[a.statut] || ['annule', a.statut];
+    const f = F.find((x) => x.id === a.formule);
+    let h = `<p><b style="font-size:1.4rem;color:var(--ink)">${echap(nomDe(a.formule))}</b> <span class="statut ${cls}">${txt}</span></p>`;
+    if (a.club) h += `<p>Club : <b>${echap(a.club)}</b></p>`;
+    if (a.statut === 'essai') {
+      const total = f?.essaiJours || 30, reste = a.jours_restants;
+      h += `<div class="jauge"><i style="width:${Math.round((total - reste) / total * 100)}%"></i></div>
+            <p>Encore <b>${reste} jour${reste > 1 ? 's' : ''}</b> d'essai (jusqu'au ${new Date(a.fin_essai).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}).</p>`;
+    } else if (a.statut === 'attente_paiement') {
+      h += `<p>${a.essai_utilise ? 'Ton essai gratuit est terminé (un seul par compte).' : ''} Le paiement en ligne ouvrira bientôt : cette page t'indiquera comment régler. Rien n'est prélevé.</p>`;
+    } else if (a.statut === 'gratuit') {
+      h += `<p>Tu utilises la formule gratuite. ${a.essai_utilise ? '' : 'Les formules payantes commencent par 30 jours d\'essai.'}</p>`;
+    }
+    if (a.periodicite && a.statut !== 'gratuit' && f) h += `<p class="mut">${a.periodicite === 'saison' ? f.prixAn + ' € la saison' : f.prixMois + ' € par mois'}</p>`;
+    if (a.statut !== 'gratuit') h += `<button class="btn btn-contour btn-petit" id="b-annuler">Arrêter l'abonnement</button>`;
+    $('#abo-detail').innerHTML = h;
+    $('#b-annuler')?.addEventListener('click', async (ev) => {
+      if (!confirm('Arrêter l\'abonnement et revenir à la formule Découverte (gratuite) ? Tes données restent sur ta tablette.')) return;
+      occupe(ev.target, true);
+      try { afficherAbo((await compte.annuler()).abonnement); } catch (e) { msg(mA, e.message); }
+    });
+    if (!param.get('formule')) { selF.value = a.formule; if (a.periodicite) selP.value = a.periodicite; if (a.club) $('#club').value = a.club; majPrix(); }
+  };
+  $('#f-abo').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const club = $('#club').value.trim();
+    if (['club', 'structure'].includes(selF.value) && club.length < 2) return msg(mA, 'Indique le nom du club.');
+    occupe(bA, true); msg(mA, '');
+    try {
+      const r = await compte.choisir(selF.value, selP.value, club);
+      afficherAbo(r.abonnement);
+      const s = r.abonnement.statut;
+      msg(mA, s === 'essai' ? `C'est parti : ton essai de la formule ${nomDe(selF.value)} a commencé !` : s === 'gratuit' ? 'Tu es sur la formule gratuite.' : 'Formule enregistrée.', true);
+    } catch (e) { msg(mA, e.message); if (!session.lire()) location.reload(); } finally { occupe(bA, false); }
+  };
+
+  $('#b-sortir').onclick = () => { compte.deconnecter(); location.href = 'index.html'; };
+  $('#b-supprimer').onclick = async () => {
+    const s = session.lire();
+    if (!s || prompt(`Supprimer le compte « ${s.pseudo} » ? Tout ce qui y est relié disparaît, y compris dans les jeux du studio CEEP3.\nÉcris ton pseudo pour confirmer :`) !== s.pseudo) return;
+    try {
+      const r = await fetch(`../../pb/api/collections/users/records/${encodeURIComponent(s.id)}`, { method: 'DELETE', headers: { Authorization: s.token } });
+      if (!r.ok && r.status !== 404) throw new Error('La suppression a échoué. Réessaie plus tard.');
+      compte.deconnecter(); location.href = 'index.html';
+    } catch (e) { msg($('#m-moi'), e.message); }
+  };
+
+  // ---------- Démarrage ----------
+  if (param.get('formule') && F.some((f) => f.id === param.get('formule'))) selF.value = param.get('formule');
+  if (param.get('per') === 'saison') selP.value = 'saison';
+  majPrix();
+  const s = session.lire();
+  if (!s) { $('#vue-entree').classList.remove('cache'); modeEntree(mode); return; }
+  $('#vue-moi').classList.remove('cache');
+  $('#moi-pseudo').textContent = s.pseudo;
+  compte.moi().then((r) => afficherAbo(r.abonnement)).catch((e) => {
+    if (!session.lire()) { location.reload(); return; }
+    $('#abo-detail').textContent = e.message + ' (Le serveur est éteint la nuit, de 2 h 30 à 12 h 30.)';
+  });
+});
