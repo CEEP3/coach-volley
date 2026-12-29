@@ -16,7 +16,7 @@ formules et période de lancement dans `site/formules.js`. Polices Barlow (comme
 **Mentions légales et confidentialité : les passages surlignés `[à compléter]` sont à remplir par l'éditeur.**
 
 - **Compte** : le compte unique du studio (PocketBase, pseudo + mot de passe). Session gardée dans `localStorage`
-  (`coachvolley-site-session`), lue aussi par l'appli (lien « Compte et formules » de l'en-tête).
+  (`coachvolley-site-session`), partagée avec l'appli (panneau « Compte » de l'en-tête).
 - **Abonnement** : collection fermée `coachvolley_abonnements` (`serveur/pb_migrations/`) et routes
   `POST /api/coachvolley/moi|choisir|annuler` (`serveur/pb_hooks/`). Premier choix payant = essai gratuit (au moins jusqu'à la fin du
   lancement), une fois par compte ; ensuite « en attente de paiement ». **Le paiement en ligne n'est pas branché** : le statut
@@ -26,7 +26,30 @@ formules et période de lancement dans `site/formules.js`. Polices Barlow (comme
   le nom et la publication sur les magasins d'applis `site/MAGASINS.md`.
 - Lancement : tout essai court jusqu'au 31/08/2027 (`FIN_LANCEMENT` du serveur) ; les 100 premiers sont « fondateurs ».
 
-Les données (joueurs, équipes, séances) restent sur l'appareil (stockage du navigateur). Utiliser « Sauvegarde » pour les transférer.
+## Compte et synchronisation (dans l'appli)
+
+Le bouton **Compte** de l'en-tête ouvre un panneau : créer un compte ou se connecter (même compte et même session
+que le site), état de la synchronisation, « Synchroniser maintenant », se déconnecter, copies de sécurité.
+
+- **Sans compte, rien ne change** : les données restent sur l'appareil (stockage du navigateur), aucun appel au serveur.
+  « Sauvegarde » (onglet Équipes) permet toujours de les transférer à la main.
+- **Avec un compte**, les données (joueurs, équipes, compositions, séances, réglages de l'ardoise) partent sur le serveur
+  **dès la création du compte ou la première connexion**, puis à l'ouverture, 4 s après chaque modification, au retour
+  du réseau, au retour sur l'appli et toutes les 3 min. Hors ligne ou serveur éteint (la nuit, de 2 h 30 à 12 h 30) :
+  l'appli marche normalement et affiche « hors ligne » ; l'envoi se fait au retour.
+- **Serveur** : collection fermée `coachvolley_donnees` (une ligne par compte, `serveur/pb_migrations/1796920000_…`),
+  routes `POST /api/coachvolley/charger` et `/sauver`. `sauver` dit sur quelle version il s'appuie : si le serveur a
+  plus récent (autre appareil), il n'écrase rien et renvoie sa version (« conflit »).
+- **Conflit entre deux appareils** : l'appli réunit les deux par identifiant (fusion à trois avec la dernière version
+  commune) : ce qui a changé d'un seul côté est pris, un élément supprimé d'un côté mais modifié de l'autre est gardé,
+  un élément modifié des deux côtés garde la version de l'appareil qui synchronise. Avant tout changement par la
+  synchro, une **copie de sécurité** (les 3 dernières, avec les deux versions) est gardée sur l'appareil et peut être
+  remise depuis le panneau. Première connexion d'un appareil qui a déjà des données : tout est réuni, rien n'est effacé.
+- Stockage local : `coach-volley-v1` (données), `coach-volley-synchro` (version et dernière version commune),
+  `coach-volley-copies` (copies de sécurité), `coachvolley-site-session` (session, partagée avec le site).
+- La synchro est **gratuite pour tous pendant le lancement**. Pour la réserver plus tard à certaines formules :
+  fonction `synchroPermise` de `serveur/pb_hooks/coach-volley_serveur.js` (l'appli affiche alors le message d'erreur).
+- Les comptes et la synchro ne marchent que sur le serveur (adresse `/coach-volley/`, PocketBase à `../pb/api`).
 
 ## Mettre l'appli en ligne (GitHub Pages avec GitHub Actions)
 

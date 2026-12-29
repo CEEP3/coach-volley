@@ -3,6 +3,10 @@
 // - choisir : prendre ou changer de formule. Le premier choix payant ouvre un essai gratuit (une fois par compte) ;
 //   ensuite le statut passe à « attente_paiement » (le paiement en ligne n'existe pas encore).
 // - annuler : arrêter l'abonnement (on revient à Découverte, gratuite).
+// - charger : les données de l'appli gardées pour ce compte (joueurs, équipes, séances…) et leur version.
+// - sauver : enregistrer les données de l'appli. L'appli dit sur quelle version elle s'appuie (version_base) :
+//   si le serveur a entre-temps reçu une version plus récente (autre tablette), rien n'est écrasé, on répond
+//   « conflit » avec les données du serveur, et l'appli les réunit avec les siennes avant de renvoyer.
 // Mêmes formules que site/formules.js : changer les deux ensemble.
 
 const FORMULES = {
@@ -58,6 +62,27 @@ function resume(r) {
   };
 }
 
+// La synchronisation est gratuite pour tous pendant le lancement.
+// Pour la réserver plus tard à certaines formules, c'est ici (et seulement ici) : renvoyer false selon
+// resume(aJour(app, abonnementDe(app, uid))).formule. L'appli affiche alors le message de l'erreur 403.
+function synchroPermise(app, uid) {
+  return true;
+}
+const TAILLE_MAX = 1500000;   // caractères de JSON par compte (la collection accepte 2 Mo)
+function donneesDe(app, uid) {
+  try { return app.findFirstRecordByFilter('coachvolley_donnees', 'user = {:u}', { u: uid }); } catch (_) { return null; }
+}
+function lire(r) {
+  if (!r) return null;
+  try { const t = r.getString('donnees'); return t && t !== 'null' ? JSON.parse(t) : null; } catch (_) { return null; }
+}
+function etat(r) {
+  return { version: r ? r.getInt('version') : 0, appareil: r ? r.getString('appareil') : '', maj: r ? r.getString('updated') : null };
+}
+function verifierSynchro(app, a) {
+  if (!synchroPermise(app, a.id)) throw new ForbiddenError('La synchronisation n\'est pas comprise dans ta formule.');
+}
+
 const F = {
   moi(e, app) {
     const a = compte(e);
@@ -106,6 +131,33 @@ const F = {
     const r = abonnementDe(app, a.id);
     if (r) { r.set('statut', 'annule'); app.save(r); }
     return { abonnement: resume(r) };
+  },
+  charger(e, app) {
+    const a = compte(e);
+    verifierSynchro(app, a);
+    const r = donneesDe(app, a.id);
+    return Object.assign(etat(r), { donnees: lire(r) });
+  },
+  sauver(e, app, b) {
+    const a = compte(e);
+    verifierSynchro(app, a);
+    const d = b.donnees;
+    if (!d || typeof d !== 'object' || Array.isArray(d) || !Array.isArray(d.players) || !Array.isArray(d.teams)) throw new ErreurSite('Données illisibles.');
+    if (JSON.stringify(d).length > TAILLE_MAX) throw new ErreurSite('Trop de données à garder sur le serveur (1,5 Mo au plus).');
+    const base = Math.max(0, parseInt(b.version_base, 10) || 0);
+    let r = donneesDe(app, a.id);
+    const actuelle = r ? r.getInt('version') : 0;
+    // Une autre tablette a envoyé entre-temps : on n'écrase rien, l'appli réunit les deux et renvoie.
+    if (actuelle !== base) return Object.assign(etat(r), { conflit: true, donnees: lire(r) });
+    if (!r) {
+      r = new Record(app.findCollectionByNameOrId('coachvolley_donnees'));
+      r.set('user', a.id);
+    }
+    r.set('donnees', d);
+    r.set('version', actuelle + 1);
+    r.set('appareil', String(b.appareil || '').slice(0, 80));
+    app.save(r);
+    return Object.assign(etat(r), { conflit: false });
   },
 };
 
