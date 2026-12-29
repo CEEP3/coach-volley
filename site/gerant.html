@@ -41,7 +41,7 @@
      <div><label for="c-code">Code (vide = créé tout seul)</label><input id="c-code" maxlength="32" autocomplete="off" placeholder="ex. VCLYON-25"></div>
      <div><label for="c-formule">Formule</label><select id="c-formule"></select></div>
      <div><label for="c-sorte">Ce que donne le code</label><select id="c-sorte"><option value="offert">Accès offert pendant…</option><option value="prix">Prix réservé à la saison</option></select></div>
-     <div id="b-mois"><label for="c-mois">Mois offerts</label><input id="c-mois" type="number" min="1" max="36" value="3" inputmode="numeric"></div>
+     <div id="b-mois"><label for="c-mois">Mois offerts</label><input id="c-mois" type="number" min="1" max="36" value="3" inputmode="numeric"><label class="case"><input type="checkbox" id="c-vie"> À vie</label></div>
      <div id="b-prix" class="cache"><label for="c-prix">Prix réservé (€ la saison)</label><input id="c-prix" type="number" min="0" step="0.5" value="25" inputmode="decimal"></div>
      <div><label for="c-max">Utilisations au plus</label><input id="c-max" type="number" min="1" max="10000" value="1" inputmode="numeric"></div>
      <div><label for="c-expire">Valable jusqu'au (facultatif)</label><input id="c-expire" type="date"></div>
@@ -69,10 +69,10 @@
   <p class="gris" id="dc-etat"></p>
   <label for="g-formule">Formule</label><select id="g-formule"></select>
   <div class="deux">
-   <div><label for="g-mois">Mois offerts</label><input id="g-mois" type="number" min="0" max="36" value="0" inputmode="numeric"></div>
+   <div><label for="g-mois">Mois offerts</label><input id="g-mois" type="number" min="0" max="36" value="0" inputmode="numeric"><label class="case"><input type="checkbox" id="g-vie"> À vie</label></div>
    <div><label for="g-prix">Prix réservé (€/saison)</label><input id="g-prix" type="number" min="0" step="0.5" placeholder="inchangé" inputmode="decimal"></div>
   </div>
-  <div class="indice">Mois offerts : ajoutés à l'accès offert en cours (même formule). Prix réservé : vide = pas de changement, 0 = gratuit.</div>
+  <div class="indice">Mois offerts : ajoutés à l'accès offert en cours (même formule). « À vie » : sans date de fin, jusqu'à ce que tu le retires. Prix réservé : vide = pas de changement, 0 = gratuit.</div>
   <label for="g-note">Note (visible de toi seul)</label><input id="g-note" maxlength="200">
   <div class="message" id="m-compte-g" role="alert"></div>
   <div class="actions-fenetre">

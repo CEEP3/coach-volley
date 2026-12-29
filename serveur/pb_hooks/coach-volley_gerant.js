@@ -42,12 +42,18 @@ function installer(F, o) {
     }
     return r;
   }
-  // Donne la formule pendant N mois (prolonge si c'est déjà la même formule offerte).
+  // Donne la formule pendant N mois (prolonge si c'est déjà la même formule offerte),
+  // ou à vie (mois = 'vie' : offert sans date de fin). Une formule déjà offerte à vie le reste.
   function offrir(r, formule, mois) {
     const meme = r.getString('formule') === formule && r.getString('statut') === 'offert';
-    const depart = Math.max(Date.now(), meme ? ms(r, 'offert_jusqua') : 0);
-    const fin = new Date(depart); fin.setMonth(fin.getMonth() + mois);
-    r.set('formule', formule); r.set('statut', 'offert'); r.set('offert_jusqua', pourPb(fin.getTime()));
+    const dejaAVie = meme && !ms(r, 'offert_jusqua');
+    r.set('formule', formule); r.set('statut', 'offert');
+    if (mois === 'vie' || dejaAVie) r.set('offert_jusqua', '');
+    else {
+      const depart = Math.max(Date.now(), meme ? ms(r, 'offert_jusqua') : 0);
+      const fin = new Date(depart); fin.setMonth(fin.getMonth() + mois);
+      r.set('offert_jusqua', pourPb(fin.getTime()));
+    }
     if (!FORMULES[formule].prixMois) r.set('periodicite', 'saison');
   }
   // Prix réservé pour une formule : l'accès s'ouvrira au paiement (ou tout de suite si déjà offert ou payé).
@@ -76,7 +82,7 @@ function installer(F, o) {
     const r = abonnementOuNouveau(app, a.id);
     if (r.getString('code') === saisi) throw new ErreurSite('Tu as déjà utilisé ce code.');
     const formule = c.getString('formule');
-    if (c.getString('sorte') === 'offert') offrir(r, formule, Math.max(1, c.getInt('mois')));
+    if (c.getString('sorte') === 'offert') offrir(r, formule, c.getInt('mois') || 'vie');
     else reserver(r, formule, c.getFloat('prix'));
     if (formule === 'club' || formule === 'structure') { if (!r.getString('club') && b.club) r.set('club', texte(b.club, 80)); }
     r.set('code', saisi);
@@ -112,7 +118,7 @@ function installer(F, o) {
       comptes.push({
         id: u.id, pseudo: u.getString('pseudo'), inscrit: u.getString('created'),
         email: ct ? ct.getString('email') : '', nouveautes: ct ? ct.getBool('nouveautes') : false,
-        formule: s.formule, statut: s.statut, periodicite: s.periodicite || '', offert_jusqua: s.offert_jusqua || null,
+        formule: s.formule, statut: s.statut, periodicite: s.periodicite || '', offert_jusqua: s.offert_jusqua || null, a_vie: !!s.a_vie,
         prix_reserve: s.prix_reserve || 0, code: s.code || '', note: ab ? ab.getString('note_gerant') : '',
         club: club ? club.getString('nom') : (s.club || ''), role: m ? m.getString('role') : '',
         synchro: d ? d.getString('updated') : null,
@@ -137,15 +143,16 @@ function installer(F, o) {
     if (!u) throw new ErreurSite('Compte introuvable.');
     const formule = String(b.formule || '');
     if (!PAYANTES.includes(formule)) throw new ErreurSite('Choisis une formule payante.');
-    const mois = Math.max(0, Math.min(36, parseInt(b.mois, 10) || 0));
+    const aVie = b.a_vie === true;
+    const mois = aVie ? 'vie' : Math.max(0, Math.min(36, parseInt(b.mois, 10) || 0));
     const prix = b.prix === '' || b.prix == null ? null : Math.max(0, Math.min(10000, Number(String(b.prix).replace(',', '.')) || 0));
-    if (!mois && prix === null) throw new ErreurSite('Indique un nombre de mois offerts, un prix réservé, ou les deux.');
+    if (!mois && prix === null) throw new ErreurSite('Indique un nombre de mois offerts (ou « à vie »), un prix réservé, ou les deux.');
     const r = abonnementOuNouveau(app, u.id);
     if (prix !== null) reserver(r, formule, prix);
     if (mois) offrir(r, formule, mois);
     if (b.note !== undefined) r.set('note_gerant', texte(b.note, 200));
     app.save(r);
-    noter(app, g.getString('pseudo'), 'accord', u.getString('pseudo'), `${formule}${mois ? `, ${mois} mois offerts` : ''}${prix !== null ? `, prix réservé ${prix} €/saison` : ''}`);
+    noter(app, g.getString('pseudo'), 'accord', u.getString('pseudo'), `${formule}${aVie ? ', offert à vie' : mois ? `, ${mois} mois offerts` : ''}${prix !== null ? `, prix réservé ${prix} €/saison` : ''}`);
     return { abonnement: resume(r) };
   };
   F.gerant_retirer = (e, app, b) => {
@@ -171,9 +178,10 @@ function installer(F, o) {
     if (!PAYANTES.includes(formule)) throw new ErreurSite('Choisis une formule payante.');
     const sorte = SORTES.includes(b.sorte) ? b.sorte : '';
     if (!sorte) throw new ErreurSite('Choisis : accès offert ou prix réservé.');
-    const mois = Math.max(0, Math.min(36, parseInt(b.mois, 10) || 0));
+    const aVie = sorte === 'offert' && b.a_vie === true;   // gardé avec mois = 0
+    const mois = aVie ? 0 : Math.max(0, Math.min(36, parseInt(b.mois, 10) || 0));
     const prix = Math.max(0, Math.min(10000, Number(String(b.prix || 0).replace(',', '.')) || 0));
-    if (sorte === 'offert' && !mois) throw new ErreurSite('Indique combien de mois sont offerts.');
+    if (sorte === 'offert' && !mois && !aVie) throw new ErreurSite('Indique combien de mois sont offerts (ou « à vie »).');
     const max = Math.max(1, Math.min(10000, parseInt(b.max, 10) || 1));
     const exp = b.expire ? Date.parse(String(b.expire)) : 0;
     if (b.expire && !isFinite(exp)) throw new ErreurSite('Date de fin du code illisible.');
@@ -183,7 +191,7 @@ function installer(F, o) {
     if (exp) c.set('expire', pourPb(exp));
     c.set('note', texte(b.note, 200));
     app.save(c);
-    noter(app, g.getString('pseudo'), 'code créé', code, `${formule}, ${sorte === 'offert' ? mois + ' mois offerts' : 'prix ' + prix + ' €/saison'}, ${max} utilisation(s)`);
+    noter(app, g.getString('pseudo'), 'code créé', code, `${formule}, ${sorte === 'offert' ? (aVie ? 'offert à vie' : mois + ' mois offerts') : 'prix ' + prix + ' €/saison'}, ${max} utilisation(s)`);
     return { ok: true, code };
   };
   F.gerant_code_basculer = (e, app, b) => {
