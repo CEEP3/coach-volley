@@ -11,20 +11,24 @@ Application web pour l'entraîneur de volley (systèmes 4-2 et 5-1), installable
 
 Servi à `/coach-volley/site/` : accueil, l'appli, guide pas à pas, pour les clubs, tarifs, questions fréquentes, compte, espace club,
 confidentialité, mentions légales. Pages HTML sans construction, script commun `site/site.js`, style `site/style.css`,
-formules et période de lancement dans `site/formules.js`. Polices Barlow (comme l'appli) et Caveat hébergées dans
+formules dans `site/formules.js`. Polices Barlow (comme l'appli) et Caveat hébergées dans
 `site/polices/` (licence OFL), vraies captures de l'appli dans `site/captures/` (à refaire quand l'appli change).
 **Mentions légales et confidentialité : les passages surlignés `[à compléter]` sont à remplir par l'éditeur.**
 
 - **Compte** : le compte unique du studio (PocketBase, pseudo + mot de passe). Session gardée dans `localStorage`
   (`coachvolley-site-session`), partagée avec l'appli (panneau « Compte » de l'en-tête).
 - **Abonnement** : collection fermée `coachvolley_abonnements` (`serveur/pb_migrations/`) et routes
-  `POST /api/coachvolley/moi|choisir|annuler` (`serveur/pb_hooks/`). Premier choix payant = essai gratuit (au moins jusqu'à la fin du
-  lancement), une fois par compte ; ensuite « en attente de paiement ». **Le paiement en ligne n'est pas branché** : le statut
-  « actif » se met à la main dans l'administration de PocketBase.
+  `POST /api/coachvolley/moi|choisir|annuler` (`serveur/pb_hooks/`). Pas d'essai gratuit : une formule payante
+  passe « en attente de paiement ». **Le paiement en ligne n'est pas branché** : seul le gérant ouvre une formule (statut
+  « offert » jusqu'à une date, ou prix réservé), à la main ou par un code.
 - Les formules et prix sont à deux endroits : `site/formules.js` et `serveur/pb_hooks/coach-volley_serveur.js`.
 - Analyses (pas servies en ligne) : l'appli et l'offre `site/OFFRE.md`, le marché et les concurrents `site/MARCHE.md`,
   le nom et la publication sur les magasins d'applis `site/MAGASINS.md`.
-- Lancement : tout essai court jusqu'au 31/08/2027 (`FIN_LANCEMENT` du serveur) ; les 100 premiers sont « fondateurs ».
+- **Espace gérant** (`site/gerant.html`, `serveur/pb_hooks/coach-volley_gerant.js`, migration `1796960000`) : chiffres,
+  comptes Coach volley (pseudo, e-mail, formule, club ; jamais les joueurs), codes (accès offert N mois ou prix réservé,
+  nombre d'utilisations, date de fin), accorder / retirer, journal des actions (gardé 1 an). Accès : ajouter le compte du
+  gérant dans la collection `coachvolley_gerants` (administration PocketBase, `:8443/pb/_/`). Les entraîneurs entrent
+  un code sur `compte.html` (route `code_utiliser`, adresse e-mail obligatoire).
 
 ## Espace club (`site/club.html`, `site/repondre.html`)
 
@@ -73,7 +77,7 @@ que le site), état de la synchronisation, « Synchroniser maintenant », se dé
   remise depuis le panneau. Première connexion d'un appareil qui a déjà des données : tout est réuni, rien n'est effacé.
 - Stockage local : `coach-volley-v1` (données), `coach-volley-synchro` (version et dernière version commune),
   `coach-volley-copies` (copies de sécurité), `coachvolley-site-session` (session, partagée avec le site).
-- La synchro est **gratuite pour tous pendant le lancement**. Pour la réserver plus tard à certaines formules :
+- La synchro est **ouverte à tous pour l'instant**. Pour la réserver plus tard à certaines formules :
   fonction `synchroPermise` de `serveur/pb_hooks/coach-volley_serveur.js` (l'appli affiche alors le message d'erreur).
 - Les comptes et la synchro ne marchent que sur le serveur (adresse `/coach-volley/`, PocketBase à `../pb/api`).
 

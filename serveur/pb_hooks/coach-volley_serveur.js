@@ -1,25 +1,26 @@
 // Coach volley : les routes /api/coachvolley/<fonction>, appelées par coach-volley.pb.js.
-// - moi : le compte et son abonnement (formule, statut, jours d'essai restants).
-// - choisir : prendre ou changer de formule. Le premier choix payant ouvre un essai gratuit (une fois par compte) ;
-//   ensuite le statut passe à « attente_paiement » (le paiement en ligne n'existe pas encore).
-// - annuler : arrêter l'abonnement (on revient à Découverte, gratuite). Un fondateur perd alors sa place.
+// - moi : le compte et son abonnement (formule, statut, accès offert, prix réservé).
+// - choisir : prendre ou changer de formule. Pas d'essai gratuit : une formule payante passe « attente_paiement »
+//   (le paiement en ligne n'existe pas encore). Seul le gérant ouvre l'accès : statut « offert » jusqu'à une date,
+//   donné à la main ou par un code (coach-volley_gerant.js, routes code_utiliser et gerant_…).
+// - annuler : résilier (on revient à Découverte, gratuite). L'accès offert et le prix réservé sont perdus.
 // - contact, contact_maj : l'adresse e-mail de contact (obligatoire pour une formule payante) et l'accord « nouveautés ».
 // - charger : les données de l'appli gardées pour ce compte (joueurs, équipes, séances…) et leur version.
 // - sauver : enregistrer les données de l'appli. L'appli dit sur quelle version elle s'appuie (version_base) :
 //   si le serveur a entre-temps reçu une version plus récente (autre tablette), rien n'est écrasé, on répond
 //   « conflit » avec les données du serveur, et l'appli les réunit avec les siennes avant de renvoyer.
 // - club, club_… , equipe_…, joueur_…, evenement_…, evenement_public, repondre : l'espace club (coach-volley_club.js).
+// - code_utiliser, gerant_… : les codes et l'espace du gérant (coach-volley_gerant.js).
 // Mêmes formules que site/formules.js : changer les deux ensemble.
 
 const FORMULES = {
-  decouverte: { prixMois: 0, prixAn: 0, essaiJours: 0 },
-  entraineur: { prixMois: 4, prixAn: 35, essaiJours: 30 },
-  club: { prixMois: 0, prixAn: 99, essaiJours: 30 },        // à la saison seulement
-  structure: { prixMois: null, prixAn: null, essaiJours: 30 }, // sur devis
+  decouverte: { prixMois: 0, prixAn: 0 },
+  entraineur: { prixMois: 4, prixAn: 35 },
+  club: { prixMois: 0, prixAn: 99 },        // à la saison seulement
+  structure: { prixMois: null, prixAn: null }, // sur devis
 };
-// Lancement : tout essai court au moins jusqu'à cette date (minuit, heure de Paris). Les 100 premiers sont « fondateurs ».
-const FIN_LANCEMENT = Date.parse('2027-08-31T22:00:00Z');
-const FONDATEURS = 100;
+// Statuts qui ouvrent la formule choisie (« essai » : ancien statut, plus donné mais encore compris).
+const OUVERTS = ['actif', 'offert', 'essai'];
 
 class ErreurSite extends Error {}
 
@@ -37,35 +38,35 @@ function compte(e) {
 function abonnementDe(app, uid) {
   try { return app.findFirstRecordByFilter('coachvolley_abonnements', 'user = {:u}', { u: uid }); } catch (_) { return null; }
 }
-// L'essai fini sans paiement : le statut passe tout seul à « attente_paiement ».
+// Un accès offert (ou un ancien essai) arrivé à sa fin : le statut passe tout seul à « attente_paiement ».
 function aJour(app, r) {
-  if (r && r.getString('statut') === 'essai') {
-    const fin = r.getDateTime('fin_essai');
+  const s = r ? r.getString('statut') : '';
+  if (s === 'essai' || s === 'offert') {
+    const fin = r.getDateTime(s === 'essai' ? 'fin_essai' : 'offert_jusqua');
     if (!fin.isZero() && fin.time().unix() * 1000 < Date.now()) { r.set('statut', 'attente_paiement'); app.save(r); }
   }
   return r;
 }
 function resume(r) {
-  if (!r || r.getString('statut') === 'annule') return { formule: 'decouverte', statut: 'gratuit', essai_utilise: !!(r && r.getBool('essai_utilise')) };
-  const fin = r.getDateTime('fin_essai');
-  const finMs = fin.isZero() ? 0 : fin.time().unix() * 1000;
+  if (!r || r.getString('statut') === 'annule' || r.getString('formule') === 'decouverte') return { formule: 'decouverte', statut: 'gratuit', ouvert: true };
   const statut = r.getString('statut');
+  const fin = r.getDateTime(statut === 'essai' ? 'fin_essai' : 'offert_jusqua');
+  const finMs = fin.isZero() ? 0 : fin.time().unix() * 1000;
   return {
     formule: r.getString('formule'),
     periodicite: r.getString('periodicite'),
     statut,
+    ouvert: OUVERTS.includes(statut),
     club: r.getString('club'),
-    fin_essai: finMs ? new Date(finMs).toISOString() : null,
-    jours_restants: statut === 'essai' && finMs ? Math.max(0, Math.ceil((finMs - Date.now()) / 864e5)) : 0,
-    essai_utilise: r.getBool('essai_utilise'),
-    fondateur: r.getBool('fondateur'),
-    rang_fondateur: r.getBool('fondateur') ? r.getInt('rang_fondateur') : 0,
-    lancement: finMs >= FIN_LANCEMENT - 864e5,
+    offert_jusqua: (statut === 'offert' || statut === 'essai') && finMs ? new Date(finMs).toISOString() : null,
+    jours_restants: (statut === 'offert' || statut === 'essai') && finMs ? Math.max(0, Math.ceil((finMs - Date.now()) / 864e5)) : 0,
+    prix_reserve: r.getFloat('prix_reserve') || 0,
+    code: r.getString('code'),
     depuis: r.getString('created'),
   };
 }
 
-// La synchronisation est gratuite pour tous pendant le lancement.
+// La synchronisation est ouverte à tous pour l'instant.
 // Pour la réserver plus tard à certaines formules, c'est ici (et seulement ici) : renvoyer false selon
 // resume(aJour(app, abonnementDe(app, uid))).formule. L'appli affiche alors le message de l'erreur 403.
 // ---------- Adresse e-mail de contact ----------
@@ -111,17 +112,6 @@ function avecNouveauJeton(fn) {
     if (u.tokenKey() !== avant) res.nouveau_jeton = u.newAuthToken();
     return res;
   };
-}
-
-// ---------- Fondateurs ----------
-// Les 100 premiers comptes qui activent la formule Entraîneur avant la fin du lancement reçoivent une place (1 à 100),
-// dans l'ordre d'activation. Une place perdue (abonnement arrêté) n'est pas redonnée : le compte est simple et vérifiable.
-function placeFondateur(app, r) {
-  if (r.getString('formule') !== 'entraineur' || r.getInt('rang_fondateur') > 0 || Date.now() > FIN_LANCEMENT) return;
-  const prises = rows(app, 'SELECT COUNT(*) AS n FROM coachvolley_abonnements WHERE rang_fondateur > 0', {}, { n: 0 })[0].n;
-  if (prises >= FONDATEURS) return;
-  r.set('fondateur', true);
-  r.set('rang_fondateur', prises + 1);
 }
 
 function synchroPermise(app, uid) {
@@ -170,38 +160,27 @@ const F = {
     if (id !== 'decouverte' && !contactDe(app, a.id)) throw new ErreurSite('Indique ton adresse e-mail : c\'est elle qui te préviendra avant l\'ouverture du paiement, et avant chaque renouvellement.');
     let r = aJour(app, abonnementDe(app, a.id));
     if (id === 'decouverte') {
-      if (r) { r.set('statut', 'annule'); r.set('fondateur', false); app.save(r); }
+      if (r) { r.set('statut', 'annule'); r.set('prix_reserve', 0); r.set('offert_jusqua', ''); app.save(r); }
       return { abonnement: resume(r) };
     }
     if (!r) {
       r = new Record(app.findCollectionByNameOrId('coachvolley_abonnements'));
       r.set('user', a.id);
     }
-    const statutAvant = r.getString('statut');
+    // Même formule déjà ouverte (payée ou offerte) : on garde. Sinon : en attente du paiement, sans essai gratuit.
+    const garde = r.getString('formule') === id && OUVERTS.includes(r.getString('statut'));
+    if (r.getString('formule') !== id) r.set('prix_reserve', 0);   // un prix réservé ne vaut que pour sa formule
     r.set('formule', id);
-    if (id !== 'entraineur') r.set('fondateur', false);   // le prix fondateur ne vaut que pour Entraîneur : changer de formule fait perdre la place
     r.set('periodicite', periodicite);
     r.set('club', club);
-    if (statutAvant === 'actif') {
-      // Déjà payé : on garde « actif », le changement de prix se règle à la main.
-    } else if (statutAvant === 'essai') {
-      // Changer de formule pendant l'essai ne le rallonge pas.
-    } else if (!r.getBool('essai_utilise')) {
-      r.set('statut', 'essai');
-      r.set('essai_utilise', true);
-      const fin = Math.max(Date.now() + f.essaiJours * 864e5, FIN_LANCEMENT);
-      r.set('fin_essai', new Date(fin).toISOString().replace('T', ' '));
-    } else {
-      r.set('statut', 'attente_paiement');
-    }
-    if (r.getString('statut') !== 'annule') placeFondateur(app, r);
+    if (!garde) r.set('statut', 'attente_paiement');
     app.save(r);
     return { abonnement: resume(r) };
   }),
   annuler(e, app) {
     const a = compte(e);
     const r = abonnementDe(app, a.id);
-    if (r) { r.set('statut', 'annule'); r.set('fondateur', false); app.save(r); }
+    if (r) { r.set('statut', 'annule'); r.set('prix_reserve', 0); r.set('offert_jusqua', ''); app.save(r); }
     return { abonnement: resume(r) };
   },
   charger(e, app) {
@@ -235,6 +214,8 @@ const F = {
 
 // L'espace club ajoute ses fonctions à F (et le club du compte à « moi »).
 const CLUB = require(`${__hooks}/coach-volley_club.js`).installer(F, { ErreurSite, compte, resume, aJour, abonnementDe });
+// Les codes et l'espace du gérant ajoutent les leurs (et « gerant » à « moi »).
+const GERANT = require(`${__hooks}/coach-volley_gerant.js`).installer(F, { ErreurSite, compte, resume, aJour, abonnementDe, contactDe, FORMULES });
 
 function appel(e) {
   const fn = e.request.pathValue('fn');

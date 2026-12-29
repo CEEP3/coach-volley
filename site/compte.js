@@ -59,12 +59,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!f.prixMois) selP.value = 'saison';
     selP.disabled = !f.prixMois;
     $('#abo-prix').textContent = f.prixAn
-      ? `Ensuite ${prixLong(f, selP.value)}. ${window.LANCEMENT.texte} : rien n'est prélevé.`
-      : f.prixAn === null ? `Prix sur devis. ${window.LANCEMENT.texte}.` : 'Gratuit, pour toujours.';
+      ? `${prixLong(f, selP.value)}. Le paiement en ligne n'est pas encore ouvert : tu seras prévenu par e-mail. Rien n'est prélevé.`
+      : f.prixAn === null ? 'Prix sur devis : écris-nous (contact dans les mentions légales).' : 'Gratuit, pour toujours.';
   };
   selF.onchange = majPrix; selP.onchange = majPrix;
 
-  const STATUTS = { essai: ['essai', 'Essai gratuit'], actif: ['actif', 'Actif'], attente_paiement: ['attente', 'En attente de paiement'], gratuit: ['annule', 'Gratuit'] };
+  const STATUTS = { essai: ['essai', 'Accès offert'], offert: ['essai', 'Accès offert'], actif: ['actif', 'Actif'], attente_paiement: ['attente', 'En attente de paiement'], gratuit: ['annule', 'Gratuit'] };
+  const date = (iso) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   let aboActuel = null;
   const afficherAbo = (a) => {
     aboActuel = a;
@@ -72,22 +73,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const f = F.find((x) => x.id === a.formule);
     let h = `<p><b style="font-size:1.4rem;color:var(--ink)">${echap(nomDe(a.formule))}</b> <span class="statut ${cls}">${txt}</span></p>`;
     if (a.club) h += `<p>Club : <b>${echap(a.club)}</b></p>`;
-    if (a.statut === 'essai') {
-      const total = f?.essaiJours || 30, reste = a.jours_restants;
-      h += `<div class="jauge"><i style="width:${Math.round((total - reste) / total * 100)}%"></i></div>
-            <p>${a.lancement ? 'Gratuit pendant le lancement' : 'Essai gratuit'} : encore <b>${reste} jour${reste > 1 ? 's' : ''}</b>, jusqu'au ${new Date(a.fin_essai).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
-            `;
+    if ((a.statut === 'offert' || a.statut === 'essai') && a.offert_jusqua) {
+      const reste = a.jours_restants;
+      h += `<p>Accès offert par Coach volley : encore <b>${reste} jour${reste > 1 ? 's' : ''}</b>, jusqu'au ${date(a.offert_jusqua)}. Rien ne sera prélevé à la fin : tu repasseras sur Découverte, sauf si tu choisis de payer.</p>`;
     } else if (a.statut === 'attente_paiement') {
-      h += `<p>${a.essai_utilise ? 'Ton essai gratuit est terminé (un seul par compte).' : ''} En attendant le paiement, tu utilises la formule Découverte, gratuite. Tu seras prévenu par e-mail quand tu pourras régler. Rien n'est prélevé sans ton accord.</p>`;
+      h += `<p>Le paiement en ligne n'est pas encore ouvert. En attendant, tu utilises la formule Découverte, gratuite. Tu seras prévenu par e-mail quand tu pourras régler. Rien n'est prélevé sans ton accord.</p>`;
     } else if (a.statut === 'gratuit') {
-      h += `<p>Tu utilises la formule gratuite. ${a.essai_utilise ? '' : 'Pendant le lancement, toutes les formules sont gratuites.'}</p>`;
+      h += `<p>Tu utilises la formule gratuite. Si on t'a donné un code, entre-le dans « Tu as un code ? ».</p>`;
     }
-    if (a.fondateur && a.rang_fondateur) h += `<p>Tu es le <b>fondateur n° ${a.rang_fondateur}</b> sur ${window.LANCEMENT.fondateurs} : la formule Entraîneur à ${window.LANCEMENT.prixFondateur} € la saison, tant que tu la gardes (<a href="conditions.html#fondateurs">ce que ça couvre</a>).</p>`;
-    if (a.periodicite && a.statut !== 'gratuit' && f) h += `<p class="gris">Ensuite : ${a.fondateur && a.rang_fondateur && a.formule === 'entraineur' ? window.LANCEMENT.prixFondateur + ' € la saison (prix fondateur)' : prixLong(f, a.periodicite)}. Rien ne sera prélevé sans ton accord (<a href="conditions.html#renouvellement">renouvellement et arrêt</a>).</p>`;
-    if (a.statut !== 'gratuit') h += `<button class="bouton contour petit" id="b-annuler">Arrêter l'abonnement</button>`;
+    if (a.prix_reserve && f) h += `<p>Prix réservé pour toi : <b>${String(a.prix_reserve).replace('.', ',')} € la saison</b> au lieu de ${f.prixAn} €, tant que tu restes abonné à cette formule.</p>`;
+    else if (a.periodicite && a.statut !== 'gratuit' && f && f.prixAn) h += `<p class="gris">Prix : ${prixLong(f, a.periodicite)}. Rien ne sera prélevé sans ton accord (<a href="conditions.html#renouvellement">renouvellement et résiliation</a>).</p>`;
+    if (a.statut !== 'gratuit') h += `<button class="bouton contour petit" id="b-annuler">Résilier mon abonnement</button>`;
     $('#abo-detail').innerHTML = h;
     $('#b-annuler')?.addEventListener('click', async (ev) => {
-      if (!confirm('Arrêter l\'abonnement et revenir à la formule Découverte (gratuite) ? Tes joueurs, équipes et séances sont gardés.' + (a.fondateur && a.rang_fondateur ? '\n\nAttention : tu perds ta place de fondateur, elle ne pourra pas être récupérée.' : ''))) return;
+      if (!confirm('Résilier l\'abonnement et revenir à la formule Découverte (gratuite) ? Tes joueurs, équipes et séances sont gardés.' + (a.prix_reserve || a.statut === 'offert' ? '\n\nAttention : ton accès offert et ton prix réservé seront perdus.' : ''))) return;
       occupe(ev.target, true);
       try { afficherAbo((await compte.annuler()).abonnement); } catch (e) { msg(mA, e.message); }
     });
@@ -107,14 +106,27 @@ document.addEventListener('DOMContentLoaded', () => {
     if (['club', 'structure'].includes(selF.value) && club.length < 2) return msg(mA, 'Indique le nom du club.');
     const email = $('#email-abo').value.trim(), payante = F.find((x) => x.id === selF.value).prixAn !== 0;
     if (payante && !email) return msg(mA, 'Indique ton adresse e-mail : c\'est elle qui te préviendra avant l\'ouverture du paiement.');
-    if (aboActuel?.fondateur && aboActuel.rang_fondateur && selF.value !== 'entraineur' && !confirm('Le prix fondateur ne vaut que pour la formule Entraîneur : en changeant, tu perds ta place de fondateur, sans retour possible. Continuer ?')) return;
+    if (aboActuel && aboActuel.formule !== selF.value && (aboActuel.prix_reserve || aboActuel.statut === 'offert') && !confirm('Ton accès offert et ton prix réservé valent pour ta formule actuelle : en changeant de formule, tu les perds. Continuer ?')) return;
     occupe(bA, true); msg(mA, '');
     try {
       const r = await compte.choisir(selF.value, selP.value, club, email, $('#nouveautes-abo').checked);
       afficherAbo(r.abonnement);
       const s = r.abonnement.statut;
-      msg(mA, s === 'essai' ? `C'est parti : la formule ${nomDe(selF.value)} est à toi, gratuitement${r.abonnement.lancement ? ' pendant tout le lancement' : ''} !` : s === 'gratuit' ? 'Tu es sur la formule gratuite.' : 'Formule enregistrée.', true);
+      msg(mA, s === 'gratuit' ? 'Tu es sur la formule gratuite.' : s === 'attente_paiement' ? 'Formule enregistrée. Le paiement en ligne n\'est pas encore ouvert : tu seras prévenu par e-mail.' : 'Formule enregistrée.', true);
     } catch (e) { msg(mA, e.message); if (!session.lire()) location.reload(); } finally { occupe(bA, false); }
+  };
+
+  $('#f-code').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const m = $('#m-code'), code = $('#code').value.trim();
+    if (code.length < 4) return msg(m, 'Entre le code que tu as reçu.');
+    occupe($('#b-code'), true); msg(m, '');
+    try {
+      const r = await window.CoachSite.club('code_utiliser', { code, club: $('#club').value.trim() });
+      afficherAbo(r.abonnement);
+      $('#code').value = '';
+      msg(m, r.abonnement.statut === 'offert' ? `C'est fait : la formule ${nomDe(r.abonnement.formule)} t'est offerte jusqu'au ${date(r.abonnement.offert_jusqua)}.` : `C'est fait : prix réservé de ${r.abonnement.prix_reserve} € la saison pour la formule ${nomDe(r.abonnement.formule)}.`, true);
+    } catch (e) { msg(m, e.message); } finally { occupe($('#b-code'), false); }
   };
 
   $('#b-sortir').onclick = () => { compte.deconnecter(); location.href = 'index.html'; };
@@ -139,10 +151,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const afficherClub = (c, a) => {
     const z = $('#club-lien');
     if (c) z.innerHTML = `<p>Tu fais partie du club <b>${echap(c.nom)}</b> (${c.role === 'gestionnaire' ? 'gestionnaire' : 'entraîneur'}).</p><p><a class="bouton plein" href="club.html">Ouvrir l'espace club</a></p>`;
-    else if (['club', 'structure'].includes(a.formule) && a.statut !== 'gratuit') z.innerHTML = `<p>Ta formule comprend l'espace club : entraîneurs, équipes, joueurs, convocations.</p><p><a class="bouton plein" href="club.html">Créer l'espace du club</a></p>`;
+    else if (['club', 'structure'].includes(a.formule) && a.ouvert) z.innerHTML = `<p>Ta formule comprend l'espace club : entraîneurs, équipes, joueurs, convocations.</p><p><a class="bouton plein" href="club.html">Créer l'espace du club</a></p>`;
     else z.innerHTML = `<p class="gris">Un responsable t'a invité dans son club ? Ouvre le lien qu'il t'a envoyé, ou va sur <a href="club.html">l'espace club</a>.</p>`;
   };
-  compte.moi().then((r) => { if (r.contact) { $('#email-abo').value = r.contact.email; $('#nouveautes-abo').checked = r.contact.nouveautes; } afficherAbo(r.abonnement); afficherClub(r.club, r.abonnement); }).catch((e) => {
+  compte.moi().then((r) => { if (r.contact) { $('#email-abo').value = r.contact.email; $('#nouveautes-abo').checked = r.contact.nouveautes; } afficherAbo(r.abonnement); afficherClub(r.club, r.abonnement); $('#lien-gerant').classList.toggle('cache', !r.gerant); }).catch((e) => {
     if (!session.lire()) { location.reload(); return; }
     $('#abo-detail').textContent = e.message + ' (Le serveur est éteint la nuit, de 2 h 30 à 12 h 30.)';
   });
