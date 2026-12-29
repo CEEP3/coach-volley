@@ -34,10 +34,10 @@ window.FORMULES = [
    "Séances types personnelles illimitées",
    "Compte Coach volley : retrouver ses données sur la tablette, le téléphone et l'ordinateur",
    "Mensuel mis en pause en juillet-août",
-   "Toujours utilisable sans internet au gymnase"
+   "Toujours utilisable sans internet au gymnase",
+   "Ardoise et replacements en 5-1 : passeur, pointu, libéro, les 6 rotations (ouverte à tous pendant le lancement)"
   ],
   "aVenir": [
-   "Ardoise et replacements en 5-1 (passeur, pointu, libéro)",
    "Situations d'ardoise personnelles illimitées et partage en image ou en lien",
    "Synchronisation automatique entre appareils",
    "Exercices personnels (créer ses propres fiches)",
