@@ -1,63 +1,69 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<title>Tarifs et abonnements · Coach volley</title>
-<meta name="description" content="Découverte gratuite, Entraîneur, Club et Structure : les formules de Coach volley pour les entraîneurs et les clubs de volley, avec 30 jours d'essai.">
+<title>Tarifs · Coach volley</title>
+<meta name="description" content="Découverte gratuite, Entraîneur 4 €/mois, Club 99 € la saison, Structure sur devis. Gratuit pendant le lancement, prix fondateur pour les 100 premiers.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1826" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="../icon-192.png">
+<link rel="preload" href="polices/BarlowCondensed-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/Barlow-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script src="formules.js" defer></script>
 <script src="site.js" defer></script>
+<script src="formules.js" defer></script>
 <script src="tarifs.js" defer></script>
 </head>
 <body>
 <main>
-<section class="section">
- <div class="conteneur centre">
-  <span class="sur-titre">Tarifs</span>
-  <h1>Une formule pour chaque club</h1>
-  <p class="intro">Le contenu volley est le même pour tous, même en gratuit. Les formules payantes ajoutent le compte, le travail à plusieurs et l'accompagnement. 30 jours d'essai, sans carte bancaire.</p>
+<section class="bloc serre">
+ <div class="cadre centre">
+  <div class="repere">Tarifs</div>
+  <h1>Le contenu volley est gratuit.<br>Le travail à plusieurs, presque.</h1>
+  <p class="chapeau">Exercices, séances et ardoise sont dans la formule gratuite, et y resteront. Les formules payantes ajoutent ce qui fait gagner du temps : ton compte sur tous tes appareils, le 5-1, le partage avec ton club.</p>
+  <div class="bandeau-lancement" style="margin-top:30px"><b>Lancement</b><span>Toutes les formules sont gratuites jusqu'au 31 août 2027, sans carte bancaire. Les 100 premiers abonnés Entraîneur gardent ensuite 25 € la saison, à vie.</span></div>
   <div class="bascule" role="group" aria-label="Période de paiement">
-   <button data-per="mois" aria-pressed="true">Au mois</button>
-   <button data-per="saison" aria-pressed="false">À la saison <span class="eco">2 à 3 mois offerts</span></button>
+   <button data-per="mois" aria-pressed="false">Au mois</button>
+   <button data-per="saison" aria-pressed="true">À la saison <span class="eco">septembre à juin</span></button>
   </div>
   <div class="formules" id="formules"></div>
-  <p class="mut" style="margin-top:22px">◷ = prévu, pas encore dans l'appli. Prix TTC indicatifs. Saison = septembre à juin. Paiement en ligne pas encore ouvert : l'essai démarre tout de suite, rien n'est prélevé.</p>
+  <p class="gris" style="margin-top:26px;font-size:.94rem">Coche verte : disponible aujourd'hui. Cercle orange : prévu, pas encore dans l'appli. Prix TTC indicatifs. Rien n'est prélevé : le paiement en ligne ouvrira avec la saison 2027-2028.</p>
  </div>
 </section>
 
-<section class="section alt">
- <div class="conteneur">
-  <div class="centre"><h2>Comparer en détail</h2></div>
+<section class="bloc fond2">
+ <div class="cadre">
+  <div class="repere">Comparer</div>
+  <h2>Formule par formule</h2>
   <div class="defile-x" style="margin-top:24px">
    <table class="comparatif">
     <thead><tr><th></th><th>Découverte</th><th>Entraîneur</th><th>Club</th><th>Structure</th></tr></thead>
     <tbody>
-     <tr><td>38 exercices, 12 séances, générateur</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-     <tr><td>Ardoise tactique 4-2 et adversaire</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-     <tr><td>Hors ligne, installable</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-     <tr><td>Équipes et joueurs</td><td>1 équipe, 14 joueurs</td><td>Illimité</td><td>15 équipes</td><td>Illimité</td></tr>
-     <tr><td>Entraîneurs</td><td>1</td><td>1</td><td>10</td><td>Illimité</td></tr>
-     <tr><td>Synchronisation entre appareils</td><td>—</td><td>◷</td><td>◷</td><td>◷</td></tr>
-     <tr><td>Exercices personnels, présences</td><td>—</td><td>◷</td><td>◷</td><td>◷</td></tr>
-     <tr><td>Bibliothèque et planning du club</td><td>—</td><td>—</td><td>◷</td><td>◷</td></tr>
-     <tr><td>Système 5-1, statistiques de match</td><td>—</td><td>—</td><td>—</td><td>◷</td></tr>
-     <tr><td>Accompagnement, réponse prioritaire</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+     <tr><td>38 exercices, 12 séances, générateur</td><td class="oui">oui</td><td class="oui">oui</td><td class="oui">oui</td><td class="oui">oui</td></tr>
+     <tr><td>Ardoise 4-2, le ballon guide l'équipe</td><td class="oui">oui</td><td class="oui">oui</td><td class="oui">oui</td><td class="oui">oui</td></tr>
+     <tr><td>Hors ligne, installable sur la tablette</td><td class="oui">oui</td><td class="oui">oui</td><td class="oui">oui</td><td class="oui">oui</td></tr>
+     <tr><td>Équipes et joueurs</td><td>1 équipe, 14 joueurs</td><td>illimité</td><td>15 équipes</td><td>illimité</td></tr>
+     <tr><td>Entraîneurs</td><td>1</td><td>1</td><td>10</td><td>illimité</td></tr>
+     <tr><td>Compte sur tous tes appareils</td><td>—</td><td class="oui">oui</td><td class="oui">oui</td><td class="oui">oui</td></tr>
+     <tr><td>Ardoise en 5-1 (avec pointu)</td><td>—</td><td class="bientot">à venir</td><td class="bientot">à venir</td><td class="bientot">à venir</td></tr>
+     <tr><td>Situations d'ardoise enregistrées</td><td class="bientot">3, à venir</td><td class="bientot">illimitées, à venir</td><td class="bientot">illimitées, à venir</td><td class="bientot">illimitées, à venir</td></tr>
+     <tr><td>Bibliothèque et planning du club</td><td>—</td><td>—</td><td class="bientot">à venir</td><td class="bientot">à venir</td></tr>
+     <tr><td>Statistiques de match, export</td><td>—</td><td>—</td><td>—</td><td class="bientot">à venir</td></tr>
+     <tr><td>Accompagnement, réponse prioritaire</td><td>—</td><td>—</td><td>—</td><td class="oui">oui</td></tr>
+     <tr><td>Prix</td><td>0 €</td><td>4 €/mois ou 35 €/saison</td><td>99 €/saison</td><td>sur devis</td></tr>
     </tbody>
    </table>
   </div>
-  <p class="mut centre" style="margin-top:14px">Pendant le lancement, l'appli reste entièrement ouverte à tous : les limites de la formule Découverte ne s'appliqueront qu'avec l'arrivée des comptes dans l'appli.</p>
+  <p class="gris" style="margin-top:14px">Pendant le lancement, l'appli reste entièrement ouverte : les limites de la formule Découverte ne s'appliqueront pas avant la saison 2027-2028, et jamais à des données déjà créées.</p>
  </div>
 </section>
 
-<section class="section">
- <div class="conteneur">
-  <div class="grille-3">
-   <div class="carte apparait"><div class="icone">🏷️</div><h3>-20 % pour les clubs</h3><p>Clubs affiliés FFVB et associations, sur les formules Club et Structure.</p></div>
-   <div class="carte apparait"><div class="icone">☀️</div><h3>Pause l'été</h3><p>Au mois, tu peux arrêter en juillet-août et reprendre à la rentrée, tes données restent là.</p></div>
-   <div class="carte apparait"><div class="icone">📅</div><h3>Prorata en cours de saison</h3><p>Tu commences en janvier ? Tu ne paies que les mois restants de la saison.</p></div>
-  </div>
+<section class="bloc">
+ <div class="cadre colonnes">
+  <div class="fiche apparait"><span class="num">69 €</span><h3>Petits clubs</h3><p>Moins de 50 licenciés : la formule Club à 69 € la saison. Facture au nom de l'association.</p></div>
+  <div class="fiche apparait"><span class="num">0 €</span><h3>L'été, en pause</h3><p>Au mois, tu arrêtes en juillet-août et tu reprends à la rentrée. Tes données t'attendent.</p></div>
+  <div class="fiche apparait"><span class="num">25 €</span><h3>Prix fondateur</h3><p>Les 100 premiers abonnés Entraîneur gardent 25 € la saison à vie, en échange de leurs retours.</p></div>
  </div>
 </section>
 </main>

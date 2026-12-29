@@ -9,17 +9,22 @@ Application web pour l'entraîneur de volley (système 4-2), installable sur tab
 
 ## Le site vitrine (`site/`)
 
-Servi à `/coach-volley/site/` : accueil, fonctionnalités, guide pas à pas, tarifs, questions fréquentes, compte.
-Pages HTML sans construction, script commun `site/site.js`, formules dans `site/formules.js`.
+Servi à `/coach-volley/site/` : accueil, l'appli, guide pas à pas, pour les clubs, tarifs, questions fréquentes, compte,
+confidentialité, mentions légales. Pages HTML sans construction, script commun `site/site.js`, style `site/style.css`,
+formules et période de lancement dans `site/formules.js`. Polices Barlow (comme l'appli) et Caveat hébergées dans
+`site/polices/` (licence OFL), vraies captures de l'appli dans `site/captures/` (à refaire quand l'appli change).
+**Mentions légales et confidentialité : les passages surlignés `[à compléter]` sont à remplir par l'éditeur.**
 
 - **Compte** : le compte unique du studio (PocketBase, pseudo + mot de passe). Session gardée dans `localStorage`
   (`coachvolley-site-session`), lue aussi par l'appli (lien « Compte et formules » de l'en-tête).
 - **Abonnement** : collection fermée `coachvolley_abonnements` (`serveur/pb_migrations/`) et routes
-  `POST /api/coachvolley/moi|choisir|annuler` (`serveur/pb_hooks/`). Premier choix payant = 30 jours d'essai,
-  une fois par compte ; ensuite « en attente de paiement ». **Le paiement en ligne n'est pas branché** : le statut
+  `POST /api/coachvolley/moi|choisir|annuler` (`serveur/pb_hooks/`). Premier choix payant = essai gratuit (au moins jusqu'à la fin du
+  lancement), une fois par compte ; ensuite « en attente de paiement ». **Le paiement en ligne n'est pas branché** : le statut
   « actif » se met à la main dans l'administration de PocketBase.
 - Les formules et prix sont à deux endroits : `site/formules.js` et `serveur/pb_hooks/coach-volley_serveur.js`.
-- L'analyse de l'appli et de l'offre pour les clubs : `site/OFFRE.md`.
+- Analyses (pas servies en ligne) : l'appli et l'offre `site/OFFRE.md`, le marché et les concurrents `site/MARCHE.md`,
+  le nom et la publication sur les magasins d'applis `site/MAGASINS.md`.
+- Lancement : tout essai court jusqu'au 31/08/2027 (`FIN_LANCEMENT` du serveur) ; les 100 premiers sont « fondateurs ».
 
 Les données (joueurs, équipes, séances) restent sur l'appareil (stockage du navigateur). Utiliser « Sauvegarde » pour les transférer.
 

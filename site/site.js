@@ -61,8 +61,9 @@ const compte = {
 window.CoachSite = { compte, session, echap, $, $$ };
 
 // ---------- En-tête et pied de page ----------
+const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffd23f" stroke="#1f5fa8" stroke-width="2.4"/><path d="M4 13q12 2 22-7M6 24q8-10 22-8M16 2q-4 14 4 28" fill="none" stroke="#1f5fa8" stroke-width="2.2"/></svg>';
 const PAGES = [
-  ['index.html', 'Accueil'], ['fonctionnalites.html', 'Fonctionnalités'], ['guide.html', 'Guide'],
+  ['fonctionnalites.html', 'L\'appli'], ['guide.html', 'Guide'], ['clubs.html', 'Pour les clubs'],
   ['tarifs.html', 'Tarifs'], ['faq.html', 'Questions'],
 ];
 const ici = location.pathname.split('/').pop() || 'index.html';
@@ -70,25 +71,28 @@ function entete() {
   const s = session.lire();
   const el = document.createElement('header');
   el.className = 'entete';
-  el.innerHTML = `<div class="conteneur">
-    <a class="logo" href="index.html"><img src="../icon-192.png" alt="">Coach volley</a>
-    <button class="burger" aria-label="Menu" aria-expanded="false">☰</button>
-    <nav class="nav">
+  el.innerHTML = `<div class="cadre">
+    <a class="logo" href="index.html">${LOGO}Coach volley</a>
+    <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav" aria-label="Menu principal">
       ${PAGES.map(([h, t]) => `<a href="${h}"${h === ici ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
-      <a href="compte.html"${ici === 'compte.html' ? ' aria-current="page"' : ''}>${s ? '👤 ' + echap(s.pseudo) : 'Se connecter'}</a>
-      <a class="btn btn-plein btn-petit" href="../">Ouvrir l'appli</a>
+      <a href="compte.html"${ici === 'compte.html' ? ' aria-current="page"' : ''}>${s ? echap(s.pseudo) : 'Se connecter'}</a>
+      <a class="bouton plein petit" href="../">Ouvrir l'appli</a>
     </nav></div>`;
   document.body.prepend(el);
   const b = $('.burger', el), n = $('.nav', el);
-  b.onclick = () => { const o = n.classList.toggle('ouvert'); b.setAttribute('aria-expanded', o); };
+  b.onclick = () => { const o = n.classList.toggle('ouvert'); b.setAttribute('aria-expanded', o); b.setAttribute('aria-label', o ? 'Fermer le menu' : 'Ouvrir le menu'); };
   addEventListener('scroll', () => el.classList.toggle('defile', scrollY > 8), { passive: true });
 }
 function pied() {
   const el = document.createElement('footer');
   el.className = 'pied';
-  el.innerHTML = `<div class="conteneur">
-    <div><b>Coach volley</b><br>L'assistant de l'entraîneur, au bord du terrain.<br>Un outil du studio CEEP3.</div>
-    <nav>${PAGES.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="compte.html">Mon compte</a><a href="../">L'appli</a></nav>
+  el.innerHTML = `<div class="cadre">
+    <div><a class="logo" href="index.html">${LOGO}Coach volley</a><p>L'assistant de l'entraîneur de volley, au bord du terrain.<br>Fait en France par le studio CEEP3.</p></div>
+    <div><h4>L'appli</h4><a href="fonctionnalites.html">Ce qu'elle fait</a><a href="guide.html">Guide pas à pas</a><a href="../">Ouvrir l'appli</a></div>
+    <div><h4>Offre</h4><a href="tarifs.html">Tarifs</a><a href="clubs.html">Pour les clubs</a><a href="compte.html">Mon compte</a></div>
+    <div><h4>Aide</h4><a href="faq.html">Questions fréquentes</a><a href="confidentialite.html">Confidentialité</a><a href="mentions-legales.html">Mentions légales</a></div>
+    <div class="bas"><span>© ${new Date().getFullYear()} Coach volley · studio CEEP3</span><span>Pas de publicité, pas de pisteur, polices hébergées ici.</span></div>
   </div>`;
   document.body.append(el);
 }
@@ -109,57 +113,72 @@ function compter(el) {
   requestAnimationFrame(pas);
 }
 
-// ---------- Démo : l'ardoise où l'équipe suit le ballon (version simplifiée de l'appli) ----------
-// Positions en % du demi-terrain (0 = filet, 100 = ligne de fond). Système 4-2 : passeur P, réceptionneurs-attaquants R4, centraux C.
+// ---------- Démo : l'ardoise où l'équipe suit le ballon (version simplifiée de celle de l'appli) ----------
+// Demi-terrain vu de derrière : filet en haut (y = 0), ligne de fond en bas (y = 100). Système 4-2 avec libéro.
+// Ballon près du filet = attaque adverse : bloc à deux côté ballon, le troisième avant recule, défense arrière en arc.
+// Ballon dans le fond = service adverse : réception à trois en W (R4 avant, libéro, R4 arrière), le passeur file au filet.
 const EQUIPE = [
-  { p: 'P', c: '#1f5fa8' }, { p: 'R4', c: '#e9823a' }, { p: 'C', c: '#2e9d5b' },
-  { p: 'P', c: '#1f5fa8' }, { p: 'R4', c: '#e9823a' }, { p: 'C', c: '#2e9d5b' },
+  { p: 'R4', c: 'var(--r4)', n: 'Réceptionneur-attaquant avant' }, { p: 'C', c: 'var(--c)', n: 'Central' },
+  { p: 'P', c: 'var(--p)', n: 'Passeur avant' }, { p: 'P', c: 'var(--p)', n: 'Passeur arrière' },
+  { p: 'L', c: 'var(--l)', n: 'Libéro' }, { p: 'R4', c: 'var(--r4)', n: 'Réceptionneur-attaquant arrière' },
 ];
+const borne = (v, a, b) => Math.max(a, Math.min(b, v));
 function placement(bx, by) {
-  // Défense : le bloc se décale vers le ballon, la défense arrière se place face à l'attaque adverse.
-  const cote = (bx - 50) / 50;              // -1 à gauche, +1 à droite
-  const prof = Math.min(1, by / 100);
-  return [
-    [82 + cote * 8, 14],                      // passeur avant (zone 2) : bloc côté droit
-    [18 + cote * 8, 14],                      // R4 avant (zone 4)
-    [50 + cote * 25, 10],                     // central avant (zone 3) : suit le ballon au bloc
-    [80 + cote * 8, 68 + prof * 10],          // passeur arrière (zone 1)
-    [20 + cote * 8, 68 + prof * 10],          // R4 arrière (zone 5)
-    [50 + cote * 15, 84],                     // central arrière / libéro (zone 6)
-  ];
+  if (by < 36) {                                   // défense
+    const droite = bx >= 50;
+    const bloc = borne(bx, 16, 84);
+    const pos = droite
+      ? [[20, 40], [bloc - 8, 7], [bloc + 8, 7], [86, 68], [48 + (bx - 50) * .2, 86], [14, 62]]
+      : [[bloc - 8, 7], [bloc + 8, 7], [78, 40], [86, 62], [52 + (bx - 50) * .2, 86], [14, 68]];
+    return { pos, titre: `Défense : bloc à deux ${droite ? 'côté droit' : 'côté gauche'}` };
+  }
+  const c = borne(30 + bx * .4, 36, 64);           // réception : le W suit le service
+  return {
+    pos: [[c - 30, 52], [46, 15], [64, 9], [88, 86], [c, 64], [c + 27, 56 + (by > 70 ? 8 : 0)]],
+    titre: 'Réception à trois en W',
+  };
 }
-function ardoise(terrain) {
-  terrain.innerHTML = '<div class="filet"></div><div class="ligne3"></div><div class="aide">Fais glisser le ballon : l\'équipe se replace</div>';
-  const pions = EQUIPE.map((j) => { const d = document.createElement('div'); d.className = 'joueur'; d.style.background = j.c; d.textContent = j.p; terrain.append(d); return d; });
+function ardoise(boite) {
+  const terrain = $('.terrain', boite), titre = $('.situation b', boite);
+  terrain.innerHTML = '<div class="filet"></div><div class="ligne3"></div>' +
+    [[4, 15, 16], [3, 50, 16], [2, 85, 16], [5, 15, 70], [6, 50, 70], [1, 85, 70]].map(([z, x, y]) => `<span class="zone" style="left:${x}%;top:${y}%">${z}</span>`).join('');
+  const pions = EQUIPE.map((j) => { const d = document.createElement('div'); d.className = 'joueur'; d.style.background = j.c; d.textContent = j.p; d.title = j.n; terrain.append(d); return d; });
   const ballon = document.createElement('div');
-  ballon.className = 'ballon'; ballon.setAttribute('role', 'slider'); ballon.setAttribute('aria-label', 'Ballon'); ballon.tabIndex = 0;
+  ballon.className = 'ballon invite'; ballon.tabIndex = 0; ballon.setAttribute('role', 'slider');
+  ballon.setAttribute('aria-label', 'Ballon : déplace-le avec la souris, le doigt ou les flèches du clavier');
   terrain.append(ballon);
-  let bx = 30, by = 40;
+  let bx = 70, by = 20;
   const poser = () => {
     ballon.style.left = bx + '%'; ballon.style.top = by + '%';
-    placement(bx, by).forEach(([x, y], i) => { pions[i].style.left = Math.max(8, Math.min(92, x)) + '%'; pions[i].style.top = Math.max(8, Math.min(92, y)) + '%'; });
+    const { pos, titre: t } = placement(bx, by);
+    pos.forEach(([x, y], i) => { pions[i].style.left = borne(x, 7, 93) + '%'; pions[i].style.top = borne(y, 7, 93) + '%'; });
+    if (titre) titre.textContent = t;
   };
   poser();
   let tire = false;
   const bouge = (ev) => {
     const r = terrain.getBoundingClientRect();
-    bx = Math.max(4, Math.min(96, (ev.clientX - r.left) / r.width * 100));
-    by = Math.max(4, Math.min(96, (ev.clientY - r.top) / r.height * 100));
+    bx = borne((ev.clientX - r.left) / r.width * 100, 4, 96);
+    by = borne((ev.clientY - r.top) / r.height * 100, 4, 96);
     poser();
   };
-  ballon.addEventListener('pointerdown', (e) => { tire = true; ballon.setPointerCapture(e.pointerId); arreterAuto(); });
+  const main = () => { arreterAuto(); ballon.classList.remove('invite'); };
+  ballon.addEventListener('pointerdown', (e) => { tire = true; ballon.setPointerCapture(e.pointerId); main(); });
   ballon.addEventListener('pointermove', (e) => tire && bouge(e));
   ballon.addEventListener('pointerup', () => { tire = false; });
-  terrain.addEventListener('click', (e) => { if (e.target === terrain) { arreterAuto(); bouge(e); } });
+  terrain.addEventListener('click', (e) => { if (e.target !== ballon) { main(); bouge(e); } });
   ballon.addEventListener('keydown', (e) => {
-    const d = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key];
-    if (!d) return; e.preventDefault(); arreterAuto();
-    bx = Math.max(4, Math.min(96, bx + d[0])); by = Math.max(4, Math.min(96, by + d[1])); poser();
+    const d = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] }[e.key];
+    if (!d) return; e.preventDefault(); main();
+    bx = borne(bx + d[0], 4, 96); by = borne(by + d[1], 4, 96); poser();
   });
-  // Petite démonstration automatique tant que personne ne touche
-  const chemin = [[20, 30], [80, 25], [70, 70], [30, 75], [50, 45]];
-  let k = 0, minuteur = setInterval(() => { [bx, by] = chemin[k++ % chemin.length]; poser(); }, 1800);
-  function arreterAuto() { clearInterval(minuteur); }
+  // Démonstration toute seule tant que personne ne touche (et seulement quand le terrain est visible)
+  const chemin = [[70, 20], [28, 20], [50, 88], [24, 80], [78, 18], [70, 84]];
+  let k = 1, minuteur = null;
+  const lancer = () => { if (!minuteur) minuteur = setInterval(() => { [bx, by] = chemin[k++ % chemin.length]; poser(); }, 2200); };
+  function arreterAuto() { clearInterval(minuteur); minuteur = 'stop'; }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  new IntersectionObserver((es) => es.forEach((e) => { if (minuteur === 'stop') return; if (e.isIntersecting) lancer(); else { clearInterval(minuteur); minuteur = null; } })).observe(terrain);
 }
 
 // ---------- Démo : générer une séance ----------
@@ -181,7 +200,7 @@ function seanceDemo(zone) {
       : duree === 90 ? [['Échauffement', 'echauffement', 15], ['Technique', 'technique', 20], ['Situation', theme === 'attaque' ? 'attaque' : 'defense', 20], ['Combiné', theme === 'attaque' ? 'defense' : 'attaque', 15], ['Jeu', 'jeu', 15], ['Retour', 'retour', 5]]
       : [['Échauffement', 'echauffement', 20], ['Technique', 'technique', 25], ['Situation', 'attaque', 20], ['Situation', 'defense', 20], ['Jeu', 'jeu', 30], ['Retour', 'retour', 5]];
     let t = 0;
-    sortie.innerHTML = parts.map(([n, b, d], i) => { const deb = t; t += d; return `<div class="bloc-seance" style="animation-delay:${i * 70}ms"><span class="mut">${deb}–${t} min</span><span><b>${n}</b> · ${tirer(BLOCS[b])}</span><span class="duree">${d}′</span></div>`; }).join('');
+    sortie.innerHTML = parts.map(([n, b, d], i) => { const deb = t; t += d; return `<div class="bloc-seance" data-t="${deb}′" style="animation-delay:${i * 60}ms"><span><small>${n}</small><b>${tirer(BLOCS[b])}</b></span><span class="duree">${d} min</span></div>`; }).join('');
   };
   $$('[data-duree]', zone).forEach((b) => b.onclick = () => { duree = +b.dataset.duree; $$('[data-duree]', zone).forEach((x) => x.setAttribute('aria-pressed', x === b)); generer(); });
   $$('[data-theme]', zone).forEach((b) => b.onclick = () => { theme = b.dataset.theme; $$('[data-theme]', zone).forEach((x) => x.setAttribute('aria-pressed', x === b)); generer(); });
@@ -189,20 +208,10 @@ function seanceDemo(zone) {
   generer();
 }
 
-// ---------- Onglets de la tablette de l'accueil ----------
-function tablette(t) {
-  const vues = $$('[data-vue]', t);
-  $$('.onglets-demo button', t).forEach((b) => b.onclick = () => {
-    $$('.onglets-demo button', t).forEach((x) => x.setAttribute('aria-selected', x === b));
-    vues.forEach((v) => v.classList.toggle('cache', v.dataset.vue !== b.dataset.cible));
-  });
-}
-
 // ---------- Démarrage ----------
 document.addEventListener('DOMContentLoaded', () => {
   entete(); pied(); animations(); compte.prolonger();
-  $$('.terrain[data-ardoise]').forEach(ardoise);
+  $$('[data-ardoise]').forEach(ardoise);
   $$('[data-seance-demo]').forEach(seanceDemo);
-  $$('.tablette').forEach(tablette);
 });
 })();

@@ -2,14 +2,18 @@
 <html lang="fr">
 <head>
 <title>Questions fréquentes · Coach volley</title>
-<meta name="description" content="Prix, essai gratuit, hors ligne, données des joueurs, système 4-2 ou 5-1 : les réponses aux questions sur Coach volley.">
+<meta name="description" content="Prix, lancement gratuit, hors ligne, données des joueurs, 4-2 ou 5-1, comptes et clubs : les réponses aux questions sur Coach volley.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1826" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="../icon-192.png">
+<link rel="preload" href="polices/BarlowCondensed-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/Barlow-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="site.js" defer></script>
 <script defer>
-// Recherche dans les questions
+// Recherche dans les questions (sans tenir compte des accents)
 document.addEventListener('DOMContentLoaded', () => {
   const champ = document.querySelector('.recherche'), rien = document.querySelector('#rien');
   const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -24,29 +28,31 @@ document.addEventListener('DOMContentLoaded', () => {
 </head>
 <body>
 <main>
-<section class="section">
- <div class="conteneur" style="max-width:820px">
-  <div class="centre"><span class="sur-titre">Questions fréquentes</span><h1>On répond à tout</h1>
-  <input class="recherche" type="search" placeholder="Rechercher : prix, hors ligne, 5-1, club…" aria-label="Rechercher une question"></div>
-  <p id="rien" class="centre mut" hidden>Aucune question ne correspond. Écris-nous via le <a href="../../studio/">QG du studio</a>.</p>
+<section class="bloc serre">
+ <div class="cadre" style="max-width:860px">
+  <div class="repere">Questions fréquentes</div>
+  <h1>On répond à tout.</h1>
+  <input class="recherche" type="search" placeholder="Une question ? prix, hors ligne, 5-1, club…" aria-label="Rechercher une question">
+  <p id="rien" class="gris" hidden>Aucune question ne correspond. Écris-nous par le <a href="../../studio/">QG du studio</a>, on lit tout.</p>
   <div class="faq">
    <h2>L'appli</h2>
-   <details><summary>Faut-il internet au gymnase ?</summary><div>Non. Une fois ouverte une première fois avec internet, l'appli marche hors ligne. Les données sont enregistrées sur la tablette.</div></details>
-   <details><summary>Sur quels appareils marche Coach volley ?</summary><div>Tablette d'abord (Android ou iPad), mais aussi téléphone et ordinateur, dans le navigateur. Elle s'installe sur l'écran d'accueil comme une appli, sans passer par un magasin d'applications.</div></details>
-   <details><summary>Mon équipe joue en 5-1, l'appli me sert-elle ?</summary><div>Les 38 exercices et les séances servent à tous les systèmes. L'ardoise automatique, elle, place aujourd'hui ton équipe en 4-2 (l'adversaire peut être en 5-1). Le 5-1 pour ton équipe est prévu dans la formule Structure.</div></details>
-   <details><summary>Puis-je ajouter mes propres exercices ?</summary><div>Pas encore : c'est prévu avec les comptes (formule Entraîneur et au-dessus). En attendant, tu peux enregistrer tes propres séances types à partir des exercices existants.</div></details>
+   <details><summary>Faut-il internet au gymnase ?</summary><div>Non. Ouvre l'appli une première fois avec internet : elle se garde ensuite sur la tablette et marche sans réseau. Tes données sont enregistrées sur l'appareil.</div></details>
+   <details><summary>Sur quels appareils marche Coach volley ?</summary><div>Tablette d'abord (Android ou iPad), mais aussi téléphone et ordinateur, dans le navigateur. Elle s'installe sur l'écran d'accueil comme une appli. Les versions App Store et Google Play sont en préparation.</div></details>
+   <details><summary>Mon équipe joue en 5-1 : l'appli me sert-elle ?</summary><div>Oui pour les 38 exercices et les séances, qui servent à tous les systèmes. L'ardoise automatique place aujourd'hui ton équipe en 4-2 (l'adversaire peut déjà être en 5-1). Le 5-1 pour ton équipe est notre prochain grand chantier, dans la formule Entraîneur.</div></details>
+   <details><summary>Pourquoi le 4-2 d'abord ?</summary><div>C'est le système des jeunes, du loisir et du départemental : là où les entraîneurs sont souvent bénévoles et ont le plus besoin d'aide pour expliquer les placements.</div></details>
+   <details><summary>Puis-je ajouter mes propres exercices ?</summary><div>Pas encore : c'est prévu. Tu peux déjà enregistrer tes propres séances types à partir des exercices existants.</div></details>
    <h2>Compte et données</h2>
-   <details><summary>Pourquoi pas d'e-mail pour créer un compte ?</summary><div>Pour aller vite et en dire le moins possible sur toi : un pseudo et un mot de passe suffisent. C'est le même compte que pour les jeux du studio CEEP3. Note bien ton mot de passe : sans e-mail, il ne peut pas être envoyé à nouveau.</div></details>
-   <details><summary>Où sont les noms de mes joueurs ?</summary><div>Sur ta tablette uniquement. Ils ne sont pas envoyés sur internet. Avec la future synchronisation, ils seront copiés sur le serveur du studio, en France, seulement si tu l'actives.</div></details>
-   <details><summary>Comment changer de tablette ?</summary><div>Onglet « Équipes », « Exporter », puis sur la nouvelle tablette « Importer le texte ». La synchronisation par le compte le fera bientôt automatiquement.</div></details>
-   <details><summary>Comment supprimer mon compte ?</summary><div>Sur la page <a href="compte.html">Mon compte</a>, bouton « Supprimer mon compte ». Tout ce qui y est relié part avec lui, y compris dans les jeux du studio.</div></details>
+   <details><summary>Pourquoi pas d'e-mail pour créer un compte ?</summary><div>Pour aller vite et en dire le moins possible sur toi : un pseudo et un mot de passe suffisent. C'est le même compte que pour les jeux du studio CEEP3. Note bien ton mot de passe : sans e-mail, on ne peut pas te l'envoyer à nouveau.</div></details>
+   <details><summary>Où vont les noms de mes joueurs ?</summary><div>Sans compte, ils restent sur ta tablette. Avec un compte, ils sont aussi copiés sur le serveur du studio, en France, pour te suivre sur tes autres appareils. Ils ne sont jamais vendus ni montrés à qui que ce soit. Tu peux n'entrer que des prénoms ou des initiales. Détails dans la page <a href="confidentialite.html">Confidentialité</a>.</div></details>
+   <details><summary>Comment changer de tablette ?</summary><div>Connecte-toi avec ton compte sur la nouvelle tablette. Sans compte : onglet « Équipes », « Exporter », puis « Importer le texte » sur la nouvelle.</div></details>
+   <details><summary>Comment supprimer mon compte ?</summary><div>Page <a href="compte.html">Mon compte</a>, bouton « Supprimer mon compte ». Tout ce qui y est relié part avec lui, y compris dans les jeux du studio.</div></details>
    <h2>Abonnement</h2>
-   <details><summary>Comment marche l'essai gratuit ?</summary><div>Choisis une formule payante sur la page <a href="tarifs.html">Tarifs</a> : l'essai de 30 jours commence tout de suite, sans carte bancaire. Un seul essai par compte.</div></details>
-   <details><summary>Comment payer à la fin de l'essai ?</summary><div>Le paiement en ligne n'est pas encore ouvert. À la fin de l'essai, ton abonnement passe « en attente de paiement » et la page Mon compte t'indiquera comment régler dès que ce sera possible (carte, ou virement et facture pour les associations). Rien n'est prélevé automatiquement.</div></details>
-   <details><summary>Que veut dire « à la saison » ?</summary><div>Un paiement pour la saison sportive, de septembre à juin : environ 2 à 3 mois offerts par rapport au mois par mois.</div></details>
-   <details><summary>Y a-t-il une remise pour les clubs ?</summary><div>Oui : 20 % pour les clubs affiliés à la FFVB et les associations, sur les formules Club et Structure. En cours de saison, le prix est calculé au prorata.</div></details>
-   <details><summary>Puis-je arrêter quand je veux ?</summary><div>Oui, depuis <a href="compte.html">Mon compte</a>, à tout moment. Tu repasses sur la formule Découverte, gratuite, et tu gardes tes données.</div></details>
-   <details><summary>Le service est-il disponible la nuit ?</summary><div>L'appli, oui, toujours : elle tourne sur ta tablette. Le site et les comptes sont hébergés sur un serveur qui s'éteint la nuit pour économiser l'énergie, d'environ 2 h 30 à 12 h 30. Crée ton compte et choisis ta formule en dehors de ces heures.</div></details>
+   <details><summary>C'est vraiment gratuit pendant le lancement ?</summary><div>Oui. Toutes les formules sont gratuites jusqu'au 31 août 2027, sans carte bancaire. Rien ne sera prélevé automatiquement ensuite : le paiement ouvrira avec la saison 2027-2028 et tu choisiras alors de continuer ou non.</div></details>
+   <details><summary>C'est quoi, le prix fondateur ?</summary><div>Les 100 premiers abonnés Entraîneur gardent 25 € la saison à vie, au lieu de 35 €. En échange, on compte sur leurs retours pour améliorer l'appli.</div></details>
+   <details><summary>Que veut dire « à la saison » ?</summary><div>Un paiement pour la saison sportive, de septembre à juin. Pour un entraîneur, 35 € la saison au lieu de 4 € par mois.</div></details>
+   <details><summary>Et pour un club ?</summary><div>99 € la saison pour 10 entraîneurs et 15 équipes, 69 € pour les clubs de moins de 50 licenciés, avec une facture au nom de l'association. Voir la page <a href="clubs.html">Pour les clubs</a>.</div></details>
+   <details><summary>Puis-je arrêter quand je veux ?</summary><div>Oui, depuis <a href="compte.html">Mon compte</a>, à tout moment. Tu repasses sur Découverte, gratuite, et tu gardes tes données.</div></details>
+   <details><summary>Le site marche-t-il la nuit ?</summary><div>L'appli, oui, toujours : elle tourne sur ta tablette. Le site et les comptes sont sur un serveur qui s'éteint la nuit pour économiser l'énergie, d'environ 2 h 30 à 12 h 30. La synchronisation se fait alors au réveil, toute seule.</div></details>
   </div>
  </div>
 </section>
