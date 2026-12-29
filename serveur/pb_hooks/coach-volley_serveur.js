@@ -2,7 +2,8 @@
 // - moi : le compte et son abonnement (formule, statut, jours d'essai restants).
 // - choisir : prendre ou changer de formule. Le premier choix payant ouvre un essai gratuit (une fois par compte) ;
 //   ensuite le statut passe à « attente_paiement » (le paiement en ligne n'existe pas encore).
-// - annuler : arrêter l'abonnement (on revient à Découverte, gratuite).
+// - annuler : arrêter l'abonnement (on revient à Découverte, gratuite). Un fondateur perd alors sa place.
+// - contact, contact_maj : l'adresse e-mail de contact (obligatoire pour une formule payante) et l'accord « nouveautés ».
 // - charger : les données de l'appli gardées pour ce compte (joueurs, équipes, séances…) et leur version.
 // - sauver : enregistrer les données de l'appli. L'appli dit sur quelle version elle s'appuie (version_base) :
 //   si le serveur a entre-temps reçu une version plus récente (autre tablette), rien n'est écrasé, on répond
@@ -58,6 +59,7 @@ function resume(r) {
     jours_restants: statut === 'essai' && finMs ? Math.max(0, Math.ceil((finMs - Date.now()) / 864e5)) : 0,
     essai_utilise: r.getBool('essai_utilise'),
     fondateur: r.getBool('fondateur'),
+    rang_fondateur: r.getBool('fondateur') ? r.getInt('rang_fondateur') : 0,
     lancement: finMs >= FIN_LANCEMENT - 864e5,
     depuis: r.getString('created'),
   };
@@ -66,6 +68,35 @@ function resume(r) {
 // La synchronisation est gratuite pour tous pendant le lancement.
 // Pour la réserver plus tard à certaines formules, c'est ici (et seulement ici) : renvoyer false selon
 // resume(aJour(app, abonnementDe(app, uid))).formule. L'appli affiche alors le message de l'erreur 403.
+// ---------- Adresse e-mail de contact ----------
+const RE_EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i;
+function contactDe(app, uid) {
+  try { return app.findFirstRecordByFilter('coachvolley_contacts', 'user = {:u}', { u: uid }); } catch (_) { return null; }
+}
+const resumeContact = (r) => ({ email: r ? r.getString('email') : '', nouveautes: r ? r.getBool('nouveautes') : false });
+function enregistrerContact(app, uid, email, nouveautes) {
+  email = String(email || '').trim().toLowerCase();
+  let r = contactDe(app, uid);
+  if (!email) { if (r) app.delete(r); return resumeContact(null); }
+  if (email.length > 254 || !RE_EMAIL.test(email)) throw new ErreurSite('Cette adresse e-mail ne semble pas valide.');
+  if (!r) { r = new Record(app.findCollectionByNameOrId('coachvolley_contacts')); r.set('user', uid); }
+  r.set('email', email);
+  r.set('nouveautes', !!nouveautes);
+  app.save(r);
+  return resumeContact(r);
+}
+
+// ---------- Fondateurs ----------
+// Les 100 premiers comptes qui activent la formule Entraîneur avant la fin du lancement reçoivent une place (1 à 100),
+// dans l'ordre d'activation. Une place perdue (abonnement arrêté) n'est pas redonnée : le compte est simple et vérifiable.
+function placeFondateur(app, r) {
+  if (r.getString('formule') !== 'entraineur' || r.getInt('rang_fondateur') > 0 || Date.now() > FIN_LANCEMENT) return;
+  const prises = rows(app, 'SELECT COUNT(*) AS n FROM coachvolley_abonnements WHERE rang_fondateur > 0', {}, { n: 0 })[0].n;
+  if (prises >= FONDATEURS) return;
+  r.set('fondateur', true);
+  r.set('rang_fondateur', prises + 1);
+}
+
 function synchroPermise(app, uid) {
   return true;
 }
@@ -87,7 +118,14 @@ function verifierSynchro(app, a) {
 const F = {
   moi(e, app) {
     const a = compte(e);
-    return { pseudo: a.getString('pseudo'), abonnement: resume(aJour(app, abonnementDe(app, a.id))) };
+    return { pseudo: a.getString('pseudo'), abonnement: resume(aJour(app, abonnementDe(app, a.id))), contact: resumeContact(contactDe(app, a.id)) };
+  },
+  contact(e, app) {
+    return resumeContact(contactDe(app, compte(e).id));
+  },
+  contact_maj(e, app, b) {
+    const a = compte(e);
+    return enregistrerContact(app, a.id, b.email, b.nouveautes);
   },
   choisir(e, app, b) {
     const a = compte(e);
@@ -97,9 +135,11 @@ const F = {
     const periodicite = (b.periodicite === 'saison' || !f.prixMois) ? 'saison' : 'mois';
     const club = (id === 'club' || id === 'structure') ? String(b.club || '').trim().slice(0, 80) : '';
     if ((id === 'club' || id === 'structure') && club.length < 2) throw new ErreurSite('Indique le nom du club.');
+    if (b.email !== undefined) enregistrerContact(app, a.id, b.email, b.nouveautes);
+    if (id !== 'decouverte' && !contactDe(app, a.id)) throw new ErreurSite('Indique ton adresse e-mail : c\'est elle qui te préviendra avant l\'ouverture du paiement, et avant chaque renouvellement.');
     let r = aJour(app, abonnementDe(app, a.id));
     if (id === 'decouverte') {
-      if (r) { r.set('statut', 'annule'); app.save(r); }
+      if (r) { r.set('statut', 'annule'); r.set('fondateur', false); app.save(r); }
       return { abonnement: resume(r) };
     }
     if (!r) {
@@ -108,6 +148,7 @@ const F = {
     }
     const statutAvant = r.getString('statut');
     r.set('formule', id);
+    if (id !== 'entraineur') r.set('fondateur', false);   // le prix fondateur ne vaut que pour Entraîneur : changer de formule fait perdre la place
     r.set('periodicite', periodicite);
     r.set('club', club);
     if (statutAvant === 'actif') {
@@ -119,18 +160,17 @@ const F = {
       r.set('essai_utilise', true);
       const fin = Math.max(Date.now() + f.essaiJours * 864e5, FIN_LANCEMENT);
       r.set('fin_essai', new Date(fin).toISOString().replace('T', ' '));
-      const deja = rows(app, 'SELECT COUNT(*) AS n FROM coachvolley_abonnements WHERE fondateur = TRUE', {}, { n: 0 })[0].n;
-      if (deja < FONDATEURS) r.set('fondateur', true);
     } else {
       r.set('statut', 'attente_paiement');
     }
+    if (r.getString('statut') !== 'annule') placeFondateur(app, r);
     app.save(r);
     return { abonnement: resume(r) };
   },
   annuler(e, app) {
     const a = compte(e);
     const r = abonnementDe(app, a.id);
-    if (r) { r.set('statut', 'annule'); app.save(r); }
+    if (r) { r.set('statut', 'annule'); r.set('fondateur', false); app.save(r); }
     return { abonnement: resume(r) };
   },
   charger(e, app) {

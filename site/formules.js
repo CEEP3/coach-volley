@@ -32,14 +32,13 @@ window.FORMULES = [
   "points": [
    "Tout Découverte, sans limite d'équipes ni de joueurs",
    "Séances types personnelles illimitées",
-   "Compte Coach volley : retrouver ses données sur la tablette, le téléphone et l'ordinateur",
+   "Compte Coach volley : données synchronisées sur la tablette, le téléphone et l'ordinateur",
    "Mensuel mis en pause en juillet-août",
    "Toujours utilisable sans internet au gymnase",
    "Ardoise et replacements en 5-1 : passeur, pointu, libéro, les 6 rotations (ouverte à tous pendant le lancement)"
   ],
   "aVenir": [
    "Situations d'ardoise personnelles illimitées et partage en image ou en lien",
-   "Synchronisation automatique entre appareils",
    "Exercices personnels (créer ses propres fiches)",
    "Séance imprimable ou en PDF à partager"
   ],

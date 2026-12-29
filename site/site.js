@@ -56,7 +56,8 @@ const compte = {
   },
   deconnecter() { session.ecrire(null); },
   moi: () => api('/coachvolley/moi').then((r) => { retenirClub(r.club); return r; }),
-  choisir: (formule, periodicite, club) => api('/coachvolley/choisir', { formule, periodicite, club }),
+  choisir: (formule, periodicite, club, email, nouveautes) => api('/coachvolley/choisir', { formule, periodicite, club, email, nouveautes }),
+  contact: (email, nouveautes) => api('/coachvolley/contact_maj', { email, nouveautes }),
   annuler: () => api('/coachvolley/annuler'),
 };
 // Espace club : appel d'une fonction du serveur (club, joueur_sauver, evenement_public…). Sans compte : avecJeton = false.
@@ -79,18 +80,25 @@ const PAGES = [
 const ici = location.pathname.split('/').pop() || 'index.html';
 function entete() {
   const s = session.lire();
-  const el = document.createElement('header');
-  el.className = 'entete';
-  el.innerHTML = `<div class="cadre">
+  // L'en-tête est écrit dans chaque page (lisible sans JavaScript) ; on le crée seulement s'il manque.
+  let el = $('header.entete');
+  if (!el) {
+    el = document.createElement('header');
+    el.className = 'entete';
+    el.innerHTML = `<div class="cadre">
     <a class="logo" href="index.html">${LOGO}Coach volley</a>
     <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <nav class="nav" aria-label="Menu principal">
-      ${PAGES.map(([h, t]) => `<a href="${h}"${h === ici ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
-      <a href="club.html" class="lien-club cache"${ici === 'club.html' ? ' aria-current="page"' : ''}>Mon club</a>
-      <a href="compte.html"${ici === 'compte.html' ? ' aria-current="page"' : ''}>${s ? echap(s.pseudo) : 'Se connecter'}</a>
+      ${PAGES.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}
+      <a href="club.html" class="lien-club cache">Mon club</a>
+      <a href="compte.html" class="lien-compte">Se connecter</a>
       <a class="bouton plein petit" href="../">Ouvrir l'appli</a>
     </nav></div>`;
-  document.body.prepend(el);
+    document.body.prepend(el);
+  }
+  $$('.nav a', el).forEach((a) => { if (a.getAttribute('href') === ici) a.setAttribute('aria-current', 'page'); });
+  const lc = $('.lien-compte', el);
+  if (lc && s) lc.textContent = s.pseudo;
   const b = $('.burger', el), n = $('.nav', el);
   b.onclick = () => { const o = n.classList.toggle('ouvert'); b.setAttribute('aria-expanded', o); b.setAttribute('aria-label', o ? 'Fermer le menu' : 'Ouvrir le menu'); };
   addEventListener('scroll', () => el.classList.toggle('defile', scrollY > 8), { passive: true });
@@ -106,16 +114,9 @@ function verifierClub() {
   if (s && Date.now() - (s.clubVu || 0) > 6e5) compte.moi().catch(() => {});
 }
 function pied() {
-  const el = document.createElement('footer');
-  el.className = 'pied';
-  el.innerHTML = `<div class="cadre">
-    <div><a class="logo" href="index.html">${LOGO}Coach volley</a><p>L'assistant de l'entraîneur de volley, au bord du terrain.<br>Fait en France par le studio CEEP3.</p></div>
-    <div><h4>L'appli</h4><a href="fonctionnalites.html">Ce qu'elle fait</a><a href="guide.html">Guide pas à pas</a><a href="../">Ouvrir l'appli</a></div>
-    <div><h4>Offre</h4><a href="tarifs.html">Tarifs</a><a href="clubs.html">Pour les clubs</a><a href="compte.html">Mon compte</a></div>
-    <div><h4>Aide</h4><a href="faq.html">Questions fréquentes</a><a href="confidentialite.html">Confidentialité</a><a href="mentions-legales.html">Mentions légales</a></div>
-    <div class="bas"><span>© ${new Date().getFullYear()} Coach volley · studio CEEP3</span><span>Pas de publicité, pas de pisteur, polices hébergées ici.</span></div>
-  </div>`;
-  document.body.append(el);
+  // Le pied de page (avec les liens légaux) est écrit dans chaque page ; on met juste l'année à jour.
+  const an = $('footer.pied .bas span');
+  if (an) an.textContent = `© ${new Date().getFullYear()} Coach volley · studio CEEP3`;
 }
 
 // ---------- Apparition au défilement et compteurs ----------
