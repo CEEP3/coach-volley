@@ -30,7 +30,10 @@ document.addEventListener('DOMContentLoaded', () => {
         <p class="pour">${echap(f.pour)}</p>
         <div class="prix">${prix(f)}</div>
         <div class="detail">${detail(f)}</div>
-        <ul>${f.points.map((p) => `<li>${echap(p)}</li>`).join('')}${f.aVenir.map((p) => `<li class="avenir">${echap(p)}</li>`).join('')}</ul>
+        <h4 class="inclus">Inclus aujourd'hui</h4>
+        <ul>${f.points.map((p) => `<li>${echap(p)}</li>`).join('')}</ul>
+        ${f.aVenir.length ? `<h4 class="inclus avenir-titre">Pas encore inclus : à venir</h4>
+        <ul class="liste-avenir">${f.aVenir.map((p) => `<li class="avenir">${echap(p)}</li>`).join('')}</ul>` : ''}
         ${bouton(f)}
       </article>`).join('');
   };

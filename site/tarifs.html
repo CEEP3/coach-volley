@@ -16,19 +16,26 @@
 <script src="tarifs.js" defer></script>
 </head>
 <body>
+<header class="entete"><div class="cadre">
+ <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffd23f" stroke="#1f5fa8" stroke-width="2.4"/><path d="M4 13q12 2 22-7M6 24q8-10 22-8M16 2q-4 14 4 28" fill="none" stroke="#1f5fa8" stroke-width="2.2"/></svg>Coach volley</a>
+ <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
+ <nav class="nav" aria-label="Menu principal"><a href="fonctionnalites.html">L'appli</a><a href="guide.html">Guide</a><a href="clubs.html">Pour les clubs</a><a href="tarifs.html" aria-current="page">Tarifs</a><a href="faq.html">Questions</a><a href="club.html" class="lien-club cache">Mon club</a><a href="compte.html" class="lien-compte">Se connecter</a><a class="bouton plein petit" href="../">Ouvrir l'appli</a></nav>
+</div></header>
+
 <main>
 <section class="bloc serre">
  <div class="cadre centre">
   <div class="repere">Tarifs</div>
   <h1>Le contenu volley est gratuit.<br>Le travail à plusieurs, presque.</h1>
   <p class="chapeau">Exercices, séances et ardoise sont dans la formule gratuite, et y resteront. Les formules payantes ajoutent ce qui fait gagner du temps : ton compte sur tous tes appareils, l'ardoise en 5-1 (ouverte à tous pendant le lancement), le partage avec ton club.</p>
-  <div class="bandeau-lancement" style="margin-top:30px"><b>Lancement</b><span>Toutes les formules sont gratuites jusqu'au 31 août 2027, sans carte bancaire. Les 100 premiers abonnés Entraîneur gardent ensuite 25 € la saison, à vie.</span></div>
+  <div class="bandeau-lancement" style="margin-top:30px"><b>Lancement</b><span>Toutes les formules sont gratuites jusqu'au 31 août 2027, sans carte bancaire. Les 100 premiers abonnés Entraîneur gardent ensuite 25 € la saison tant qu'ils restent abonnés (<a href="#fondateurs">les règles</a>).</span></div>
   <div class="bascule" role="group" aria-label="Période de paiement">
    <button data-per="mois" aria-pressed="false">Au mois</button>
    <button data-per="saison" aria-pressed="true">À la saison <span class="eco">septembre à juin</span></button>
   </div>
   <div class="formules" id="formules"></div>
-  <p class="gris" style="margin-top:26px;font-size:.94rem">Coche verte : disponible aujourd'hui. Cercle orange : prévu, pas encore dans l'appli. Prix TTC indicatifs. Rien n'est prélevé : le paiement en ligne ouvrira avec la saison 2027-2028.</p>
+  <div class="note-avenir"><b>Le prix paie ce qui est inclus aujourd'hui.</b> Les fonctions « à venir » arriveront sans supplément, mais sans date promise : ne choisis pas une formule pour elles. Un club qui attend la bibliothèque ou le planning commun peut rester en Découverte et passer en Club le jour où ils sont là.</div>
+  <p class="gris" style="margin-top:18px;font-size:.94rem">Prix TTC indicatifs. Rien n'est prélevé : le paiement en ligne ouvrira avec la saison 2027-2028, et tu seras prévenu par e-mail au moins 30 jours avant. Renouvellement, arrêt et remboursement : <a href="conditions.html">conditions d'abonnement</a>.</p>
  </div>
 </section>
 
@@ -64,9 +71,31 @@
  <div class="cadre colonnes">
   <div class="fiche apparait"><span class="num">69 €</span><h3>Petits clubs</h3><p>Moins de 50 licenciés : la formule Club à 69 € la saison. Facture au nom de l'association.</p></div>
   <div class="fiche apparait"><span class="num">0 €</span><h3>L'été, en pause</h3><p>Au mois, tu arrêtes en juillet-août et tu reprends à la rentrée. Tes données t'attendent.</p></div>
-  <div class="fiche apparait"><span class="num">25 €</span><h3>Prix fondateur</h3><p>Les 100 premiers abonnés Entraîneur gardent 25 € la saison à vie, en échange de leurs retours.</p></div>
+  <div class="fiche apparait"><span class="num">25 €</span><h3>Prix fondateur</h3><p>Les 100 premiers abonnés Entraîneur gardent 25 € la saison tant qu'ils restent abonnés, en échange de leurs retours.</p></div>
+ </div>
+</section>
+
+<section class="bloc fond2" id="fondateurs">
+ <div class="cadre texte-long">
+  <div class="repere">Prix fondateur</div>
+  <h2>Comment devenir l'un des 100</h2>
+  <ul>
+   <li><b>Qui ?</b> Les 100 premiers comptes qui activent la formule Entraîneur depuis <a href="compte.html">Mon compte</a> avant le 31 août 2027. Créer un compte ne suffit pas : c'est l'activation de la formule qui compte, dans l'ordre d'arrivée. Ton numéro (par exemple « fondateur n° 12 sur 100 ») s'affiche sur ta page compte.</li>
+   <li><b>Quel prix ?</b> 25 € TTC la saison au lieu de 35 €, à partir de l'ouverture du paiement (saison 2027-2028), payé à la saison.</li>
+   <li><b>« À vie », c'est-à-dire ?</b> Tant que ton abonnement Entraîneur continue sans interruption : chaque saison renouvelée garde le prix de 25 €, même si le prix normal augmente. Les nouvelles fonctions de la formule Entraîneur sont incluses.</li>
+   <li><b>Ce que ça ne couvre pas :</b> les formules Club et Structure, et un autre compte (la place n'est ni transférable ni revendable).</li>
+   <li><b>Quand la place se perd :</b> si tu arrêtes l'abonnement, ou si tu ne renouvelles pas une saison. Elle n'est pas redonnée à quelqu'un d'autre : il n'y aura jamais plus de 100 fondateurs.</li>
+  </ul>
+  <p>Le détail complet est dans les <a href="conditions.html#fondateurs">conditions d'abonnement</a>.</p>
  </div>
 </section>
 </main>
+<footer class="pied"><div class="cadre">
+ <div><a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffd23f" stroke="#1f5fa8" stroke-width="2.4"/><path d="M4 13q12 2 22-7M6 24q8-10 22-8M16 2q-4 14 4 28" fill="none" stroke="#1f5fa8" stroke-width="2.2"/></svg>Coach volley</a><p>L'assistant de l'entraîneur de volley, au bord du terrain.<br>Fait en France par le studio CEEP3.</p></div>
+ <div><h4>L'appli</h4><a href="fonctionnalites.html">Ce qu'elle fait</a><a href="guide.html">Guide pas à pas</a><a href="../">Ouvrir l'appli</a></div>
+ <div><h4>Offre</h4><a href="tarifs.html">Tarifs</a><a href="clubs.html">Pour les clubs</a><a href="compte.html">Mon compte</a><a href="conditions.html">Conditions d'abonnement</a></div>
+ <div><h4>Aide</h4><a href="faq.html">Questions fréquentes</a><a href="confidentialite.html">Confidentialité</a><a href="mentions-legales.html">Mentions légales</a></div>
+ <div class="bas"><span>© 2026 Coach volley · studio CEEP3</span><span>Pas de publicité, pas de pisteur, polices hébergées ici.</span></div>
+</div></footer>
 </body>
 </html>
