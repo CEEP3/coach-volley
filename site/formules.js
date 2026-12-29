@@ -1,7 +1,6 @@
 // Les formules de Coach volley (tarifs.html, compte.html). D'après l'analyse de marché (site/MARCHE.md).
 // prixMois 0 avec prixAn > 0 : à la saison seulement. prixAn null : sur devis.
 // Mêmes identifiants et durées dans serveur/pb_hooks/coach-volley_serveur.js : changer les deux ensemble.
-window.LANCEMENT = { fin: '2027-08-31', texte: "Lancement : tout est gratuit jusqu'au 31 août 2027", fondateurs: 100, prixFondateur: 25 };
 window.FORMULES = [
  {
   "id": "decouverte",
@@ -9,7 +8,6 @@ window.FORMULES = [
   "pour": "L'entraîneur bénévole qui veut essayer, ou un petit groupe loisir",
   "prixMois": 0,
   "prixAn": 0,
-  "essaiJours": 0,
   "points": [
    "Les 38 exercices par poste et par thème, avec fiches complètes",
    "Les 12 séances clés en main et le générateur de séance (60, 90, 120 min)",
@@ -28,14 +26,13 @@ window.FORMULES = [
   "pour": "L'entraîneur d'une ou deux équipes (seniors, jeunes, loisir) qui prépare chaque semaine",
   "prixMois": 4,
   "prixAn": 35,
-  "essaiJours": 30,
   "points": [
    "Tout Découverte, sans limite d'équipes ni de joueurs",
    "Séances types personnelles illimitées",
    "Compte Coach volley : données synchronisées sur la tablette, le téléphone et l'ordinateur",
    "Mensuel mis en pause en juillet-août",
    "Toujours utilisable sans internet au gymnase",
-   "Ardoise et replacements en 5-1 : passeur, pointu, libéro, les 6 rotations (ouverte à tous pendant le lancement)"
+   "Ardoise et replacements en 5-1 : passeur, pointu, libéro, les 6 rotations (ouverte à tous pour l'instant)"
   ],
   "aVenir": [
    "Situations d'ardoise personnelles illimitées et partage en image ou en lien",
@@ -50,7 +47,6 @@ window.FORMULES = [
   "pour": "L'association qui veut que tous ses entraîneurs partagent séances, équipes et méthode",
   "prixMois": 0,
   "prixAn": 99,
-  "essaiJours": 30,
   "points": [
    "Tout Entraîneur pour 10 entraîneurs du club",
    "Jusqu'à 15 équipes (jeunes, seniors, loisir)",
@@ -75,7 +71,6 @@ window.FORMULES = [
   "pour": "Clubs de haut niveau, pôles, comités et centres de formation : partenaires de développement",
   "prixMois": null,
   "prixAn": null,
-  "essaiJours": 30,
   "points": [
    "Tout Club, entraîneurs et équipes illimités",
    "Accompagnement à la mise en place (import des effectifs, séances du club)",

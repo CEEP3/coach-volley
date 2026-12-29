@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<title>Espace gérant · Coach volley</title>
+<meta name="description" content="Espace réservé au gérant de Coach volley.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1826" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icon-192.png">
+<link rel="preload" href="polices/BarlowCondensed-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/Barlow-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<script src="site.js" defer></script>
+<script src="gerant.js" defer></script>
+</head>
+<body>
+<header class="entete"><div class="cadre">
+ <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffd23f" stroke="#1f5fa8" stroke-width="2.4"/><path d="M4 13q12 2 22-7M6 24q8-10 22-8M16 2q-4 14 4 28" fill="none" stroke="#1f5fa8" stroke-width="2.2"/></svg>Coach volley</a>
+ <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
+ <nav class="nav" aria-label="Menu principal"><a href="fonctionnalites.html">L'appli</a><a href="guide.html">Guide</a><a href="clubs.html">Pour les clubs</a><a href="tarifs.html">Tarifs</a><a href="faq.html">Questions</a><a href="club.html" class="lien-club cache">Mon club</a><a href="compte.html" class="lien-compte">Se connecter</a><a class="bouton plein petit" href="../">Ouvrir l'appli</a></nav>
+</div></header>
+<main>
+<section class="bloc serre">
+ <div class="cadre">
+  <div class="repere">Espace gérant</div>
+  <h1>Coach volley, côté coulisses</h1>
+  <p id="chargement" class="gris">Chargement…</p>
+  <div class="message" id="m-gerant" role="alert"></div>
+
+  <div id="vue-gerant" class="cache">
+   <p class="indice">Ces informations servent seulement à gérer les abonnements (RGPD). Ne les copie pas ailleurs, et n'écris pas d'e-mail en dehors de ce que la personne a accepté. Chaque action est notée dans le journal en bas de page.</p>
+   <div class="colonnes chiffres-gerant" id="chiffres" style="margin-top:22px"></div>
+
+   <h2 style="margin-top:40px">Codes</h2>
+   <div class="carte" style="margin-top:14px">
+    <h3>Créer un code</h3>
+    <form id="f-code" class="grille-code" novalidate>
+     <div><label for="c-code">Code (vide = créé tout seul)</label><input id="c-code" maxlength="32" autocomplete="off" placeholder="ex. VCLYON-25"></div>
+     <div><label for="c-formule">Formule</label><select id="c-formule"></select></div>
+     <div><label for="c-sorte">Ce que donne le code</label><select id="c-sorte"><option value="offert">Accès offert pendant…</option><option value="prix">Prix réservé à la saison</option></select></div>
+     <div id="b-mois"><label for="c-mois">Mois offerts</label><input id="c-mois" type="number" min="1" max="36" value="3" inputmode="numeric"></div>
+     <div id="b-prix" class="cache"><label for="c-prix">Prix réservé (€ la saison)</label><input id="c-prix" type="number" min="0" step="0.5" value="25" inputmode="decimal"></div>
+     <div><label for="c-max">Utilisations au plus</label><input id="c-max" type="number" min="1" max="10000" value="1" inputmode="numeric"></div>
+     <div><label for="c-expire">Valable jusqu'au (facultatif)</label><input id="c-expire" type="date"></div>
+     <div class="large"><label for="c-note">Pour qui / pourquoi (note pour toi)</label><input id="c-note" maxlength="200" placeholder="ex. VC Lyon, club testeur"></div>
+     <div class="large"><div class="message" id="m-code" role="alert"></div><button class="bouton jaune">Créer le code</button></div>
+    </form>
+   </div>
+   <div class="defile-x" style="margin-top:14px"><table class="comparatif tableau-gerant" id="t-codes"></table></div>
+
+   <h2 style="margin-top:40px">Comptes</h2>
+   <div class="ligne-code" style="margin-top:14px;max-width:520px"><input id="recherche" type="search" placeholder="Chercher un pseudo, une adresse, un club…" aria-label="Chercher"><button class="bouton contour petit" id="b-emails" type="button">Copier les e-mails « nouveautés »</button></div>
+   <div class="defile-x" style="margin-top:14px"><table class="comparatif tableau-gerant" id="t-comptes"></table></div>
+
+   <h2 style="margin-top:40px">Journal</h2>
+   <p class="indice">Les 100 dernières actions (gardées 1 an).</p>
+   <ul class="journal" id="journal"></ul>
+  </div>
+ </div>
+</section>
+</main>
+
+<dialog id="d-compte" class="fenetre">
+ <form method="dialog" id="f-compte-g">
+  <h3 id="dc-titre">Gérer le compte</h3>
+  <p class="gris" id="dc-etat"></p>
+  <label for="g-formule">Formule</label><select id="g-formule"></select>
+  <div class="deux">
+   <div><label for="g-mois">Mois offerts</label><input id="g-mois" type="number" min="0" max="36" value="0" inputmode="numeric"></div>
+   <div><label for="g-prix">Prix réservé (€/saison)</label><input id="g-prix" type="number" min="0" step="0.5" placeholder="inchangé" inputmode="decimal"></div>
+  </div>
+  <div class="indice">Mois offerts : ajoutés à l'accès offert en cours (même formule). Prix réservé : vide = pas de changement, 0 = gratuit.</div>
+  <label for="g-note">Note (visible de toi seul)</label><input id="g-note" maxlength="200">
+  <div class="message" id="m-compte-g" role="alert"></div>
+  <div class="actions-fenetre">
+   <button type="button" class="bouton contour petit" id="g-retirer-acces">Retirer l'accès offert</button>
+   <button type="button" class="bouton contour petit" id="g-retirer-prix">Retirer le prix réservé</button>
+   <button type="button" class="bouton contour" data-fermer>Fermer</button>
+   <button class="bouton plein" value="ok">Enregistrer</button>
+  </div>
+ </form>
+</dialog>
+<footer class="pied"><div class="cadre">
+ <div><a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffd23f" stroke="#1f5fa8" stroke-width="2.4"/><path d="M4 13q12 2 22-7M6 24q8-10 22-8M16 2q-4 14 4 28" fill="none" stroke="#1f5fa8" stroke-width="2.2"/></svg>Coach volley</a><p>L'assistant de l'entraîneur de volley, au bord du terrain.<br>Fait en France par le studio CEEP3.</p></div>
+ <div><h4>L'appli</h4><a href="fonctionnalites.html">Ce qu'elle fait</a><a href="guide.html">Guide pas à pas</a><a href="../">Ouvrir l'appli</a></div>
+ <div><h4>Offre</h4><a href="tarifs.html">Tarifs</a><a href="clubs.html">Pour les clubs</a><a href="compte.html">Mon compte</a><a href="conditions.html">Conditions de vente</a><a href="conditions.html#arret">Résiliation</a></div>
+ <div><h4>Aide</h4><a href="faq.html">Questions fréquentes</a><a href="confidentialite.html">Confidentialité</a><a href="mentions-legales.html">Mentions légales</a></div>
+ <div class="bas"><span>© 2026 Coach volley · studio CEEP3</span><span>Pas de publicité, pas de pisteur, polices hébergées ici.</span></div>
+</div></footer>
+</body>
+</html>

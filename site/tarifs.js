@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const bouton = (f) => {
     const connecte = !!session.lire();
     if (!f.prixAn && f.prixAn !== null) return `<a class="bouton contour" href="${connecte ? '../' : 'compte.html#inscription'}">${connecte ? 'Ouvrir l\'appli' : 'Créer mon compte'}</a>`;
-    const texte = f.prixAn === null ? 'Devenir partenaire' : 'Commencer gratuitement';
+    const texte = f.prixAn === null ? 'Devenir partenaire' : 'Choisir cette formule';
     return `<a class="bouton ${f.misEnAvant ? 'jaune' : 'plein'}" href="compte.html?formule=${f.id}&per=${f.prixMois ? per : 'saison'}#${connecte ? 'abonnement' : 'inscription'}">${texte}</a>`;
   };
   const afficher = () => {

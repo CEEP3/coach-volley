@@ -72,14 +72,21 @@
       <select id="per"><option value="mois">Au mois</option><option value="saison">À la saison (septembre à juin)</option></select>
       <label for="email-abo">Adresse e-mail</label>
       <input id="email-abo" type="email" autocomplete="email" maxlength="254" placeholder="toi@exemple.fr">
-      <div class="indice">Obligatoire pour une formule payante : on te prévient au moins 30 jours avant l'ouverture du paiement. Rien n'est prélevé sans ton accord.</div>
+      <div class="indice">Obligatoire pour une formule payante : on te prévient quand le paiement ouvre et avant la fin d'un accès offert. Rien n'est prélevé sans ton accord.</div>
       <label class="case"><input type="checkbox" id="nouveautes-abo"> M'écrire aussi pour les grandes nouveautés</label>
       <button type="button" class="lien-bouton" id="b-contact">Enregistrer seulement l'adresse (ou l'effacer si le champ est vide)</button>
       <div id="bloc-club" class="cache"><label for="club">Nom du club</label><input id="club" maxlength="80" placeholder="ex. Volley Club de …"></div>
       <div class="indice" id="abo-prix"></div>
       <div class="message" id="m-abo" role="alert"></div>
       <button class="bouton plein" style="width:100%;margin-top:18px" id="b-abo">Valider</button>
-      <p class="indice" style="margin-top:12px">Lancement, fondateurs, renouvellement et arrêt : tout est expliqué dans les <a href="conditions.html">conditions d'abonnement</a>.</p>
+      <p class="indice" style="margin-top:12px">Paiement, renouvellement et résiliation : tout est expliqué dans les <a href="conditions.html">conditions de vente</a>.</p>
+     </form>
+     <hr style="border:0;border-top:1px solid var(--trait);margin:20px 0">
+     <h3>Tu as un code ?</h3>
+     <form id="f-code" novalidate>
+      <p class="indice">Coach volley donne des codes à certains entraîneurs et clubs : accès offert ou prix réservé. Indique d'abord ton adresse e-mail juste au-dessus.</p>
+      <div class="ligne-code"><input id="code" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="ex. CV-7KQ2PX" aria-label="Code"><button class="bouton jaune" id="b-code">Utiliser</button></div>
+      <div class="message" id="m-code" role="alert"></div>
      </form>
     </div>
     <div class="carte">
@@ -89,6 +96,7 @@
      <hr style="border:0;border-top:1px solid var(--trait);margin:20px 0">
      <h3>Mon club</h3>
      <div id="club-lien"></div>
+     <p id="lien-gerant" class="cache" style="margin-top:14px"><a class="bouton plein petit" href="gerant.html">Espace gérant</a></p>
      <hr style="border:0;border-top:1px solid var(--trait);margin:20px 0">
      <p><button class="bouton contour petit" id="b-sortir">Se déconnecter</button>
      <button class="bouton contour petit" id="b-supprimer" style="color:#c33!important">Supprimer mon compte</button></p>

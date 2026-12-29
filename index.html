@@ -564,7 +564,7 @@ const okRot=(sys,r)=>sys==='51'?[1,2,3,4,5,6].includes(r):[2,3,4].includes(r);
 function normSys(){if(S.sys!=='51')S.sys='42';if(!S.rot||typeof S.rot!=='object')S.rot={};['42','51'].forEach(k=>{if(!okRot(k,S.rot[k]))S.rot[k]=k==='51'?1:2;});
   if(!S.opp||typeof S.opp!=='object')S.opp={on:false,sys:'51',lib:true};if(!S.opp.rot||typeof S.opp.rot!=='object')S.opp.rot={};['42','51'].forEach(k=>{if(!okRot(k,S.opp.rot[k]))S.opp.rot[k]=k==='51'?1:2;});}
 normSys();
-/* Formule Entraîneur : le 5-1 est ouvert à tous pendant le lancement. Pour le réserver plus tard, c'est ici seulement. */
+/* Formule Entraîneur : le 5-1 est ouvert à tous pour l'instant. Pour le réserver plus tard, c'est ici seulement. */
 const ouvert51=()=>true;
 const rotNow=()=>S.rot[S.sys];
 function setSys(){KEYS=S.sys==='51'?K51:K42;const bk=back51(S.rot['51']);AP.P.f=bk?0:1;AP.Po.f=bk?1:0;}

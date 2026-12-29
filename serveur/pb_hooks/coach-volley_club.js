@@ -5,7 +5,7 @@
 // - un compte appartient à un seul club (coachvolley_membres), comme gestionnaire ou entraîneur ;
 // - seul un membre voit son club ; entraîneurs et gestionnaire gèrent équipes, joueurs et événements ;
 // - seul le gestionnaire invite, retire un entraîneur, renomme, passe la main ou supprime le club ;
-// - créer un club : formule Club ou Structure (essai ou payée) choisie sur la page Compte ;
+// - créer un club : formule Club ou Structure ouverte (payée, ou offerte par le gérant) ;
 // - limites : celles de la formule du gestionnaire (Club : 10 entraîneurs gestionnaire compris, 15 équipes ;
 //   Structure : sans limite). Si le gestionnaire n'a plus de formule club, rien n'est effacé mais on ne peut
 //   plus inviter ni créer d'équipe tant qu'il ne l'a pas reprise ;
@@ -41,7 +41,7 @@ function installer(F, o) {
   // Formule du club = celle de son gestionnaire.
   function formuleClub(app, club) {
     const a = resume(aJour(app, abonnementDe(app, club.getString('gestionnaire'))));
-    const ok = (a.formule === 'club' || a.formule === 'structure') && (a.statut === 'essai' || a.statut === 'actif');
+    const ok = (a.formule === 'club' || a.formule === 'structure') && a.ouvert;
     return { formule: ok ? a.formule : null, limites: ok ? LIMITES[a.formule] : { entraineurs: 0, equipes: 0 }, active: ok };
   }
   function ctx(e, app) {
@@ -117,7 +117,7 @@ function installer(F, o) {
     const m = membreDe(app, a.id);
     if (!m) {
       const ab = resume(aJour(app, abonnementDe(app, a.id)));
-      const peut = (ab.formule === 'club' || ab.formule === 'structure') && (ab.statut === 'essai' || ab.statut === 'actif');
+      const peut = (ab.formule === 'club' || ab.formule === 'structure') && ab.ouvert;
       return { club: null, peut_creer: peut, formule: ab.formule, nom_propose: ab.club || '' };
     }
     const c = ctx(e, app);
@@ -151,8 +151,8 @@ function installer(F, o) {
     const a = compte(e);
     if (membreDe(app, a.id)) throw new ErreurSite('Tu fais déjà partie d\'un club.');
     const ab = resume(aJour(app, abonnementDe(app, a.id)));
-    if (!((ab.formule === 'club' || ab.formule === 'structure') && (ab.statut === 'essai' || ab.statut === 'actif'))) {
-      throw new ForbiddenError('Pour créer un club, choisis d\'abord la formule Club ou Structure sur la page Compte (gratuite pendant le lancement).');
+    if (!((ab.formule === 'club' || ab.formule === 'structure') && ab.ouvert)) {
+      throw new ForbiddenError('Pour créer un club, il faut la formule Club ou Structure (page Compte : paiement, ou code reçu de Coach volley).');
     }
     const nom = texte(b.nom || ab.club, 80);
     if (nom.length < 2) throw new ErreurSite('Indique le nom du club.');

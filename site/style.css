@@ -389,3 +389,9 @@ label.case input{width:auto;margin-top:4px;flex:none}
 .note-avenir{margin-top:26px;padding:14px 18px;border-left:4px solid var(--orange);background:var(--papier2);border-radius:8px;text-align:left}
 .lien-bouton{background:none;border:0;padding:0;margin:8px 0 0;color:var(--bleu-c);text-decoration:underline;font:inherit;font-size:.9rem;cursor:pointer;text-align:left}
 .formule ul{align-content:start}
+.ligne-code{display:flex;gap:10px;align-items:stretch}.ligne-code input{flex:1}#code{text-transform:uppercase;letter-spacing:.06em}
+.grille-code{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px}.grille-code .large{grid-column:1/-1}.grille-code .bouton{margin-top:12px}
+.tableau-gerant{font-size:.92rem;text-align:left}.tableau-gerant td,.tableau-gerant th{text-align:left;vertical-align:top}
+.tableau-gerant tr.eteint{opacity:.5}.gestes-t{white-space:nowrap}.gestes-t .bouton{margin:2px}
+.chiffres-gerant{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.chiffres-gerant .fiche{padding:16px}.chiffres-gerant p{margin:4px 0 0}
+.journal{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px;font-size:.92rem}
