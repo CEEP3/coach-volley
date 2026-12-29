@@ -56,7 +56,7 @@ window.FORMULES = [
    "Jusqu'à 15 équipes (jeunes, seniors, loisir)",
    "Espace club : le responsable technique invite les entraîneurs par lien",
    "Joueurs classés par équipe, déplacés en un geste",
-   "Convocations aux matchs et entraînements : un lien à partager, les joueurs répondent sans compte",
+   "Convocations aux matchs et entraînements : un lien personnel par joueur, réponse sans compte",
    "Paiement à la saison, facture au nom de l'association",
    "Petits clubs (moins de 50 licenciés) : 69 € la saison"
   ],

@@ -389,3 +389,8 @@ label.case input{width:auto;margin-top:4px;flex:none}
 .note-avenir{margin-top:26px;padding:14px 18px;border-left:4px solid var(--orange);background:var(--papier2);border-radius:8px;text-align:left}
 .lien-bouton{background:none;border:0;padding:0;margin:8px 0 0;color:var(--bleu-c);text-decoration:underline;font:inherit;font-size:.9rem;cursor:pointer;text-align:left}
 .formule ul{align-content:start}
+.liste-liens{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.liste-liens li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px dashed var(--trait);padding-bottom:8px}
+.lien-perso{margin-top:16px;padding-top:12px;border-top:1px dashed var(--trait)}
+.convocation.vedette{box-shadow:10px 10px 0 var(--orange)}
+.convocation h2{overflow-wrap:anywhere}

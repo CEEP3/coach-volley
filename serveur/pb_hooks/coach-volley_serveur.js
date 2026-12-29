@@ -8,7 +8,7 @@
 // - sauver : enregistrer les données de l'appli. L'appli dit sur quelle version elle s'appuie (version_base) :
 //   si le serveur a entre-temps reçu une version plus récente (autre tablette), rien n'est écrasé, on répond
 //   « conflit » avec les données du serveur, et l'appli les réunit avec les siennes avant de renvoyer.
-// - club, club_… , equipe_…, joueur_…, evenement_…, evenement_public, repondre : l'espace club (coach-volley_club.js).
+// - club, club_… , equipe_…, joueur_…, evenement_…, joueur_public, repondre : l'espace club (coach-volley_club.js).
 // Mêmes formules que site/formules.js : changer les deux ensemble.
 
 const FORMULES = {

@@ -9,8 +9,10 @@
 // - limites : celles de la formule du gestionnaire (Club : 10 entraîneurs gestionnaire compris, 15 équipes ;
 //   Structure : sans limite). Si le gestionnaire n'a plus de formule club, rien n'est effacé mais on ne peut
 //   plus inviter ni créer d'équipe tant qu'il ne l'a pas reprise ;
-// - routes publiques (sans compte) : evenement_public et repondre, avec le jeton long de l'événement,
-//   une limite par adresse et des textes courts. Elles ne montrent que des prénoms et le nombre de présents.
+// - routes publiques (sans compte) : joueur_public et repondre, avec la clé personnelle du joueur (40 caractères,
+//   dans son lien repondre.html#j=<clé>), une limite par adresse et des textes courts. Un lien ne permet de répondre
+//   que pour son joueur, aux convocations de son équipe ; il ne montre ni les autres joueurs ni leurs réponses.
+//   L'ancien lien d'équipe (#<jeton de l'événement>) ne sert plus à répondre.
 //
 // Pour l'appli (lot suivant) : club_effectif renvoie les équipes et joueurs du club du compte connecté.
 
@@ -18,7 +20,7 @@ const LIMITES = { club: { entraineurs: 10, equipes: 15 }, structure: { entraineu
 const MAX = { joueurs: 600, evenements: 1500, invitations: 20 };
 const INVITATION_JOURS = 14;
 const ID = /^[a-z0-9]{15}$/;
-const JETON = /^[A-Za-z0-9]{40}$/;
+const CLE = /^[A-Za-z0-9]{40}$/;
 const CODE = /^[A-Za-z0-9]{24}$/;
 const POSTES = ['', 'P', 'R4', 'C', 'L', 'Po'];   // mêmes codes que l'appli (Po = pointu)
 const TYPES = ['match', 'entrainement', 'autre'];
@@ -83,7 +85,7 @@ function installer(F, o) {
 
   // ---------- Lectures ----------
   const equipeJson = (r) => ({ id: r.id, nom: r.getString('nom'), categorie: r.getString('categorie') });
-  const joueurJson = (r) => ({ id: r.id, nom: r.getString('nom'), numero: r.getInt('numero'), poste: r.getString('poste'), niveau: r.getInt('niveau'), equipe: r.getString('equipe') });
+  const joueurJson = (r) => ({ id: r.id, nom: r.getString('nom'), numero: r.getInt('numero'), poste: r.getString('poste'), niveau: r.getInt('niveau'), equipe: r.getString('equipe'), cle: r.getString('cle') });
   function evenementJson(app, r) {
     const reps = tous(app, 'coachvolley_reponses', 'evenement = {:e}', 'created', { e: r.id }).map((x) => ({
       joueur: x.getString('joueur'), reponse: x.getString('reponse'), mot: x.getString('mot'), quand: iso(x, 'updated'),
@@ -92,7 +94,7 @@ function installer(F, o) {
     reps.forEach((x) => { compteRep[x.reponse]++; });
     return {
       id: r.id, type: r.getString('type'), titre: r.getString('titre'), debut: iso(r, 'debut'), lieu: r.getString('lieu'),
-      note: r.getString('note'), equipe: r.getString('equipe'), jeton: r.getString('jeton'), reponses: reps, compte: compteRep,
+      note: r.getString('note'), equipe: r.getString('equipe'), reponses: reps, compte: compteRep,
     };
   }
   function resumeClub(app, uid) {
@@ -309,6 +311,7 @@ function installer(F, o) {
       if (nombre(app, 'coachvolley_joueurs', 'club = {:c}', { c: c.cid }) >= MAX.joueurs) throw new ErreurSite(`Un club compte ${MAX.joueurs} joueurs au plus.`);
       r = new Record(app.findCollectionByNameOrId('coachvolley_joueurs'));
       r.set('club', c.cid);
+      r.set('cle', $security.randomString(40));
     }
     r.set('nom', nom); r.set('poste', poste); r.set('numero', numero); r.set('niveau', niveau);
     if (b.equipe !== undefined || !b.id) r.set('equipe', equipeOuVide(app, b.equipe, c.cid));
@@ -319,6 +322,14 @@ function installer(F, o) {
     const c = ctx(e, app);
     const r = duClub(app, 'coachvolley_joueurs', b.id, c.cid);
     r.set('equipe', equipeOuVide(app, b.equipe, c.cid));
+    app.save(r);
+    return { joueur: joueurJson(r) };
+  };
+  // Lien personnel perdu ou partagé par erreur : nouvelle clé, l'ancien lien ne marche plus.
+  F.joueur_nouveau_lien = (e, app, b) => {
+    const c = ctx(e, app);
+    const r = duClub(app, 'coachvolley_joueurs', b.id, c.cid);
+    r.set('cle', $security.randomString(40));
     app.save(r);
     return { joueur: joueurJson(r) };
   };
@@ -344,7 +355,7 @@ function installer(F, o) {
       if (nombre(app, 'coachvolley_evenements', 'club = {:c}', { c: c.cid }) >= MAX.evenements) throw new ErreurSite('Trop d\'événements : supprime les anciens.');
       r = new Record(app.findCollectionByNameOrId('coachvolley_evenements'));
       r.set('club', c.cid);
-      r.set('jeton', $security.randomString(40));
+      r.set('jeton', $security.randomString(40));   // ancien lien d'équipe, gardé pour le champ obligatoire ; ne sert plus
     }
     if (b.id && r.getString('equipe') !== equipe) {
       // Autre équipe invitée : les réponses de l'ancienne n'ont plus de sens.
@@ -361,33 +372,40 @@ function installer(F, o) {
     return { ok: true };
   };
 
-  // ---------- Public : la page de réponse (lien partagé, sans compte) ----------
-  function evenementPublic(app, jeton) {
-    const r = JETON.test(String(jeton || '')) && premier(app, 'coachvolley_evenements', 'jeton = {:j}', { j: String(jeton) });
-    if (!r) throw new NotFoundError('Ce lien ne marche pas (ou plus) : demande le bon lien à ton entraîneur.');
-    return r;
+  // ---------- Public : la page de réponse (lien personnel du joueur, sans compte) ----------
+  function joueurParCle(app, cle) {
+    const j = CLE.test(String(cle || '')) && premier(app, 'coachvolley_joueurs', 'cle = {:k}', { k: String(cle) });
+    if (!j) throw new NotFoundError('Ce lien ne marche pas (ou plus) : demande ton lien personnel à ton entraîneur.');
+    return j;
   }
-  F.evenement_public = (e, app, b) => {
+  const ouvert = (r) => r.getDateTime('debut').time().unix() * 1000 > Date.now() - 12 * 3600e3;
+  // Ce que voit le joueur : son prénom, son équipe, et les convocations de son équipe (des 12 dernières heures
+  // aux 120 prochains jours) avec sa propre réponse et le nombre de présents. Rien sur les autres joueurs.
+  F.joueur_public = (e, app, b) => {
     limiter(e, app, 'public', 40);
-    const r = evenementPublic(app, b.jeton);
-    const club = trouver(app, 'coachvolley_clubs', r.getString('club'));
-    const equipe = trouver(app, 'coachvolley_equipes', r.getString('equipe'));
-    const joueurs = tous(app, 'coachvolley_joueurs', 'equipe = {:q}', 'nom', { q: r.getString('equipe') });
-    const presents = nombre(app, 'coachvolley_reponses', 'evenement = {:e} && reponse = "present"', { e: r.id });
-    const debut = r.getDateTime('debut').time().unix() * 1000;
+    const j = joueurParCle(app, b.cle);
+    const club = trouver(app, 'coachvolley_clubs', j.getString('club'));
+    const equipe = j.getString('equipe') && trouver(app, 'coachvolley_equipes', j.getString('equipe'));
+    const evs = equipe ? tous(app, 'coachvolley_evenements', 'equipe = {:q} && debut >= {:d} && debut <= {:f}', 'debut',
+      { q: equipe.id, d: pourPb(Date.now() - 12 * 3600e3), f: pourPb(Date.now() + 120 * 864e5) }).slice(0, 40) : [];
     return {
-      type: r.getString('type'), titre: r.getString('titre'), debut: iso(r, 'debut'), lieu: r.getString('lieu'), note: r.getString('note'),
-      club: club ? club.getString('nom') : '', equipe: equipe ? equipe.getString('nom') : '',
-      joueurs: joueurs.map((j) => ({ id: j.id, nom: prenom(j.getString('nom')), numero: j.getInt('numero') })),
-      presents, ouvert: debut > Date.now() - 12 * 3600e3,
+      joueur: prenom(j.getString('nom')), club: club ? club.getString('nom') : '', equipe: equipe ? equipe.getString('nom') : '',
+      evenements: evs.map((r) => {
+        const x = premier(app, 'coachvolley_reponses', 'evenement = {:e} && joueur = {:j}', { e: r.id, j: j.id });
+        return {
+          id: r.id, type: r.getString('type'), titre: r.getString('titre'), debut: iso(r, 'debut'), lieu: r.getString('lieu'), note: r.getString('note'),
+          presents: nombre(app, 'coachvolley_reponses', 'evenement = {:e} && reponse = "present"', { e: r.id }),
+          reponse: x ? x.getString('reponse') : '', mot: x ? x.getString('mot') : '', ouvert: ouvert(r),
+        };
+      }),
     };
   };
   F.repondre = (e, app, b) => {
     limiter(e, app, 'repondre', 12);
-    const r = evenementPublic(app, b.jeton);
-    if (r.getDateTime('debut').time().unix() * 1000 < Date.now() - 12 * 3600e3) throw new ErreurSite('Cet événement est passé : les réponses sont fermées.');
-    const j = ID.test(String(b.joueur || '')) ? trouver(app, 'coachvolley_joueurs', String(b.joueur)) : null;
-    if (!j || j.getString('equipe') !== r.getString('equipe')) throw new ErreurSite('Choisis ton nom dans la liste.');
+    const j = joueurParCle(app, b.cle);
+    const r = ID.test(String(b.evenement || '')) ? trouver(app, 'coachvolley_evenements', String(b.evenement)) : null;
+    if (!r || !j.getString('equipe') || r.getString('equipe') !== j.getString('equipe')) throw new NotFoundError('Cette convocation n\'est pas pour ton équipe.');
+    if (!ouvert(r)) throw new ErreurSite('Cet événement est passé : les réponses sont fermées.');
     if (!REPONSES.includes(b.reponse)) throw new ErreurSite('Choisis présent, absent ou peut-être.');
     let x = premier(app, 'coachvolley_reponses', 'evenement = {:e} && joueur = {:j}', { e: r.id, j: j.id });
     if (!x) {

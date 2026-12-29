@@ -38,9 +38,12 @@ Le panneau de contrôle d'un club (formule Club ou Structure), réservé à ses 
   Le gestionnaire peut retirer un entraîneur, **passer la main**, renommer ou supprimer le club ; un entraîneur peut quitter.
 - **Joueurs et équipes** : prénom ou initiales, numéro, poste (`P`, `R4`, `C`, `Po`, `L` : mêmes codes que l'appli),
   niveau ; « Déplacer vers… » ou glisser-déposer (souris). Supprimer une équipe laisse ses joueurs « sans équipe ».
-- **Convocations** (match, entraînement, autre) : chaque événement a un **jeton public** de 40 caractères. Le lien
-  `repondre.html#<jeton>` se partage (copier, partage natif). Le joueur choisit son prénom (affiché « Léa M. ») et répond
-  présent / absent / peut-être avec un mot de 140 caractères, **sans compte** ; il ne voit que le nombre de présents.
+- **Convocations** (match, entraînement, autre) : chaque **joueur** a une clé secrète de 40 caractères (champ `cle`,
+  migration `1796960000`). Son lien personnel `repondre.html#j=<clé>` (avec `&e=<événement>` pour une convocation
+  précise) s'envoie en privé depuis l'espace club ; il sert pour toutes les convocations de son équipe et peut être
+  changé (« Changer de lien »). Le joueur répond présent / absent / peut-être avec un mot de 140 caractères, **sans
+  compte**, pour lui seul ; il ne voit que sa réponse et le nombre de présents. L'ancien lien d'équipe
+  (`repondre.html#<jeton>`) ne sert plus à répondre.
   Réponses fermées 12 h après le début. Pages `noindex`, `no-referrer`.
 - **Serveur** : migration `serveur/pb_migrations/1796930000_coach-volley_club.js` (collections fermées
   `coachvolley_clubs`, `_membres`, `_invitations`, `_equipes`, `_joueurs`, `_evenements`, `_reponses`, suppression en

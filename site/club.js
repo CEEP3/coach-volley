@@ -15,6 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const pad = (n) => String(n).padStart(2, '0');
   const versChamp = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const lien = (chemin) => new URL(chemin, location.href).href;
+  // Lien personnel du joueur (pour une convocation précise si ev est donné).
+  const lienJoueur = (j, ev) => lien('repondre.html#j=' + j.cle + (ev ? '&e=' + ev : ''));
   const equipeNom = (id) => (D.equipes.find((e) => e.id === id) || {}).nom || 'Sans équipe';
   async function occupe(bouton, travail) {
     if (bouton) bouton.disabled = true;
@@ -137,19 +139,24 @@ document.addEventListener('DOMContentLoaded', () => {
         ${v.note ? `<p class="gris">${echap(v.note)}</p>` : ''}
         <div class="compteurs"><span class="present">${v.compte.present} présent${v.compte.present > 1 ? 's' : ''}</span><span class="peutetre">${v.compte.peutetre} peut-être</span><span class="absent">${pluriel(v.compte.absent, 'absent')}</span><span class="sans">${sansRep} sans réponse</span></div>
         <div class="ev-gestes">
-          <button class="bouton jaune petit" data-copier>Copier le lien</button>
-          ${navigator.share ? '<button class="bouton plein petit" data-partager>Partager</button>' : ''}
           <button class="bouton contour petit" data-modifier-ev>Modifier</button>
         </div>
+        <details class="reponses liens-ev"${passe ? '' : ' open'}><summary>Envoyer la convocation (un lien par joueur)</summary>
+          <p class="indice">Chaque joueur reçoit <b>son</b> lien : personne ne peut répondre à sa place. Envoie-le en message privé, pas dans le groupe de l'équipe.</p>
+          ${joueurs.length ? `<ul class="liste-liens">${joueurs.map((j) => `<li data-j="${j.id}"><span><b>${echap(j.nom)}</b>${rep[j.id] ? ' <small class="gris">a répondu</small>' : ''}</span><span class="ev-gestes"><button class="bouton jaune petit" data-copier-j>Copier</button>${navigator.share ? '<button class="bouton plein petit" data-partager-j>Envoyer</button>' : ''}</span></li>`).join('')}</ul>` : '<p class="gris">Aucun joueur dans cette équipe.</p>'}
+        </details>
         <details class="reponses"><summary>Voir les réponses</summary>${groupe('present', 'Présents')}${groupe('peutetre', 'Peut-être')}${groupe('absent', 'Absents')}${groupe('sans', 'Pas encore répondu')}${joueurs.length ? '' : '<p class="gris">Aucun joueur dans cette équipe.</p>'}</details>
       </article>`;
     }).join('');
     $$('#evenements [data-evenement]').forEach((a) => {
       const v = D.evenements.find((x) => x.id === a.dataset.evenement);
-      const url = lien('repondre.html#' + v.jeton);
-      const texte = `${TYPES[v.type]} : ${v.titre}, ${quand(v.debut)}. Réponds ici (présent, absent ou peut-être) :`;
-      $('[data-copier]', a).onclick = (ev) => copier(url, ev.target);
-      $('[data-partager]', a)?.addEventListener('click', () => partager(v.titre, texte, url));
+      $$('[data-j]', a).forEach((li) => {
+        const j = D.joueurs.find((x) => x.id === li.dataset.j);
+        const url = lienJoueur(j, v.id);
+        const texte = `${j.nom.split(' ')[0]}, ${TYPES[v.type].toLowerCase()} : ${v.titre}, ${quand(v.debut)}. Réponds ici (présent, absent ou peut-être), c'est ton lien personnel :`;
+        $('[data-copier-j]', li).onclick = (ev) => copier(texte + ' ' + url, ev.target);
+        $('[data-partager-j]', li)?.addEventListener('click', () => partager(v.titre, texte, url));
+      });
       $('[data-modifier-ev]', a).onclick = () => ouvrirEvenement(v);
     });
   }
@@ -200,10 +207,20 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#j-poste').value = j?.poste || '';
     optionsEquipes($('#j-equipe'), true, j ? (j.equipe || '') : (D.equipes[0]?.id || ''));
     $('#j-suppr').classList.toggle('cache', !j);
+    $('#j-lien').classList.toggle('cache', !j);
+    $('#j-partager').classList.toggle('cache', !j || !navigator.share);
     msg($('#m-joueur'), '');
     $('#d-joueur').showModal(); $('#j-nom').focus();
   }
   $('#b-joueur').onclick = () => ouvrirJoueur(null);
+  const texteLien = (j) => `${j.nom.split(' ')[0]}, voici ton lien personnel pour répondre aux convocations de ${D.club.nom} (garde-le, ne le partage pas) :`;
+  $('#j-copier').onclick = (ev) => copier(texteLien(joueurEnCours) + ' ' + lienJoueur(joueurEnCours), ev.target);
+  $('#j-partager').onclick = () => partager('Coach volley', texteLien(joueurEnCours), lienJoueur(joueurEnCours));
+  $('#j-nouveau').onclick = async (ev) => {
+    if (!confirm(`Changer le lien de ${joueurEnCours.nom} ? L'ancien ne marchera plus : il faudra lui envoyer le nouveau.`)) return;
+    const r = await agir(ev.target, 'joueur_nouveau_lien', { id: joueurEnCours.id }, $('#m-joueur'));
+    if (r) { joueurEnCours = r.joueur; msg($('#m-joueur'), 'Nouveau lien prêt : copie-le et envoie-le.', true); }
+  };
   $('#f-joueur').onsubmit = async (ev) => {
     ev.preventDefault();
     const corps = { nom: $('#j-nom').value, numero: $('#j-num').value, niveau: $('#j-niv').value, poste: $('#j-poste').value, equipe: $('#j-equipe').value };

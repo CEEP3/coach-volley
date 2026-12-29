@@ -62,7 +62,7 @@ const compte = {
   contact: (email, nouveautes) => api('/coachvolley/contact_maj', { email, nouveautes }),
   annuler: () => api('/coachvolley/annuler'),
 };
-// Espace club : appel d'une fonction du serveur (club, joueur_sauver, evenement_public…). Sans compte : avecJeton = false.
+// Espace club : appel d'une fonction du serveur (club, joueur_sauver, joueur_public…). Sans compte : avecJeton = false.
 const club = (fn, corps, avecJeton = true) => api('/coachvolley/' + fn, corps, avecJeton);
 // Le club du compte est gardé dans la session pour afficher « Mon club » dans l'en-tête sans appel à chaque page.
 function retenirClub(c) {

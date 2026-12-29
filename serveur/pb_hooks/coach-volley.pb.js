@@ -3,7 +3,7 @@
 // Chaque fonction d'une route s'exécute à part : elle recharge donc son module avec require().
 
 // POST /api/coachvolley/<fonction> : moi, choisir, annuler (abonnement) ; charger, sauver (données de l'appli) ;
-// club… (espace club, dont evenement_public et repondre, sans compte, pour le lien de réponse)
+// club… (espace club, dont joueur_public et repondre, sans compte, pour le lien personnel de réponse)
 routerAdd("POST", "/api/coachvolley/{fn}", (e) => require(`${__hooks}/coach-volley_serveur.js`).appel(e));
 
 // Suppression d'un compte : s'il gère un club, le club passe à l'entraîneur le plus ancien (sinon il part avec le compte).
