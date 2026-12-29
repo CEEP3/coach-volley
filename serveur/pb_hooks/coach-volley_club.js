@@ -100,7 +100,7 @@ function installer(F, o) {
     const club = m && trouver(app, 'coachvolley_clubs', m.getString('club'));
     return club ? { id: club.id, nom: club.getString('nom'), role: m.getString('role') } : null;
   }
-  // Ce qu'un membre du club profite comme formule (pour plus tard : synchroPermise, limites de l'appli).
+  // La formule dont profite un membre du club (synchroPermise et droits de l'appli), null si le club n'est pas payé.
   function formuleParLeClub(app, uid) {
     const m = membreDe(app, uid);
     const club = m && trouver(app, 'coachvolley_clubs', m.getString('club'));

@@ -4,7 +4,7 @@ Application web pour l'entraîneur de volley (systèmes 4-2 et 5-1), installable
 
 - **Exercices** : 38 exercices filtrables par poste (passeur, R4, central, libéro) et par thème, dont des exercices combinés.
 - **Séance** : construire ou générer une séance (60, 90 ou 120 min) avec minutage.
-- **Ardoise** : terrain tactique où l'on déplace joueurs et ballon ; en mode « Le ballon guide l'équipe », l'équipe se replace en temps réel (réception, défense, couverture, balle facile, notre service). Notre équipe en 4-2 ou en 5-1 (passeur, pointu « Po », 2 R4, 2 centraux, libéro ; 6 rotations, réception à 3 avec pénétration du passeur, placements conformes à la règle de chevauchement). L'adversaire a les mêmes options : système (5-1, 4-2, passe au centre), rotation, libéro ou central, noms ; il réceptionne quand nous servons. Le 5-1 est ouvert à tous pendant le lancement ; pour le réserver plus tard à la formule Entraîneur, il suffit de changer `ouvert51()` dans `index.html`.
+- **Ardoise** : terrain tactique où l'on déplace joueurs et ballon ; en mode « Le ballon guide l'équipe », l'équipe se replace en temps réel (réception, défense, couverture, balle facile, notre service). Notre équipe en 4-2 ou en 5-1 (passeur, pointu « Po », 2 R4, 2 centraux, libéro ; 6 rotations, réception à 3 avec pénétration du passeur, placements conformes à la règle de chevauchement). L'adversaire a les mêmes options : système (5-1, 4-2, passe au centre), rotation, libéro ou central, noms ; il réceptionne quand nous servons. Le 5-1 est réservé aux formules payantes (voir « Droits des formules » plus bas).
 - **Équipes** : liste des joueurs, équipes du club, équipes d'entraînement équilibrées, sauvegarde/import.
 
 ## Le site vitrine (`site/`)
@@ -77,8 +77,13 @@ que le site), état de la synchronisation, « Synchroniser maintenant », se dé
   remise depuis le panneau. Première connexion d'un appareil qui a déjà des données : tout est réuni, rien n'est effacé.
 - Stockage local : `coach-volley-v1` (données), `coach-volley-synchro` (version et dernière version commune),
   `coach-volley-copies` (copies de sécurité), `coachvolley-site-session` (session, partagée avec le site).
-- La synchro est **ouverte à tous pour l'instant**. Pour la réserver plus tard à certaines formules :
-  fonction `synchroPermise` de `serveur/pb_hooks/coach-volley_serveur.js` (l'appli affiche alors le message d'erreur).
+- **Droits des formules** : le serveur les calcule (`formuleEffective` et `droitsDe` dans
+  `serveur/pb_hooks/coach-volley_serveur.js`) : la formule du compte si elle est ouverte (payée ou offerte par un code),
+  sinon celle de son club payé, sinon Découverte ; le gérant a tout. `/coachvolley/moi` renvoie `droits`
+  (`cinq_un`, `synchro`, `equipes` : 1 en Découverte, `null` = sans limite) ; l'appli les garde
+  (`coach-volley-droits`) pour marcher sans internet, et sans compte c'est Découverte. Formules payantes : 5-1,
+  synchronisation (refusée aussi par le serveur : `synchroPermise`), équipes du club sans limite (Découverte : 1 ;
+  les équipes d'entraînement restent libres). Rien n'est effacé : au-delà de la limite, on ne peut plus en ajouter.
 - Les comptes et la synchro ne marchent que sur le serveur (adresse `/coach-volley/`, PocketBase à `../pb/api`).
 
 ## Mettre l'appli en ligne (GitHub Pages avec GitHub Actions)

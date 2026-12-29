@@ -359,6 +359,7 @@ a{color:var(--blue)}
           <label>Type<select id="t-type"><option value="club">Équipe du club</option><option value="tr">Entraînement</option></select></label>
           <button class="btn">Créer</button>
         </form>
+        <p class="note" id="t-limite" hidden></p>
         <div id="tlist"></div>
       </div>
       <div class="panel" style="margin-top:16px">
@@ -564,8 +565,16 @@ const okRot=(sys,r)=>sys==='51'?[1,2,3,4,5,6].includes(r):[2,3,4].includes(r);
 function normSys(){if(S.sys!=='51')S.sys='42';if(!S.rot||typeof S.rot!=='object')S.rot={};['42','51'].forEach(k=>{if(!okRot(k,S.rot[k]))S.rot[k]=k==='51'?1:2;});
   if(!S.opp||typeof S.opp!=='object')S.opp={on:false,sys:'51',lib:true};if(!S.opp.rot||typeof S.opp.rot!=='object')S.opp.rot={};['42','51'].forEach(k=>{if(!okRot(k,S.opp.rot[k]))S.opp.rot[k]=k==='51'?1:2;});}
 normSys();
-/* Formule Entraîneur : le 5-1 est ouvert à tous pour l'instant. Pour le réserver plus tard, c'est ici seulement. */
-const ouvert51=()=>true;
+/* Droits de la formule. Sans compte : Découverte. Avec un compte, le serveur les donne (/coachvolley/moi) et l'appli
+   les garde (clé coach-volley-droits) pour marcher sans internet au gymnase. Formules payantes : 5-1, équipes du club
+   sans limite, synchronisation. Rien de ce qui existe déjà n'est effacé : on empêche seulement d'en ajouter. */
+const CLE_DROITS='coach-volley-droits',DECOUVERTE={formule:'decouverte',cinq_un:false,synchro:false,equipes:1};
+function droits(){try{const s=JSON.parse(localStorage.getItem('coachvolley-site-session')||'null'),d=JSON.parse(localStorage.getItem(CLE_DROITS)||'null');if(s&&s.token&&d&&d.user===s.id&&d.droits)return Object.assign({},DECOUVERTE,d.droits);}catch(e){}return DECOUVERTE;}
+const ouvert51=()=>droits().cinq_un;
+const nbClub=()=>S.teams.filter(t=>t.type!=='tr').length;
+const peutEquipe=()=>{const n=droits().equipes;return n==null||nbClub()<n;};
+function offre(msg){if(confirm(msg+'\n\nVoir les formules sur le site ?'))location.href='site/tarifs.html';}
+if(S.sys==='51'&&!ouvert51())S.sys='42';
 const rotNow=()=>S.rot[S.sys];
 function setSys(){KEYS=S.sys==='51'?K51:K42;const bk=back51(S.rot['51']);AP.P.f=bk?0:1;AP.Po.f=bk?1:0;}
 setSys();
@@ -782,8 +791,12 @@ function renderPresets(){['rec','def','oth'].forEach(g=>$('g-'+g).innerHTML='');
   $('h-rec').textContent=S.sys==='51'?'Rotation et réception (service adverse)':'Réception (service adverse)';
   $('rot-note').textContent=S.sys==='51'?'Rotation = zone du passeur au moment du service (1, 6, 5 : passeur arrière ; 4, 3, 2 : passeur avant). Elle sert aussi pour la défense, la couverture, la balle facile et notre service.':'Le passeur avant choisi sert aussi pour notre service.';}
 renderPresets();
-const sysSet=v=>{if(v==='51'&&!ouvert51())return;if(S.sys===v)return;S.sys=v;save();setSys();renderPresets();rebuild();renderLineup();legend();if(amode==='auto')auto();else preset(cur[0]==='q'||cur[0]==='r'?recId():cur);marks();};
+const sysSet=v=>{if(v==='51'&&!ouvert51()){offre('Le 5-1 (passeur, pointu, les 6 rotations) fait partie des formules payantes : Entraîneur, Club ou Structure. Si tu as une formule ou un code, connecte-toi avec le bouton Compte.');return;}if(S.sys===v)return;S.sys=v;save();setSys();renderPresets();rebuild();renderLineup();legend();if(amode==='auto')auto();else preset(cur[0]==='q'||cur[0]==='r'?recId():cur);marks();};
 $('sys-42').onclick=()=>sysSet('42');$('sys-51').onclick=()=>sysSet('51');
+function marque51(){const b=$('sys-51');b.textContent=ouvert51()?'5-1 (un passeur, un pointu)':'🔒 5-1 (formules payantes)';}
+marque51();
+/* appelé quand les droits changent (connexion, déconnexion, code utilisé sur le site) */
+window.appliquerDroits=()=>{marque51();if(S.sys==='51'&&!ouvert51())sysSet('42');renderTeams();};
 function renderORot(){const s=S.opp.sys;$('op-rot-h').hidden=$('op-rot').hidden=s==='c';
   $('op-rot').innerHTML=s==='51'?ROT51.map(r=>`<button class="b" data-or="${r}">${ROTLAB('51',r)}</button>`).join(''):s==='42'?[2,3,4].map(r=>`<button class="b" data-or="${r}">${ROTLAB('42',r)}</button>`).join(''):'';
   document.querySelectorAll('[data-or]').forEach(b=>b.onclick=()=>{S.opp.rot[S.opp.sys]=+b.dataset.or;save();oppRefresh();renderOppLineup();});}
@@ -964,7 +977,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!
 /* ---------- équipes ---------- */
 let editing='',confirmDel='',draft=null;
 const posOrder={P:0,Po:1,C:2,R4:3,L:4,X:5};
-function renderTeams(){
+function renderTeams(){{const n=droits().equipes,l=$('t-limite');l.hidden=n==null;l.textContent=`Formule Découverte : ${n} équipe du club (tu en as ${nbClub()}). Équipes d'entraînement libres. Plus d'équipes avec une formule payante.`;}
   const ps=[...S.players].sort((a,b)=>posOrder[a.pos]-posOrder[b.pos]||a.name.localeCompare(b.name));
   $('pcount').textContent=`(${S.players.length})`;
   $('plist').innerHTML=ps.length?ps.map(p=>`<div class="prow"><span class="num">${p.num===''||p.num==null?'–':esc(p.num)}</span><span><span class="nm">${esc(p.name)}</span> ${badge(p.pos)}<br><span class="note" style="margin:0">${S.teams.filter(t=>t.members.includes(p.id)).map(t=>esc(t.name)).join(', ')||'Dans aucune équipe'}</span></span><span class="mv" style="margin:0;align-items:center"><label style="margin:0;display:flex;align-items:center;gap:4px">Niv.<select class="lvsel" data-lvl="${p.id}" aria-label="Niveau de ${esc(p.name)}">${[...Array(11)].map((_,i)=>`<option ${LV(p)===i?'selected':''}>${i}</option>`).join('')}</select></label><button class="btn alt sm" data-ed="${p.id}">Modifier</button><button class="btn sm ${confirmDel===p.id?'danger':'alt'}" data-del="${p.id}">${confirmDel===p.id?'Confirmer':'Supprimer'}</button></span></div>`).join(''):`<div class="empty">Aucun joueur pour l'instant. Ajoute tes joueurs avec le formulaire, ou <button class="btn alt sm" id="demo">charge un exemple</button> pour essayer.</div>`;
@@ -987,7 +1000,7 @@ function renderPres(){
 }
 $('g-src').onchange=renderPres;
 $('pform').onsubmit=e=>{e.preventDefault();const name=$('p-name').value.trim();if(!name)return;const v={name,num:$('p-num').value,pos:$('p-pos').value,lvl:+$('p-lvl').value};if(editing){Object.assign(player(editing),v);editing='';$('p-save').textContent='Ajouter';}else S.players.push({id:uid(),...v});$('p-name').value='';$('p-num').value='';$('p-lvl').value='5';save();renderTeams();$('p-name').focus();};
-$('tform').onsubmit=e=>{e.preventDefault();const name=$('t-name').value.trim();if(!name)return;S.teams.push({id:uid(),name,type:$('t-type').value,members:[],open:true});$('t-name').value='';save();renderTeams();};
+$('tform').onsubmit=e=>{e.preventDefault();const name=$('t-name').value.trim();if(!name)return;if($('t-type').value!=='tr'&&!peutEquipe()){offre('La formule Découverte comprend 1 équipe du club (les équipes d\'entraînement restent libres). Pour en créer d\'autres : formule Entraîneur, Club ou Structure.');return;}S.teams.push({id:uid(),name,type:$('t-type').value,members:[],open:true});$('t-name').value='';save();renderTeams();};
 $('g-go').onclick=()=>{
   const ids=[...document.querySelectorAll('.pres:checked')].map(c=>c.value),n=+$('g-n').value;
   if(ids.length<n){$('g-res').innerHTML='<p class="note">Pas assez de présents pour faire ces équipes.</p>';$('g-keep').hidden=true;return;}
@@ -1045,7 +1058,7 @@ $('g-keep').onclick=()=>{if(!draft)return;const d=new Date().toLocaleDateString(
 function demo(){
   const names=[['Léa Martin',4,'P',7],['Inès Petit',9,'P',5],['Camille Roux',7,'R4',8],['Sarah Blanc',11,'R4',6],['Manon Garnier',14,'R4',4],['Julie Faure',3,'R4',2],['Chloé Morel',12,'C',7],['Emma Girard',15,'C',5],['Zoé Lambert',1,'L',6],['Nina Bonnet',6,'X',3],['Lou Robin',8,'R4',9],['Alice Henry',10,'C',3]];
   const ids=names.map(([name,num,pos,lvl])=>{const id=uid()+num;S.players.push({id,name:name+' (exemple)',num,pos,lvl});return id;});
-  S.teams.push({id:uid(),name:'Équipe exemple',type:'club',members:ids.slice(0,9),open:true});save();renderTeams();
+  if(peutEquipe())S.teams.push({id:uid(),name:'Équipe exemple',type:'club',members:ids.slice(0,9),open:true});save();renderTeams();
 }
 /* sauvegarde */
 const dump=()=>JSON.stringify({app:'coach-volley',v:1,players:S.players,teams:S.teams,plan:S.plan,lineups:S.lineups,mySessions:S.mySessions},null,1);
@@ -1143,11 +1156,22 @@ async function api(chemin,corps,jeton=true){
 /* état de la synchro : {user, pseudo, version, base (texte des données au dernier accord avec le serveur), quand} */
 let etat='sans',message='',derniereNote='',enCours=null,encore=false,minuteur=null;
 function etatPour(s){let e=lireJ(CLE_ETAT,null);if(!e||e.user!==s.id)e={user:s.id,pseudo:s.pseudo,version:0,base:null,quand:0};return e;}
-function aEnvoyer(){const s=ses.lire();if(!s)return false;const e=etatPour(s);return e.base===null||canon(donnees())!==e.base;}
+function aEnvoyer(){const s=ses.lire();if(!s||!droits().synchro)return false;const e=etatPour(s);return e.base===null||canon(donnees())!==e.base;}
 function montrer(et,msg){etat=et;message=msg||'';majCompte();}
+/* les droits de la formule (au plus toutes les 10 min, ou tout de suite si force) */
+async function majDroits(force){
+  const s=ses.lire();if(!s)return;
+  const d=lireJ(CLE_DROITS,null);if(!force&&d&&d.user===s.id&&Date.now()-d.quand<6e5)return;
+  let r;try{r=await api('/coachvolley/moi');}catch(e){if(e.horsLigne)return;throw e;}
+  const avant=JSON.stringify(d&&d.user===s.id?d.droits:null);
+  ecrireJ(CLE_DROITS,{user:s.id,droits:r.droits||null,quand:Date.now()});
+  if(avant!==JSON.stringify(r.droits||null)&&window.appliquerDroits)appliquerDroits();
+}
 async function uneFois(){
   const s=ses.lire();if(!s){montrer('sans');return;}
   if(navigator.onLine===false){montrer('horsligne');return;}
+  await majDroits();
+  if(!droits().synchro){montrer('formule');return;}
   montrer('encours');
   let e=etatPour(s),note='';
   for(let tour=0;tour<5;tour++){
@@ -1187,6 +1211,7 @@ function synchroniser(){
   enCours=(async()=>{
     try{do{encore=false;try{await uneFois();}catch(err){
       if(err.horsLigne)montrer('horsligne');
+      else if(err.status===403){montrer('formule');majDroits(true).catch(()=>{});}
       else if(!ses.lire())montrer('sans','Ta session a expiré : reconnecte-toi pour reprendre la synchronisation.');
       else montrer('erreur',err.message);
     }}while(encore);}
@@ -1202,7 +1227,7 @@ async function prolonger(){
 /* ---------- le panneau ---------- */
 const dlg=$('compte');let mode='inscription';
 const quandTxt=t=>{if(!t)return 'jamais';const m=Math.round((Date.now()-t)/6e4);if(m<1)return 'à l\'instant';if(m<60)return `il y a ${m} min`;const d=new Date(t),auj=new Date();return (d.toDateString()===auj.toDateString()?'aujourd\'hui':'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':',' h ');};
-const TXT={ok:'À jour : tout est sur le serveur.',encours:'Synchronisation…',attente:'Changements pas encore envoyés.',horsligne:'Hors ligne : tes changements partiront dès le retour du réseau (ou au réveil du serveur).',erreur:'La synchronisation a échoué.',sans:''};
+const TXT={ok:'À jour : tout est sur le serveur.',encours:'Synchronisation…',attente:'Changements pas encore envoyés.',horsligne:'Hors ligne : tes changements partiront dès le retour du réseau (ou au réveil du serveur).',erreur:'La synchronisation a échoué.',sans:'',formule:'Synchronisation entre appareils : comprise dans les formules payantes (Entraîneur, Club, Structure). Tes données restent sur cette tablette.'};
 function majCompte(){
   const s=ses.lire(),b=$('lien-site');
   $('lien-txt').textContent=s?'👤 '+s.pseudo:'Compte';
@@ -1238,6 +1263,7 @@ $('c-form').onsubmit=async ev=>{
     if(!avant||avant.user!==j.record.id)ecrireJ(CLE_ETAT,{user:j.record.id,pseudo:j.record.pseudo,version:0,base:null,quand:0});
     $('c-mdp').value=$('c-mdp2').value='';cmsg('');
     majCompte();
+    await majDroits(true).catch(()=>{});
     await synchroniser();   // tout de suite : les données de la tablette partent sur le compte
   }catch(err){cmsg(err.horsLigne?'Le serveur ne répond pas (pas d\'internet, ou il est éteint de 2 h 30 à 12 h 30). Réessaie plus tard : l\'appli marche sans compte en attendant.':err.message);}
   finally{$('c-go').disabled=false;}
@@ -1247,7 +1273,7 @@ $('c-sortir').onclick=async()=>{
   if(aEnvoyer()&&navigator.onLine!==false)await synchroniser();
   const reste=aEnvoyer();
   if(!confirm((reste?'Attention : tes derniers changements ne sont pas encore sur le serveur (ils restent sur cette tablette).\n\n':'')+'Se déconnecter ? Tes données restent sur cette tablette ; la synchronisation s\'arrête jusqu\'à la prochaine connexion.'))return;
-  ses.ecrire(null);etat='sans';message='';majCompte();modeEntree('connexion');
+  ses.ecrire(null);etat='sans';message='';majCompte();modeEntree('connexion');if(window.appliquerDroits)appliquerDroits();
 };
 function afficherCopies(){
   const l=lireJ(CLE_COPIES,[]);$('c-copies').hidden=!l.length;
@@ -1265,13 +1291,14 @@ $('c-liste').onclick=ev=>{
 $('lien-site').onclick=()=>{majCompte();afficherCopies();if(!ses.lire())modeEntree(lireJ(CLE_ETAT,null)?'connexion':'inscription');if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');};
 
 /* ---------- quand synchroniser ---------- */
-window.CoachSynchro={modifie(){if(!ses.lire())return;if(etat!=='encours'&&aEnvoyer())montrer(navigator.onLine===false?'horsligne':'attente',derniereNote);clearTimeout(minuteur);minuteur=setTimeout(synchroniser,4000);},synchroniser,fusion};
+window.CoachSynchro={modifie(){if(!ses.lire()||!droits().synchro)return;if(etat!=='encours'&&aEnvoyer())montrer(navigator.onLine===false?'horsligne':'attente',derniereNote);clearTimeout(minuteur);minuteur=setTimeout(synchroniser,4000);},synchroniser,fusion};
 addEventListener('online',()=>synchroniser());
 addEventListener('offline',()=>{if(ses.lire())montrer('horsligne');});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')synchroniser();});
 setInterval(()=>{if(document.visibilityState==='visible'&&ses.lire())synchroniser();},180000);
 // connexion ou déconnexion faite sur le site, dans un autre onglet
-addEventListener('storage',ev=>{if(ev.key===CLE_SES){etat='sans';message='';majCompte();if(ses.lire())synchroniser();}});
+addEventListener('storage',ev=>{if(ev.key===CLE_SES){etat='sans';message='';majCompte();if(window.appliquerDroits)appliquerDroits();if(ses.lire())majDroits(true).catch(()=>{}).finally(synchroniser);}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ses.lire())majDroits(true).catch(()=>{});});
 majCompte();afficherCopies();
 if(ses.lire())prolonger().finally(()=>setTimeout(synchroniser,DEM?3000:600));
 })();
