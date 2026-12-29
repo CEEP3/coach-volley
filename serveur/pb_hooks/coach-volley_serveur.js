@@ -229,6 +229,8 @@ const F = {
 // L'espace club ajoute ses fonctions à F (et le club du compte à « moi »).
 const CLUB = require(`${__hooks}/coach-volley_club.js`).installer(F, { ErreurSite, compte, resume, aJour, abonnementDe });
 // Les codes et l'espace du gérant ajoutent les leurs (et « gerant » à « moi »).
+// La suite du club : bibliothèque, planning de saison, séances faites.
+require(`${__hooks}/coach-volley_club_suite.js`).installer(F, { ErreurSite, CLUB });
 const GERANT = require(`${__hooks}/coach-volley_gerant.js`).installer(F, { ErreurSite, compte, resume, aJour, abonnementDe, contactDe, FORMULES });
 
 function appel(e) {

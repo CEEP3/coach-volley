@@ -12,7 +12,8 @@
 // - routes publiques (sans compte) : evenement_public et repondre, avec le jeton long de l'événement,
 //   une limite par adresse et des textes courts. Elles ne montrent que des prénoms et le nombre de présents.
 //
-// Pour l'appli (lot suivant) : club_effectif renvoie les équipes et joueurs du club du compte connecté.
+// Pour l'appli : club_effectif renvoie les équipes et joueurs du club du compte connecté (et qui entraîne quoi).
+// La suite (bibliothèque, planning, séances faites) est dans coach-volley_club_suite.js.
 
 const LIMITES = { club: { entraineurs: 10, equipes: 15 }, structure: { entraineurs: null, equipes: null } };
 const MAX = { joueurs: 600, evenements: 1500, invitations: 20 };
@@ -82,7 +83,7 @@ function installer(F, o) {
   }
 
   // ---------- Lectures ----------
-  const equipeJson = (r) => ({ id: r.id, nom: r.getString('nom'), categorie: r.getString('categorie') });
+  const equipeJson = (r) => ({ id: r.id, nom: r.getString('nom'), categorie: r.getString('categorie'), entraineurs: Array.from(r.getStringSlice('entraineurs') || []) });
   const joueurJson = (r) => ({ id: r.id, nom: r.getString('nom'), numero: r.getInt('numero'), poste: r.getString('poste'), niveau: r.getInt('niveau'), equipe: r.getString('equipe') });
   function evenementJson(app, r) {
     const reps = tous(app, 'coachvolley_reponses', 'evenement = {:e}', 'created', { e: r.id }).map((x) => ({
@@ -123,7 +124,7 @@ function installer(F, o) {
     const c = ctx(e, app);
     const f = formuleClub(app, c.club);
     const membres = tous(app, 'coachvolley_membres', 'club = {:c}', 'created', { c: c.cid }).map((x) => ({
-      id: x.id, pseudo: pseudo(app, x.getString('user')), role: x.getString('role'), moi: x.getString('user') === a.id, depuis: iso(x, 'created'),
+      id: x.id, user: x.getString('user'), pseudo: pseudo(app, x.getString('user')), role: x.getString('role'), moi: x.getString('user') === a.id, depuis: iso(x, 'created'),
     }));
     const depuis = pourPb(Date.now() - 30 * 864e5);
     return {
@@ -136,11 +137,12 @@ function installer(F, o) {
       evenements: tous(app, 'coachvolley_evenements', 'club = {:c} && debut >= {:d}', 'debut', { c: c.cid, d: depuis }).slice(0, 150).map((r) => evenementJson(app, r)),
     };
   };
-  // Pour l'appli (lot suivant) : seulement les équipes et les joueurs.
+  // Pour l'appli : les équipes et les joueurs (l'appli garde celles dont le compte est entraîneur,
+  // ou toutes pour le gestionnaire).
   F.club_effectif = (e, app) => {
     const c = ctx(e, app);
     return {
-      club: { id: c.cid, nom: c.club.getString('nom') },
+      club: { id: c.cid, nom: c.club.getString('nom') }, moi: c.a.id, role: c.m.getString('role'),
       equipes: tous(app, 'coachvolley_equipes', 'club = {:c}', 'created', { c: c.cid }).map(equipeJson),
       joueurs: tous(app, 'coachvolley_joueurs', 'club = {:c}', 'nom', { c: c.cid }).map(joueurJson),
     };
@@ -278,6 +280,11 @@ function installer(F, o) {
       r.set('club', c.cid);
     }
     r.set('nom', nom); r.set('categorie', categorie);
+    // Entraîneurs de l'équipe (l'entraîneur et son adjoint…) : seulement des membres du club.
+    if (Array.isArray(b.entraineurs)) {
+      const ok = tous(app, 'coachvolley_membres', 'club = {:c}', '', { c: c.cid }).map((x) => x.getString('user'));
+      r.set('entraineurs', [...new Set(b.entraineurs.map(String))].filter((u) => ok.includes(u)).slice(0, 30));
+    }
     app.save(r);
     return { equipe: equipeJson(r) };
   };
@@ -399,7 +406,7 @@ function installer(F, o) {
     return { ok: true, presents: nombre(app, 'coachvolley_reponses', 'evenement = {:e} && reponse = "present"', { e: r.id }) };
   };
 
-  return { resumeClub, formuleParLeClub };
+  return { resumeClub, formuleParLeClub, outils: { ctx, duClub, tous, trouver, premier, nombre, texte, iso, pourPb, pseudo, membreDe, exigerGestionnaire, formuleClub } };
 }
 
 // Suppression d'un compte : s'il gère un club, le club passe à l'entraîneur le plus ancien (qui devient

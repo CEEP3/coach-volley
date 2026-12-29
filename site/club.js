@@ -4,6 +4,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const { session, club: appel, retenirClub, echap, $, $$ } = window.CoachSite;
   const POSTES = { P: ['Passeur', 'var(--p)'], R4: ['Réceptionneur-attaquant', 'var(--r4)'], C: ['Central', 'var(--c)'], Po: ['Pointu', '#1e7fa8'], L: ['Libéro', 'var(--l)'] };
   const TYPES = { match: 'Match', entrainement: 'Entraînement', autre: 'Autre' };
+  // mêmes thèmes et couleurs que l'appli (index.html, TH et TC)
+  const TH = { echauf: 'Échauffement', passe: 'Passe', recep: 'Réception', attaque: 'Attaque', bloc: 'Bloc', defense: 'Défense', service: 'Service', transition: 'Transition', placement: 'Placement', jeu: 'Jeu' };
+  const TC = { echauf: '#9aa7b5', passe: '#c48a00', recep: '#2f8a4b', attaque: '#d4552b', bloc: '#b0306a', defense: '#5a6fd1', service: '#1e7fa8', transition: '#ffb400', placement: '#7a5cc4', jeu: '#1f5fa8' };
+  const SORTES = { seance: 'Séances', exercice: 'Exercices', situation: 'Situations d\'ardoise' };
   const VUES = ['#vue-connexion', '#vue-invitation', '#vue-sans-club', '#vue-club'];
   let D = null;                // le tableau de bord renvoyé par le serveur
   let onglet = 'joueurs';
@@ -72,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
       : 'Le gestionnaire n\'a plus la formule Club ou Structure.';
     $('#r-nom').value = c.nom;
     $('#b-inviter').classList.toggle('cache', !g);
-    rendreEquipes(); rendreEvenements(); rendreMembres();
+    rendreEquipes(); rendreEvenements(); rendreMembres(); rendrePlanning(); rendreSuivi(); rendreBiblio();
   }
 
   function ligneJoueur(j) {
@@ -93,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (sans.length || !D.equipes.length) colonnes.push({ id: '', nom: 'Sans équipe', categorie: '', joueurs: sans });
     $('#equipes').innerHTML = colonnes.map((e) => `
       <div class="carte equipe" data-equipe="${e.id}">
-        <div class="equipe-tete"><div><h3>${echap(e.nom)}</h3><small class="gris">${e.categorie ? echap(e.categorie) + ' · ' : ''}${pluriel(e.joueurs.length, 'joueur')}</small></div>
+        <div class="equipe-tete"><div><h3>${echap(e.nom)}</h3><small class="gris">${e.categorie ? echap(e.categorie) + ' · ' : ''}${pluriel(e.joueurs.length, 'joueur')}${(e.entraineurs || []).length ? ' · ' + echap(e.entraineurs.map(pseudoDe).join(', ')) : ''}</small></div>
         ${e.id ? `<button class="bouton contour petit" data-equipe-modifier="${e.id}">Modifier</button>` : ''}</div>
         <ul class="liste-joueurs">${e.joueurs.map(ligneJoueur).join('') || `<li class="vide gris">${D.equipes.length ? 'Aucun joueur.' : 'Commence par créer une équipe, puis ajoute tes joueurs.'}</li>`}</ul>
       </div>`).join('');
@@ -152,6 +156,93 @@ document.addEventListener('DOMContentLoaded', () => {
       $('[data-partager]', a)?.addEventListener('click', () => partager(v.titre, texte, url));
       $('[data-modifier-ev]', a).onclick = () => ouvrirEvenement(v);
     });
+  }
+
+  const pseudoDe = (uid) => (D.membres.find((m) => m.user === uid) || {}).pseudo || '?';
+  const jourCourt = (iso) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  const versJour = (iso) => { const d = new Date(iso); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
+  const optionsVoir = (sel, tous) => { const v = sel.value; sel.innerHTML = `<option value="">${tous}</option>` + D.equipes.map((e) => `<option value="${e.id}">${echap(e.nom)}</option>`).join(''); sel.value = D.equipes.some((e) => e.id === v) ? v : ''; };
+  const barreThemes = (th) => { const t = Object.values(th || {}).reduce((a, b) => a + b, 0) || 1; return `<div class="barre-themes">${Object.entries(th || {}).map(([k, m]) => `<i style="width:${m / t * 100}%;background:${TC[k] || '#999'}" title="${TH[k] || k} ${m} min"></i>`).join('')}</div>`; };
+
+  // ---------- Planning de saison ----------
+  function rendrePlanning() {
+    optionsVoir($('#pl-equipe'), 'Tout le club');
+    const f = $('#pl-equipe').value, auj = Date.now();
+    const elems = [
+      ...(D.cycles || []).filter((c) => !f || !c.equipe || c.equipe === f).map((c) => ({ t: new Date(c.debut).getTime(), c })),
+      ...D.evenements.filter((v) => v.type === 'match' && (!f || v.equipe === f) && new Date(v.debut).getTime() > auj - 3 * 864e5).map((v) => ({ t: new Date(v.debut).getTime(), v })),
+    ].sort((a, b) => a.t - b.t);
+    let mois = '';
+    $('#planning').innerHTML = elems.map((x) => {
+      const m = new Date(x.t).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      const tete = m !== mois ? `<h3 class="mois">${m}</h3>` : ''; mois = m;
+      if (x.c) {
+        const c = x.c, enCours = new Date(c.debut).getTime() <= auj && new Date(c.fin).getTime() + 864e5 >= auj;
+        return `${tete}<div class="ligne cycle${enCours ? ' encours' : ''}"><div class="quand">${jourCourt(c.debut)} → ${jourCourt(c.fin)}</div><div class="quoi"><b>${echap(c.titre)}</b>${enCours ? ' <span class="etiquette">en cours</span>' : ''}<br><small class="gris">${c.equipe ? echap(equipeNom(c.equipe)) : 'Tout le club'}</small>${c.objectif ? `<br>${echap(c.objectif)}` : ''}</div><button class="bouton contour petit" data-cycle="${c.id}">Modifier</button></div>`;
+      }
+      const v = x.v;
+      return `${tete}<div class="ligne match"><div class="quand">${quand(v.debut)}</div><div class="quoi"><b>🏐 ${echap(v.titre)}</b><br><small class="gris">${echap(equipeNom(v.equipe))}${v.lieu ? ' · ' + echap(v.lieu) : ''}</small></div></div>`;
+    }).join('') || '<p class="gris">Rien au planning pour l\'instant : ajoute un cycle, ou des matchs dans Convocations.</p>';
+    $$('#planning [data-cycle]').forEach((b) => b.onclick = () => ouvrirCycle(D.cycles.find((c) => c.id === b.dataset.cycle)));
+  }
+  $('#pl-equipe').onchange = () => rendrePlanning();
+  let cycleEnCours = null;
+  function ouvrirCycle(c) {
+    cycleEnCours = c || null;
+    $('#dc-titre').textContent = c ? 'Modifier le cycle' : 'Nouveau cycle';
+    $('#cy-titre').value = c?.titre || ''; $('#cy-obj').value = c?.objectif || '';
+    const auj = new Date(), dans = new Date(Date.now() + 28 * 864e5), j = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    $('#cy-debut').value = c ? versJour(c.debut) : j(auj); $('#cy-fin').value = c ? versJour(c.fin) : j(dans);
+    $('#cy-equipe').innerHTML = '<option value="">Tout le club</option>' + D.equipes.map((e) => `<option value="${e.id}">${echap(e.nom)}</option>`).join('');
+    $('#cy-equipe').value = c ? (c.equipe || '') : ($('#pl-equipe').value || '');
+    $('#cy-suppr').classList.toggle('cache', !c);
+    msg($('#m-cycle'), '');
+    $('#d-cycle').showModal(); $('#cy-titre').focus();
+  }
+  $('#b-cycle').onclick = () => ouvrirCycle(null);
+  $('#f-cycle').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const corps = { titre: $('#cy-titre').value, debut: $('#cy-debut').value, fin: $('#cy-fin').value, equipe: $('#cy-equipe').value, objectif: $('#cy-obj').value };
+    if (cycleEnCours) corps.id = cycleEnCours.id;
+    if (await agir(ev.submitter, 'cycle_sauver', corps, $('#m-cycle'))) $('#d-cycle').close();
+  };
+  $('#cy-suppr').onclick = async (ev) => {
+    if (!confirm(`Supprimer le cycle « ${cycleEnCours.titre} » ?`)) return;
+    if (await agir(ev.target, 'cycle_supprimer', { id: cycleEnCours.id }, $('#m-cycle'))) $('#d-cycle').close();
+  };
+
+  // ---------- Suivi des séances (tableau de bord du responsable technique) ----------
+  function rendreSuivi() {
+    optionsVoir($('#sv-equipe'), 'Toutes les équipes');
+    const f = $('#sv-equipe').value, g = D.role === 'gestionnaire';
+    $('#sv-qui').textContent = g ? 'Tout le club' : 'Tes séances';
+    const l = (D.faites || []).filter((x) => !f || x.equipe === f);
+    const il30 = Date.now() - 30 * 864e5, recentes = l.filter((x) => new Date(x.quand).getTime() >= il30);
+    const th = {}; recentes.forEach((x) => Object.entries(x.themes || {}).forEach(([k, m]) => th[k] = (th[k] || 0) + m));
+    const parEquipe = {}; recentes.forEach((x) => { const k = x.equipe || ''; parEquipe[k] = (parEquipe[k] || 0) + 1; });
+    const parCoach = {}; recentes.forEach((x) => { parCoach[x.entraineur] = (parCoach[x.entraineur] || 0) + 1; });
+    const minutes = recentes.reduce((a, x) => a + x.duree, 0);
+    $('#sv-chiffres').innerHTML = `
+      <div class="carte"><b>${recentes.length}</b>séance${recentes.length > 1 ? 's' : ''} les 30 derniers jours<br><small class="gris">${Math.round(minutes / 6) / 10} h en tout</small></div>
+      <div class="carte"><span class="gris">Temps par thème (30 jours)</span>${barreThemes(th)}<small class="gris">${Object.entries(th).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, m]) => `${TH[k] || k} ${m} min`).join(' · ') || '—'}</small></div>
+      ${g ? `<div class="carte"><span class="gris">Par équipe (30 jours)</span><br>${Object.entries(parEquipe).map(([k, n]) => `${echap(k ? equipeNom(k) : 'Sans équipe')} : <b style="display:inline;font-size:1rem">${n}</b>`).join('<br>') || '—'}</div>
+      <div class="carte"><span class="gris">Par entraîneur (30 jours)</span><br>${Object.entries(parCoach).map(([k, n]) => `${echap(k)} : <b style="display:inline;font-size:1rem">${n}</b>`).join('<br>') || '—'}</div>` : ''}`;
+    $('#sv-liste').innerHTML = l.length ? `<div class="liste-faites">${l.map((x) => `<div class="ligne"><div><b>${jourCourt(x.quand)}</b><br><small class="gris">${x.duree} min</small></div>
+      <div><b>${echap(x.nom)}</b><br><small class="gris">${echap(x.equipe ? equipeNom(x.equipe) : 'Sans équipe')}${g ? ' · ' + echap(x.entraineur) : ''}</small>${barreThemes(x.themes)}${x.exercices.length ? `<details><summary class="gris">${pluriel(x.exercices.length, 'exercice')}</summary><small>${x.exercices.map(echap).join(' · ')}</small></details>` : ''}</div>
+      <button class="bouton contour petit" data-faite="${x.id}" aria-label="Enlever">Enlever</button></div>`).join('')}</div>`
+      : '<p class="gris">Aucune séance notée pour l\'instant. Dans l\'appli, après l\'entraînement : onglet Séance, bouton « ✅ Séance faite ».</p>';
+    $$('#sv-liste [data-faite]').forEach((b) => b.onclick = () => { if (confirm('Enlever cette séance du suivi ?')) agir(b, 'seance_faite_supprimer', { id: b.dataset.faite }); });
+  }
+  $('#sv-equipe').onchange = () => rendreSuivi();
+
+  // ---------- Bibliothèque ----------
+  function rendreBiblio() {
+    const l = D.biblio || [];
+    $('#biblio').innerHTML = l.length ? Object.entries(SORTES).map(([k, t]) => {
+      const s = l.filter((x) => x.sorte === k);
+      return s.length ? `<div class="biblio-groupe"><h3>${t} (${s.length})</h3>${s.map((x) => `<div class="ligne"><div><b>${echap(x.nom)}</b><br><small class="gris">par ${echap(x.auteur)} · ${jourCourt(x.quand)}</small></div>${x.peut_supprimer ? `<button class="bouton contour petit" data-biblio="${x.id}">Enlever</button>` : ''}</div>`).join('')}</div>` : '';
+    }).join('') : '<p class="gris">La bibliothèque est vide. Dans l\'appli, bouton « 📚 Bibliothèque du club » pour y partager une séance, un exercice ou une situation.</p>';
+    $$('#biblio [data-biblio]').forEach((b) => b.onclick = () => { if (confirm('Enlever de la bibliothèque du club ? (Les copies déjà prises restent chez les entraîneurs.)')) agir(b, 'biblio_supprimer', { id: b.dataset.biblio }); });
   }
 
   function rendreMembres() {
@@ -227,6 +318,8 @@ document.addEventListener('DOMContentLoaded', () => {
     equipeEnCours = e || null;
     $('#de-titre').textContent = e ? 'Modifier l\'équipe' : 'Nouvelle équipe';
     $('#e-nom').value = e?.nom || ''; $('#e-cat').value = e?.categorie || '';
+    const choisis = e ? (e.entraineurs || []) : [D.membres.find((m) => m.moi)?.user];
+    $('#e-entraineurs').innerHTML = D.membres.map((m) => `<label><input type="checkbox" value="${m.user}" ${choisis.includes(m.user) ? 'checked' : ''}>${echap(m.pseudo)}${m.moi ? ' (toi)' : ''}</label>`).join('');
     $('#e-suppr').classList.toggle('cache', !e);
     msg($('#m-equipe'), '');
     $('#d-equipe').showModal(); $('#e-nom').focus();
@@ -234,7 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#b-equipe').onclick = () => ouvrirEquipe(null);
   $('#f-equipe').onsubmit = async (ev) => {
     ev.preventDefault();
-    const corps = { nom: $('#e-nom').value, categorie: $('#e-cat').value };
+    const corps = { nom: $('#e-nom').value, categorie: $('#e-cat').value, entraineurs: $$('#e-entraineurs input:checked').map((c) => c.value) };
     if (!corps.nom.trim()) return msg($('#m-equipe'), 'Indique le nom de l\'équipe.');
     if (equipeEnCours) corps.id = equipeEnCours.id;
     if (await agir(ev.submitter, 'equipe_sauver', corps, $('#m-equipe'))) $('#d-equipe').close();

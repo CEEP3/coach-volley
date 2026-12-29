@@ -89,6 +89,9 @@
    <div class="onglets club-onglets" role="tablist">
     <button role="tab" data-onglet="joueurs" aria-selected="true">Joueurs</button>
     <button role="tab" data-onglet="evenements" aria-selected="false">Convocations</button>
+    <button role="tab" data-onglet="planning" aria-selected="false">Planning</button>
+    <button role="tab" data-onglet="suivi" aria-selected="false">Suivi des séances</button>
+    <button role="tab" data-onglet="biblio" aria-selected="false">Bibliothèque</button>
     <button role="tab" data-onglet="entraineurs" aria-selected="false">Entraîneurs</button>
     <button role="tab" data-onglet="reglages" aria-selected="false">Le club</button>
    </div>
@@ -109,6 +112,30 @@
     </div>
     <p class="indice">Chaque convocation a son lien : partage-le dans le groupe de l'équipe (WhatsApp, SMS…). Les joueurs répondent sans compte, en choisissant leur prénom.</p>
     <div id="evenements" class="liste-evenements"></div>
+   </section>
+
+   <section data-panneau="planning" class="cache">
+    <div class="barre">
+     <button class="bouton plein" id="b-cycle">+ Cycle</button>
+     <label class="gris" for="pl-equipe" style="margin:0">Voir</label><select id="pl-equipe" style="width:auto"></select>
+    </div>
+    <p class="indice">Un cycle = une période avec un objectif (ex. « Réception », du 6 au 31 janvier), pour une équipe ou tout le club. Les matchs des convocations s'affichent avec.</p>
+    <div id="planning" class="planning"></div>
+   </section>
+
+   <section data-panneau="suivi" class="cache">
+    <div class="barre">
+     <label class="gris" for="sv-equipe" style="margin:0">Équipe</label><select id="sv-equipe" style="width:auto"></select>
+     <span class="gris" id="sv-qui"></span>
+    </div>
+    <p class="indice">Les séances notées dans l'appli (bouton « ✅ Séance faite » de l'onglet Séance). Le gestionnaire voit tout le club, chaque entraîneur voit les siennes. 4 derniers mois.</p>
+    <div class="suivi-chiffres" id="sv-chiffres"></div>
+    <div id="sv-liste"></div>
+   </section>
+
+   <section data-panneau="biblio" class="cache">
+    <p class="indice">Les séances, exercices et situations d'ardoise partagés par les entraîneurs du club. Pour en partager ou en prendre : dans l'appli, bouton « 📚 Bibliothèque du club » (onglets Séance, Exercices, ou options de l'ardoise).</p>
+    <div id="biblio"></div>
    </section>
 
    <section data-panneau="entraineurs" class="cache">
@@ -175,9 +202,27 @@
   <h3 id="de-titre">Nouvelle équipe</h3>
   <label for="e-nom">Nom de l'équipe</label><input id="e-nom" maxlength="40" required placeholder="ex. M15 filles 1">
   <label for="e-cat">Catégorie (facultatif)</label><input id="e-cat" maxlength="40" placeholder="ex. M15, Seniors, Loisir">
+  <p class="gris" style="margin:14px 0 4px">Entraîneurs de l'équipe (l'entraîneur et son adjoint…) : ils la retrouvent dans leur appli, avec ses joueurs.</p>
+  <div id="e-entraineurs" class="cases"></div>
   <div class="message" id="m-equipe" role="alert"></div>
   <div class="actions-fenetre">
    <button type="button" class="bouton contour danger cache" id="e-suppr">Supprimer</button>
+   <button type="button" class="bouton contour" data-fermer>Annuler</button>
+   <button class="bouton plein" value="ok">Enregistrer</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="d-cycle" class="fenetre">
+ <form method="dialog" id="f-cycle">
+  <h3 id="dc-titre">Nouveau cycle</h3>
+  <label for="cy-titre">Titre</label><input id="cy-titre" maxlength="80" required placeholder="ex. Réception et side-out">
+  <div class="deux"><div><label for="cy-debut">Du</label><input id="cy-debut" type="date" required></div><div><label for="cy-fin">Au</label><input id="cy-fin" type="date" required></div></div>
+  <label for="cy-equipe">Pour</label><select id="cy-equipe"></select>
+  <label for="cy-obj">Objectif (facultatif)</label><textarea id="cy-obj" maxlength="300" rows="2" placeholder="ex. 70 % de réceptions jouables en match"></textarea>
+  <div class="message" id="m-cycle" role="alert"></div>
+  <div class="actions-fenetre">
+   <button type="button" class="bouton contour danger cache" id="cy-suppr">Supprimer</button>
    <button type="button" class="bouton contour" data-fermer>Annuler</button>
    <button class="bouton plein" value="ok">Enregistrer</button>
   </div>
