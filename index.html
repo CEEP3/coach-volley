@@ -33,7 +33,7 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;
 .lien-site .pt{width:9px;height:9px;border-radius:50%;background:#fff8;flex:none}
 .lien-site[data-etat=ok] .pt{background:#57d68d}.lien-site[data-etat=encours] .pt,.lien-site[data-etat=attente] .pt{background:var(--yellow)}.lien-site[data-etat=horsligne] .pt{background:#b9c6d4}.lien-site[data-etat=erreur] .pt{background:#ff7a6b}
 /* panneau Compte et synchronisation */
-.fen{border:0;border-radius:14px;padding:22px 22px 18px;width:min(620px,94vw);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}.fen::backdrop{background:#0b1a2cb3}.fen h2{font-size:28px;margin-right:48px}.fen .c-ferme{position:absolute;top:14px;right:14px;margin:0}.fen label{display:block;margin-top:10px}.fen textarea{width:100%;min-height:76px;font:inherit}.fen .postes{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}.fen .postes label{display:flex;gap:4px;align-items:center;margin:0}.fen .postes input{width:auto}.fen .deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tag.perso{background:#ffd23f;color:#10243a}#impr{display:none}
+.fen{border:0;border-radius:14px;padding:22px 22px 18px;width:min(620px,94vw);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}.fen::backdrop{background:#0b1a2cb3}.fen h2{font-size:28px;margin-right:48px}.fen .c-ferme{position:absolute;top:14px;right:14px;margin:0}.fen label{display:block;margin-top:10px}.fen textarea{width:100%;min-height:76px;font:inherit}.fen .postes{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}.fen .postes label{display:flex;gap:4px;align-items:center;margin:0}.fen .postes input{width:auto}.fen .deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fen h3{margin:16px 0 6px}#bib-dlg .sitrow{background:#0000000a}.tag.perso{background:#ffd23f;color:#10243a}#impr{display:none}
 @media print{body>*{display:none!important}#impr{display:block!important;color:#000;background:#fff;font:12pt/1.4 Arial,sans-serif}#impr h1{font-size:20pt;margin:0 0 4px}#impr .ex{break-inside:avoid;border-top:1px solid #999;padding:8px 0}#impr h2{font-size:13pt;margin:0}#impr .q{color:#444}#impr ol,#impr ul{margin:4px 0 4px 20px;padding:0}}
 #compte{border:0;border-radius:14px;padding:22px 22px 18px;width:min(520px,94vw);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}
 #compte::backdrop{background:#0b1a2cb3}
@@ -238,6 +238,17 @@ a{color:var(--blue)}
   </form>
 </dialog>
 <div id="impr"></div>
+<dialog id="bib-dlg" class="fen" aria-labelledby="bib-titre">
+  <form method="dialog" class="c-ferme"><button class="btn alt sm" aria-label="Fermer">✕</button></form>
+  <h2 id="bib-titre">Bibliothèque du club</h2>
+  <p class="note" style="margin:0" id="bib-club"></p>
+  <h3>Partager avec le club</h3>
+  <div class="deux"><label>Une séance type<select id="bib-seance"></select></label><div style="align-self:end"><button class="btn alt sm" id="bib-p-seance" type="button">Partager</button></div></div>
+  <div class="deux"><label>Un de mes exercices<select id="bib-exercice"></select></label><div style="align-self:end"><button class="btn alt sm" id="bib-p-exercice" type="button">Partager</button></div></div>
+  <div class="deux"><label>Une situation d'ardoise<select id="bib-situation"></select></label><div style="align-self:end"><button class="btn alt sm" id="bib-p-situation" type="button">Partager</button></div></div>
+  <p class="c-msg ok" id="bib-msg" role="status"></p>
+  <div id="bib-liste" class="sitlist"></div>
+</dialog>
 <dialog id="compte" aria-labelledby="c-titre">
   <form method="dialog" class="c-ferme"><button class="btn alt sm" aria-label="Fermer">✕</button></form>
   <h2 id="c-titre">Mon compte</h2>
@@ -282,7 +293,7 @@ a{color:var(--blue)}
     </div>
   </div></div>
   <div class="wrap view"><div class="inner">
-    <div class="act" style="margin:0 0 10px"><button class="btn" id="dr-new">+ Créer mon exercice</button><span class="note" id="dr-note" style="align-self:center"></span></div>
+    <div class="act" style="margin:0 0 10px"><button class="btn" id="dr-new">+ Créer mon exercice</button><button class="btn alt" data-bib hidden>📚 Bibliothèque du club</button><span class="note" id="dr-note" style="align-self:center"></span></div>
     <div class="filters" id="themes"></div>
     <div class="list" id="list"></div>
   </div></div>
@@ -304,7 +315,7 @@ a{color:var(--blue)}
     <div class="act"><button class="btn" id="gen">Générer</button><button class="btn alt" id="reset">Vider</button></div>
     <label for="se-save-n">Enregistrer comme séance type</label>
     <div class="act" style="margin-top:4px"><input id="se-save-n" placeholder="Nom de la séance" autocomplete="off" style="flex:1;width:auto;margin:0"><button class="btn alt" id="se-save">Enregistrer</button></div>
-    <div class="act" style="margin-top:8px"><button class="btn alt" id="se-print">🖨 Imprimer ou PDF</button></div>
+    <div class="act" style="margin-top:8px"><button class="btn alt" id="se-print">🖨 Imprimer ou PDF</button><button class="btn alt" id="se-faite" hidden>✅ Séance faite</button><button class="btn alt" data-bib hidden>📚 Bibliothèque du club</button></div>
     <p class="note" id="gnote">Échauffement, technique par poste, exercices combinés, puis jeu.</p>
   </aside>
   <div class="steps" id="steps"></div>
@@ -348,7 +359,7 @@ a{color:var(--blue)}
     <div class="lineup" id="lineup"></div>
     <h3>Mes situations</h3>
     <p class="note" id="sit-note" style="margin:0 0 6px"></p>
-    <div class="seg"><button class="b" id="sit-save">Enregistrer cette situation</button><button class="b" id="sit-img">📷 Image de l'ardoise</button></div>
+    <div class="seg"><button class="b" id="sit-save">Enregistrer cette situation</button><button class="b" id="sit-img">📷 Image de l'ardoise</button><button class="b" data-bib hidden>📚 Bibliothèque du club</button></div>
     <div id="sit-list" class="sitlist"></div>
     <h3 id="h-rec">Réception (service adverse)</h3>
     <p class="note" id="rot-note" style="margin:0 0 6px"></p>
@@ -909,6 +920,80 @@ $('sit-list').onclick=ev=>{
   if(k){const x=S.situations.find(s=>s.id===k.dataset.sitlien);if(x)partagerSit(x);return;}
   if(d){const id=d.dataset.sitdel;if(confirmSit!==id){confirmSit=id;renderSits();return;}S.situations=S.situations.filter(s=>s.id!==id);confirmSit='';save();renderSits();}
 };
+/* ---- Espace club dans l'appli : équipes (celles dont on est entraîneur, toutes pour le gestionnaire) et leurs
+   joueurs, copiés en lecture seule (identifiants « c_… », marque club). Mis à jour à chaque lecture des droits. */
+const POSC={P:'P',R4:'R4',C:'C',L:'L',Po:'Po'};
+function importClub(r){
+  const avant=JSON.stringify([S.players.filter(p=>p.club),S.teams.filter(t=>t.club).map(t=>({...t,open:0}))]);
+  const ouvertes=new Set(S.teams.filter(t=>t.club&&t.open).map(t=>t.id));
+  S.players=S.players.filter(p=>!p.club);S.teams=S.teams.filter(t=>!t.club);
+  if(r&&Array.isArray(r.equipes)){
+    const mes=r.role==='gestionnaire'?r.equipes:r.equipes.filter(e=>(e.entraineurs||[]).includes(r.moi)),ids=new Set(mes.map(e=>e.id)),js=(r.joueurs||[]).filter(j=>ids.has(j.equipe));
+    js.forEach(j=>S.players.push({id:'c_'+j.id,name:String(j.nom||'?'),num:j.numero||'',pos:POSC[j.poste]||'X',lvl:j.niveau||5,club:true}));
+    mes.forEach(e=>S.teams.push({id:'c_'+e.id,name:String(e.nom||'Équipe'),type:'club',club:true,clubNom:r.club&&r.club.nom||'',open:ouvertes.has('c_'+e.id),members:js.filter(j=>j.equipe===e.id).map(j=>'c_'+j.id)}));
+  }
+  if(S.team&&!teamOf(S.team))S.team='';
+  if(JSON.stringify([S.players.filter(p=>p.club),S.teams.filter(t=>t.club).map(t=>({...t,open:0}))])!==avant){save();renderTeams();renderPlan();}
+}
+window.importClub=importClub;
+const clubInfo=()=>{try{const s=JSON.parse(localStorage.getItem('coachvolley-site-session')||'null'),d=JSON.parse(localStorage.getItem(CLE_DROITS)||'null');if(s&&s.token&&d&&d.user===s.id&&d.club)return d.club;}catch(e){}return null;};
+const appel=(fn,corps)=>window.CoachApi?CoachApi.api('/coachvolley/'+fn,corps):Promise.reject(new Error('Connecte-toi d\'abord (bouton Compte).'));
+
+/* ---- Bibliothèque du club : partager une séance (avec ses exercices perso), un exercice ou une situation ;
+   prendre = copier dans son appli. */
+const SORTES={seance:'Séances',exercice:'Exercices',situation:'Situations d\'ardoise'};
+async function ouvrirBib(){
+  const c=clubInfo();
+  if(!c){alert('La bibliothèque est celle de ton club : connecte-toi avec un compte membre d\'un club (formule Club ou Structure).');return;}
+  $('bib-club').textContent=c.nom;$('bib-msg').textContent='';
+  $('bib-seance').innerHTML=S.mySessions.map(k=>`<option value="${esc(k.id)}">${esc(k.n)}</option>`).join('')||'<option value="">Aucune séance type</option>';
+  $('bib-exercice').innerHTML=S.myDrills.map(k=>`<option value="${esc(k.id)}">${esc(k.n)}</option>`).join('')||'<option value="">Aucun exercice à toi</option>';
+  $('bib-situation').innerHTML=S.situations.map(k=>`<option value="${esc(k.id)}">${esc(k.nom)}</option>`).join('')||'<option value="">Aucune situation</option>';
+  const g=$('bib-dlg');if(g.showModal&&!g.open)g.showModal();else g.setAttribute('open','');
+  $('bib-liste').innerHTML='<p class="note">Chargement…</p>';
+  try{const r=await appel('biblio_liste');
+    $('bib-liste').innerHTML=r.biblio.length?Object.entries(SORTES).map(([k,t])=>{const l=r.biblio.filter(x=>x.sorte===k);return l.length?`<h3>${t}</h3>`+l.map(x=>`<div class="sitrow"><span><b>${esc(x.nom)}</b><br><small>par ${esc(x.auteur)} · ${esc(new Date(x.quand).toLocaleDateString('fr-FR'))}</small></span><button class="btn sm" data-prendre="${esc(x.id)}">Prendre</button>${x.peut_supprimer?`<button class="btn alt sm" data-bibdel="${esc(x.id)}">Enlever</button>`:''}</div>`).join(''):'';}).join(''):'<p class="note">La bibliothèque est vide : partage la première séance !</p>';
+  }catch(e){$('bib-liste').innerHTML=`<p class="note">${esc(e.horsLigne?'Pas de connexion au serveur (ou il est éteint la nuit). Réessaie plus tard.':e.message)}</p>`;}
+}
+async function partagerBib(sorte){
+  const id=$('bib-'+sorte).value,m=$('bib-msg');if(!id){m.textContent='Rien à partager ici pour l\'instant.';return;}
+  let nom,contenu;
+  if(sorte==='seance'){const k=S.mySessions.find(x=>x.id===id);nom=k.n;contenu={n:k.n,ids:k.ids,drills:S.myDrills.filter(d=>k.ids.includes(d.id))};}
+  else if(sorte==='exercice'){const d=S.myDrills.find(x=>x.id===id);nom=d.n;contenu={drill:d};}
+  else{const x=S.situations.find(y=>y.id===id);nom=x.nom;const {team,...sit}=x;contenu={sit};}
+  m.textContent='Envoi…';
+  try{await appel('biblio_ajouter',{sorte,nom,contenu});m.textContent=`« ${nom} » est dans la bibliothèque du club.`;ouvrirBib().then(()=>{$('bib-msg').textContent=`« ${nom} » est dans la bibliothèque du club.`;});}
+  catch(e){m.textContent=e.horsLigne?'Pas de connexion au serveur.':e.message;}
+}
+async function prendreBib(id){
+  const m=$('bib-msg');m.textContent='…';
+  try{const r=await appel('biblio_prendre',{id}),c=r.contenu||{};
+    if(r.sorte==='seance'){(c.drills||[]).forEach(d=>{if(d&&d.id&&!S.myDrills.some(x=>x.id===d.id))S.myDrills.push(d);});majPerso();S.mySessions.push({id:uid(),n:String(c.n||r.nom).slice(0,60),ids:(c.ids||[]).filter(i=>D.some(d=>d.id===i))});}
+    else if(r.sorte==='exercice'){if(c.drill)S.myDrills.push({...c.drill,id:'p'+uid()});majPerso();}
+    else{if(c.sit)S.situations.push({...c.sit,id:uid(),quand:Date.now(),team:''});}
+    save();renderEx();renderPlan();renderSits();
+    m.textContent=`« ${r.nom} » est maintenant dans ton appli (${r.sorte==='seance'?'Séance → séances clés en main':r.sorte==='exercice'?'Exercices → Mes exercices':'Ardoise → Mes situations'}).`;
+  }catch(e){m.textContent=e.horsLigne?'Pas de connexion au serveur.':e.message;}
+}
+$('bib-liste').onclick=async ev=>{const a=ev.target.closest('[data-prendre]'),d=ev.target.closest('[data-bibdel]');
+  if(a)prendreBib(a.dataset.prendre);
+  if(d&&confirm('Enlever de la bibliothèque du club ?')){try{await appel('biblio_supprimer',{id:d.dataset.bibdel});ouvrirBib();}catch(e){$('bib-msg').textContent=e.message;}}};
+['seance','exercice','situation'].forEach(k=>$('bib-p-'+k).onclick=()=>partagerBib(k));
+document.querySelectorAll('[data-bib]').forEach(b=>b.onclick=ouvrirBib);
+function majBoutonsClub(){const c=clubInfo();document.querySelectorAll('[data-bib],#se-faite').forEach(b=>b.hidden=!c);}
+majBoutonsClub();window.majBoutonsClub=majBoutonsClub;
+
+/* ---- Séance faite : notée pour le suivi du club (onglet Suivi des séances de Mon club) ---- */
+$('se-faite').onclick=async()=>{
+  if(!S.plan.length){$('gnote').textContent='Ta séance est vide.';return;}
+  const items=S.plan.map(id=>D.find(d=>d.id===id)).filter(Boolean),by={};items.forEach(d=>by[d.t]=(by[d.t]||0)+d.m);
+  const tm=teamOf(S.team);
+  $('gnote').textContent='Envoi…';
+  try{await appel('seance_faite',{nom:S.planName||'Séance',duree:items.reduce((a,d)=>a+d.m,0),themes:by,exercices:items.map(d=>d.n),equipe:tm&&tm.club?tm.id.slice(2):''});
+    $('gnote').textContent=`✅ Séance notée${tm?' pour '+tm.name:''} : elle apparaît dans le suivi du club.`;}
+  catch(e){$('gnote').textContent=e.horsLigne?'Pas de connexion au serveur : réessaie quand tu as du réseau (le serveur est éteint de 2 h 30 à 12 h 30).':e.message;}
+};
+
 /* lien vers une situation : tout est dans l'adresse (#situation=z.…, compressé), rien n'est gardé sur le serveur.
    Créer un lien : formules payantes ; l'ouvrir : tout le monde (les joueurs n'ont pas besoin de compte). */
 const b64u=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
@@ -1143,12 +1228,12 @@ const posOrder={P:0,Po:1,C:2,R4:3,L:4,X:5};
 function renderTeams(){{const n=droits().equipes,l=$('t-limite');l.hidden=n==null;l.textContent=`Formule Découverte : ${n} équipe du club (tu en as ${nbClub()}). Équipes d'entraînement libres. Plus d'équipes avec une formule payante.`;}
   const ps=[...S.players].sort((a,b)=>posOrder[a.pos]-posOrder[b.pos]||a.name.localeCompare(b.name));
   $('pcount').textContent=`(${S.players.length})`;
-  $('plist').innerHTML=ps.length?ps.map(p=>`<div class="prow"><span class="num">${p.num===''||p.num==null?'–':esc(p.num)}</span><span><span class="nm">${esc(p.name)}</span> ${badge(p.pos)}<br><span class="note" style="margin:0">${S.teams.filter(t=>t.members.includes(p.id)).map(t=>esc(t.name)).join(', ')||'Dans aucune équipe'}</span></span><span class="mv" style="margin:0;align-items:center"><label style="margin:0;display:flex;align-items:center;gap:4px">Niv.<select class="lvsel" data-lvl="${p.id}" aria-label="Niveau de ${esc(p.name)}">${[...Array(11)].map((_,i)=>`<option ${LV(p)===i?'selected':''}>${i}</option>`).join('')}</select></label><button class="btn alt sm" data-ed="${p.id}">Modifier</button><button class="btn sm ${confirmDel===p.id?'danger':'alt'}" data-del="${p.id}">${confirmDel===p.id?'Confirmer':'Supprimer'}</button></span></div>`).join(''):`<div class="empty">Aucun joueur pour l'instant. Ajoute tes joueurs avec le formulaire, ou <button class="btn alt sm" id="demo">charge un exemple</button> pour essayer.</div>`;
+  $('plist').innerHTML=ps.length?ps.map(p=>`<div class="prow"><span class="num">${p.num===''||p.num==null?'–':esc(p.num)}</span><span><span class="nm">${esc(p.name)}</span> ${badge(p.pos)}<br><span class="note" style="margin:0">${S.teams.filter(t=>t.members.includes(p.id)).map(t=>esc(t.name)).join(', ')||'Dans aucune équipe'}</span></span><span class="mv" style="margin:0;align-items:center">${p.club?`<span class="tag">Espace club · niv. ${LV(p)}</span>`:`<label style="margin:0;display:flex;align-items:center;gap:4px">Niv.<select class="lvsel" data-lvl="${p.id}" aria-label="Niveau de ${esc(p.name)}">${[...Array(11)].map((_,i)=>`<option ${LV(p)===i?'selected':''}>${i}</option>`).join('')}</select></label><button class="btn alt sm" data-ed="${p.id}">Modifier</button><button class="btn sm ${confirmDel===p.id?'danger':'alt'}" data-del="${p.id}">${confirmDel===p.id?'Confirmer':'Supprimer'}</button>`}</span></div>`).join(''):`<div class="empty">Aucun joueur pour l'instant. Ajoute tes joueurs avec le formulaire, ou <button class="btn alt sm" id="demo">charge un exemple</button> pour essayer.</div>`;
   if($('demo'))$('demo').onclick=demo;
   document.querySelectorAll('[data-lvl]').forEach(sl=>sl.onchange=()=>{player(sl.dataset.lvl).lvl=+sl.value;save();});
   document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const p=player(b.dataset.ed);editing=p.id;$('p-name').value=p.name;$('p-num').value=p.num??'';$('p-pos').value=p.pos;$('p-lvl').value=LV(p);$('p-save').textContent='Enregistrer';$('p-name').focus();});
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;if(confirmDel!==id){confirmDel=id;renderTeams();return;}S.players=S.players.filter(p=>p.id!==id);S.teams.forEach(t=>t.members=t.members.filter(m=>m!==id));confirmDel='';save();renderTeams();});
-  $('tlist').innerHTML=S.teams.length?S.teams.map(t=>`<details class="team" ${t.open?'open':''} data-tid="${t.id}"><summary><b>${esc(t.name)}</b><span class="tag ${t.type==='tr'?'tr':''}">${t.type==='tr'?'Entraînement':'Club'}</span><span class="tag">${t.members.length} joueurs</span></summary><div class="checks">${ps.map(p=>`<label><input type="checkbox" data-mem="${t.id}" value="${p.id}" ${t.members.includes(p.id)?'checked':''}>${esc(p.name)} ${badge(p.pos)}</label>`).join('')||'<p class="note">Ajoute d\'abord des joueurs.</p>'}</div><div class="act" style="padding:0 14px 12px;margin:0"><input data-ren="${t.id}" value="${esc(t.name)}" aria-label="Renommer" style="width:auto;flex:1"><button class="btn sm ${confirmDel===t.id?'danger':'alt'}" data-tdel="${t.id}">${confirmDel===t.id?'Confirmer la suppression':'Supprimer l\'équipe'}</button></div></details>`).join(''):`<p class="note">Crée tes équipes du club (par exemple tes 4 équipes) puis coche leurs joueurs.</p>`;
+  $('tlist').innerHTML=S.teams.length?S.teams.map(t=>`<details class="team" ${t.open?'open':''} data-tid="${t.id}"><summary><b>${esc(t.name)}</b><span class="tag ${t.type==='tr'?'tr':''}">${t.club?'Espace club':t.type==='tr'?'Entraînement':'Club'}</span><span class="tag">${t.members.length} joueurs</span></summary>${t.club?`<p class="note" style="padding:0 14px">${t.members.map(id=>esc(player(id)?.name)).filter(Boolean).join(', ')||'Aucun joueur.'}<br>Équipe de l'espace club${t.clubNom?' « '+esc(t.clubNom)+' »':''} : ses joueurs se gèrent sur le site (Mon club), l'appli se met à jour toute seule.</p>`:`<div class="checks">${ps.filter(p=>!p.club).map(p=>`<label><input type="checkbox" data-mem="${t.id}" value="${p.id}" ${t.members.includes(p.id)?'checked':''}>${esc(p.name)} ${badge(p.pos)}</label>`).join('')||'<p class="note">Ajoute d\'abord des joueurs.</p>'}</div><div class="act" style="padding:0 14px 12px;margin:0"><input data-ren="${t.id}" value="${esc(t.name)}" aria-label="Renommer" style="width:auto;flex:1"><button class="btn sm ${confirmDel===t.id?'danger':'alt'}" data-tdel="${t.id}">${confirmDel===t.id?'Confirmer la suppression':'Supprimer l\'équipe'}</button></div>`}</details>`).join(''):`<p class="note">Crée tes équipes du club (par exemple tes 4 équipes) puis coche leurs joueurs.</p>`;
   document.querySelectorAll('details.team').forEach(d=>d.ontoggle=()=>{const t=teamOf(d.dataset.tid);if(t)t.open=d.open;});
   document.querySelectorAll('[data-mem]').forEach(c=>c.onchange=()=>{const t=teamOf(c.dataset.mem);c.checked?t.members.push(c.value):t.members=t.members.filter(m=>m!==c.value);delete S.lineups[t.id];if(S.oppLineups)delete S.oppLineups[t.id];save();renderTeams();});
   document.querySelectorAll('[data-ren]').forEach(i=>i.onchange=()=>{const t=teamOf(i.dataset.ren);if(i.value.trim()){t.name=i.value.trim();save();renderTeams();}});
@@ -1327,8 +1412,11 @@ async function majDroits(force){
   const d=lireJ(CLE_DROITS,null);if(!force&&d&&d.user===s.id&&Date.now()-d.quand<6e5)return;
   let r;try{r=await api('/coachvolley/moi');}catch(e){if(e.horsLigne)return;throw e;}
   const avant=JSON.stringify(d&&d.user===s.id?d.droits:null);
-  ecrireJ(CLE_DROITS,{user:s.id,droits:r.droits||null,quand:Date.now()});
+  ecrireJ(CLE_DROITS,{user:s.id,droits:r.droits||null,club:r.club||null,quand:Date.now()});
   if(avant!==JSON.stringify(r.droits||null)&&window.appliquerDroits)appliquerDroits();
+  if(window.majBoutonsClub)majBoutonsClub();
+  // l'espace club : équipes et joueurs dans l'appli (ou retirés si on n'est plus dans un club)
+  if(window.importClub){if(r.club){try{importClub(await api('/coachvolley/club_effectif'));}catch(e){}}else importClub(null);}
 }
 async function uneFois(){
   const s=ses.lire();if(!s){montrer('sans');return;}
@@ -1436,7 +1524,7 @@ $('c-sortir').onclick=async()=>{
   if(aEnvoyer()&&navigator.onLine!==false)await synchroniser();
   const reste=aEnvoyer();
   if(!confirm((reste?'Attention : tes derniers changements ne sont pas encore sur le serveur (ils restent sur cette tablette).\n\n':'')+'Se déconnecter ? Tes données restent sur cette tablette ; la synchronisation s\'arrête jusqu\'à la prochaine connexion.'))return;
-  ses.ecrire(null);etat='sans';message='';majCompte();modeEntree('connexion');if(window.appliquerDroits)appliquerDroits();
+  ses.ecrire(null);etat='sans';message='';majCompte();modeEntree('connexion');if(window.appliquerDroits)appliquerDroits();if(window.majBoutonsClub)majBoutonsClub();
 };
 function afficherCopies(){
   const l=lireJ(CLE_COPIES,[]);$('c-copies').hidden=!l.length;
@@ -1454,6 +1542,7 @@ $('c-liste').onclick=ev=>{
 $('lien-site').onclick=()=>{majCompte();afficherCopies();if(!ses.lire())modeEntree(lireJ(CLE_ETAT,null)?'connexion':'inscription');if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');};
 
 /* ---------- quand synchroniser ---------- */
+window.CoachApi={api};
 window.CoachSynchro={modifie(){if(!ses.lire()||!droits().synchro)return;if(etat!=='encours'&&aEnvoyer())montrer(navigator.onLine===false?'horsligne':'attente',derniereNote);clearTimeout(minuteur);minuteur=setTimeout(synchroniser,4000);},synchroniser,fusion};
 addEventListener('online',()=>synchroniser());
 addEventListener('offline',()=>{if(ses.lire())montrer('horsligne');});
