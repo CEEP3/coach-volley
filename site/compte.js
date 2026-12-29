@@ -73,7 +73,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const f = F.find((x) => x.id === a.formule);
     let h = `<p><b style="font-size:1.4rem;color:var(--ink)">${echap(nomDe(a.formule))}</b> <span class="statut ${cls}">${txt}</span></p>`;
     if (a.club) h += `<p>Club : <b>${echap(a.club)}</b></p>`;
-    if ((a.statut === 'offert' || a.statut === 'essai') && a.offert_jusqua) {
+    if (a.a_vie) h += `<p>Accès offert <b>à vie</b> par Coach volley : rien à payer.</p>`;
+    else if ((a.statut === 'offert' || a.statut === 'essai') && a.offert_jusqua) {
       const reste = a.jours_restants;
       h += `<p>Accès offert par Coach volley : encore <b>${reste} jour${reste > 1 ? 's' : ''}</b>, jusqu'au ${date(a.offert_jusqua)}. Rien ne sera prélevé à la fin : tu repasseras sur Découverte, sauf si tu choisis de payer.</p>`;
     } else if (a.statut === 'attente_paiement') {
@@ -125,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const r = await window.CoachSite.club('code_utiliser', { code, club: $('#club').value.trim() });
       afficherAbo(r.abonnement);
       $('#code').value = '';
-      msg(m, r.abonnement.statut === 'offert' ? `C'est fait : la formule ${nomDe(r.abonnement.formule)} t'est offerte jusqu'au ${date(r.abonnement.offert_jusqua)}.` : `C'est fait : prix réservé de ${r.abonnement.prix_reserve} € la saison pour la formule ${nomDe(r.abonnement.formule)}.`, true);
+      msg(m, r.abonnement.statut === 'offert' ? `C'est fait : la formule ${nomDe(r.abonnement.formule)} t'est offerte ${r.abonnement.a_vie ? 'à vie' : 'jusqu\'au ' + date(r.abonnement.offert_jusqua)}.` : `C'est fait : prix réservé de ${r.abonnement.prix_reserve} € la saison pour la formule ${nomDe(r.abonnement.formule)}.`, true);
     } catch (e) { msg(m, e.message); } finally { occupe($('#b-code'), false); }
   };
 

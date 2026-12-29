@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('#t-codes').innerHTML = `<thead><tr><th>Code</th><th>Donne</th><th>Utilisé</th><th>Valable jusqu'au</th><th>Note</th><th></th></tr></thead><tbody>${
       D.codes.map((k) => `<tr class="${k.actif ? '' : 'eteint'}"><td><b>${echap(k.code)}</b></td>
-        <td>${nom(k.formule)} : ${k.sorte === 'offert' ? k.mois + ' mois offerts' : euros(k.prix) + ' la saison'}</td>
+        <td>${nom(k.formule)} : ${k.sorte === 'offert' ? (k.mois ? k.mois + ' mois offerts' : 'offert à vie') : euros(k.prix) + ' la saison'}</td>
         <td>${k.utilisations} / ${k.max}</td><td>${k.expire ? jour(k.expire) : 'sans fin'}</td><td>${echap(k.note)}</td>
         <td class="gestes-t"><button class="bouton jaune petit" data-copier="${echap(k.code)}">Copier</button><button class="bouton contour petit" data-basculer="${k.id}" data-actif="${k.actif ? '0' : '1'}">${k.actif ? 'Désactiver' : 'Réactiver'}</button></td></tr>`).join('')
       || '<tr><td colspan="6" class="gris">Aucun code pour l\'instant.</td></tr>'}</tbody>`;
@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#t-comptes').innerHTML = `<thead><tr><th>Pseudo</th><th>Inscrit</th><th>E-mail</th><th>Formule</th><th>Club</th><th>Synchro</th><th></th></tr></thead><tbody>${
       l.map((x) => `<tr><td><b>${echap(x.pseudo)}</b>${x.note ? `<br><small class="gris">${echap(x.note)}</small>` : ''}</td><td>${jour(x.inscrit)}</td>
         <td>${x.email ? echap(x.email) : '<span class="gris">—</span>'}${x.nouveautes ? ' <small title="accepte les nouveautés">✉</small>' : ''}</td>
-        <td>${nom(x.formule)} <small class="gris">${STATUT[x.statut] || x.statut}${x.offert_jusqua ? ' jusqu\'au ' + jour(x.offert_jusqua) : ''}</small>${x.prix_reserve ? `<br><small>prix réservé ${euros(x.prix_reserve)}</small>` : ''}${x.code ? `<br><small class="gris">code ${echap(x.code)}</small>` : ''}</td>
+        <td>${nom(x.formule)} <small class="gris">${STATUT[x.statut] || x.statut}${x.a_vie ? ' à vie' : x.offert_jusqua ? ' jusqu\'au ' + jour(x.offert_jusqua) : ''}</small>${x.prix_reserve ? `<br><small>prix réservé ${euros(x.prix_reserve)}</small>` : ''}${x.code ? `<br><small class="gris">code ${echap(x.code)}</small>` : ''}</td>
         <td>${x.club ? echap(x.club) + (x.role ? ` <small class="gris">${x.role === 'gestionnaire' ? 'gestionnaire' : 'entraîneur'}</small>` : '') : '—'}</td>
         <td>${x.synchro ? jour(x.synchro) : '—'}</td>
         <td><button class="bouton contour petit" data-gerer="${x.id}">Gérer</button></td></tr>`).join('')
@@ -61,9 +61,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function ouvrir(x) {
     enCours = x;
     $('#dc-titre').textContent = 'Gérer ' + x.pseudo;
-    $('#dc-etat').textContent = `${nom(x.formule)}, ${STATUT[x.statut] || x.statut}${x.offert_jusqua ? ' jusqu\'au ' + jour(x.offert_jusqua) : ''}${x.prix_reserve ? ', prix réservé ' + euros(x.prix_reserve) : ''}`;
+    $('#dc-etat').textContent = `${nom(x.formule)}, ${STATUT[x.statut] || x.statut}${x.a_vie ? ' à vie' : x.offert_jusqua ? ' jusqu\'au ' + jour(x.offert_jusqua) : ''}${x.prix_reserve ? ', prix réservé ' + euros(x.prix_reserve) : ''}`;
     $('#g-formule').value = x.formule !== 'decouverte' ? x.formule : 'entraineur';
-    $('#g-mois').value = 0; $('#g-prix').value = ''; $('#g-note').value = x.note || '';
+    $('#g-mois').value = 0; $('#g-vie').checked = false; $('#g-mois').disabled = false; $('#g-prix').value = ''; $('#g-note').value = x.note || '';
     msg($('#m-compte-g'), '');
     $('#d-compte').showModal();
   }
@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#f-compte-g').onsubmit = async (ev) => {
     ev.preventDefault();
     try {
-      await appel('gerant_accorder', { user: enCours.id, formule: $('#g-formule').value, mois: $('#g-mois').value, prix: $('#g-prix').value, note: $('#g-note').value });
+      await appel('gerant_accorder', { user: enCours.id, formule: $('#g-formule').value, mois: $('#g-mois').value, a_vie: $('#g-vie').checked, prix: $('#g-prix').value, note: $('#g-note').value });
       $('#d-compte').close(); await charger();
     } catch (e) { msg($('#m-compte-g'), e.message); }
   };
@@ -82,11 +82,13 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#g-retirer-acces').onclick = retirer('acces');
   $('#g-retirer-prix').onclick = retirer('prix');
 
+  $('#g-vie').onchange = () => { $('#g-mois').disabled = $('#g-vie').checked; };
+  $('#c-vie').onchange = () => { $('#c-mois').disabled = $('#c-vie').checked; };
   $('#c-sorte').onchange = () => { const o = $('#c-sorte').value === 'offert'; $('#b-mois').classList.toggle('cache', !o); $('#b-prix').classList.toggle('cache', o); };
   $('#f-code').onsubmit = async (ev) => {
     ev.preventDefault();
     try {
-      const r = await appel('gerant_code_creer', { code: $('#c-code').value, formule: $('#c-formule').value, sorte: $('#c-sorte').value, mois: $('#c-mois').value, prix: $('#c-prix').value, max: $('#c-max').value, expire: $('#c-expire').value ? $('#c-expire').value + 'T23:59:00' : '', note: $('#c-note').value });
+      const r = await appel('gerant_code_creer', { code: $('#c-code').value, formule: $('#c-formule').value, sorte: $('#c-sorte').value, mois: $('#c-mois').value, a_vie: $('#c-vie').checked, prix: $('#c-prix').value, max: $('#c-max').value, expire: $('#c-expire').value ? $('#c-expire').value + 'T23:59:00' : '', note: $('#c-note').value });
       $('#c-code').value = ''; $('#c-note').value = '';
       await charger();
       msg($('#m-code'), `Code ${r.code} créé : donne-le à la personne, elle l'entre sur sa page Mon compte.`, true);

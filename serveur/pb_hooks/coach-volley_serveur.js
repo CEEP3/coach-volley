@@ -60,6 +60,7 @@ function resume(r) {
     club: r.getString('club'),
     offert_jusqua: (statut === 'offert' || statut === 'essai') && finMs ? new Date(finMs).toISOString() : null,
     jours_restants: (statut === 'offert' || statut === 'essai') && finMs ? Math.max(0, Math.ceil((finMs - Date.now()) / 864e5)) : 0,
+    a_vie: statut === 'offert' && !finMs,
     prix_reserve: r.getFloat('prix_reserve') || 0,
     code: r.getString('code'),
     depuis: r.getString('created'),

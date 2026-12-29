@@ -395,3 +395,7 @@ label.case input{width:auto;margin-top:4px;flex:none}
 .tableau-gerant tr.eteint{opacity:.5}.gestes-t{white-space:nowrap}.gestes-t .bouton{margin:2px}
 .chiffres-gerant{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.chiffres-gerant .fiche{padding:16px}.chiffres-gerant p{margin:4px 0 0}
 .journal{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px;font-size:.92rem}
+
+/* case « À vie » de la page gérant */
+label.case{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;cursor:pointer}
+label.case input{width:auto;margin:0}
