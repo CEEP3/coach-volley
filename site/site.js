@@ -22,6 +22,7 @@ async function api(chemin, corps, avecJeton = true) {
     r = await fetch(PB + chemin, { method: 'POST', headers: h, body: JSON.stringify(corps || {}) });
   } catch (_) { throw new Error('Pas de connexion au serveur. Vérifie ton internet et réessaie.'); }
   const j = await r.json().catch(() => ({}));
+  if (r.status >= 502) throw new Error('Le serveur ne répond pas pour l\'instant (il s\'éteint la nuit, de 2 h 30 à 12 h 30). Réessaie un peu plus tard.');
   if (!r.ok) {
     if (r.status === 401 && avecJeton) session.ecrire(null);
     const champ = j?.data && Object.values(j.data)[0];
@@ -35,7 +36,7 @@ function traduire(msg, code) {
   if (/Failed to authenticate/i.test(msg)) return 'Pseudo ou mot de passe incorrect.';
   if (/too many|rate/i.test(msg)) return 'Trop d\'essais d\'un coup. Patiente une minute.';
   if (/Invalid format|regex/i.test(msg)) return 'Pseudo : 3 à 20 caractères, lettres sans accent, chiffres, - ou _.';
-  if (/at least|min/i.test(msg)) return 'Le mot de passe doit faire au moins 6 caractères.';
+  if (/at least|min/i.test(msg) && code) return 'Le mot de passe doit faire au moins 6 caractères.';
   return msg;
 }
 const compte = {
@@ -54,11 +55,20 @@ const compte = {
     try { const j = await api('/collections/users/auth-refresh'); session.ecrire({ ...s, token: j.token, quand: Date.now() }); } catch (_) {}
   },
   deconnecter() { session.ecrire(null); },
-  moi: () => api('/coachvolley/moi'),
+  moi: () => api('/coachvolley/moi').then((r) => { retenirClub(r.club); return r; }),
   choisir: (formule, periodicite, club) => api('/coachvolley/choisir', { formule, periodicite, club }),
   annuler: () => api('/coachvolley/annuler'),
 };
-window.CoachSite = { compte, session, echap, $, $$ };
+// Espace club : appel d'une fonction du serveur (club, joueur_sauver, evenement_public…). Sans compte : avecJeton = false.
+const club = (fn, corps, avecJeton = true) => api('/coachvolley/' + fn, corps, avecJeton);
+// Le club du compte est gardé dans la session pour afficher « Mon club » dans l'en-tête sans appel à chaque page.
+function retenirClub(c) {
+  const s = session.lire();
+  if (!s) return;
+  session.ecrire({ ...s, club: c ? { nom: c.nom, role: c.role } : null, clubVu: Date.now() });
+  lienClub();
+}
+window.CoachSite = { compte, session, club, retenirClub, echap, $, $$ };
 
 // ---------- En-tête et pied de page ----------
 const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffd23f" stroke="#1f5fa8" stroke-width="2.4"/><path d="M4 13q12 2 22-7M6 24q8-10 22-8M16 2q-4 14 4 28" fill="none" stroke="#1f5fa8" stroke-width="2.2"/></svg>';
@@ -76,6 +86,7 @@ function entete() {
     <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <nav class="nav" aria-label="Menu principal">
       ${PAGES.map(([h, t]) => `<a href="${h}"${h === ici ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+      <a href="club.html" class="lien-club cache"${ici === 'club.html' ? ' aria-current="page"' : ''}>Mon club</a>
       <a href="compte.html"${ici === 'compte.html' ? ' aria-current="page"' : ''}>${s ? echap(s.pseudo) : 'Se connecter'}</a>
       <a class="bouton plein petit" href="../">Ouvrir l'appli</a>
     </nav></div>`;
@@ -83,6 +94,16 @@ function entete() {
   const b = $('.burger', el), n = $('.nav', el);
   b.onclick = () => { const o = n.classList.toggle('ouvert'); b.setAttribute('aria-expanded', o); b.setAttribute('aria-label', o ? 'Fermer le menu' : 'Ouvrir le menu'); };
   addEventListener('scroll', () => el.classList.toggle('defile', scrollY > 8), { passive: true });
+}
+function lienClub() {
+  const l = $('.entete .lien-club');
+  if (l) l.classList.toggle('cache', !session.lire()?.club);
+}
+// Toutes les 10 minutes au plus, on vérifie si le compte est (encore) membre d'un club.
+function verifierClub() {
+  const s = session.lire();
+  lienClub();
+  if (s && Date.now() - (s.clubVu || 0) > 6e5) compte.moi().catch(() => {});
 }
 function pied() {
   const el = document.createElement('footer');
@@ -210,7 +231,7 @@ function seanceDemo(zone) {
 
 // ---------- Démarrage ----------
 document.addEventListener('DOMContentLoaded', () => {
-  entete(); pied(); animations(); compte.prolonger();
+  entete(); pied(); animations(); compte.prolonger(); verifierClub();
   $$('[data-ardoise]').forEach(ardoise);
   $$('[data-seance-demo]').forEach(seanceDemo);
 });

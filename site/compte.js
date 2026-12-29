@@ -33,6 +33,9 @@ document.addEventListener('DOMContentLoaded', () => {
     occupe(bC, true); msg(mC, mode === 'inscription' ? 'Création du compte…' : 'Connexion…', true);
     try {
       if (mode === 'inscription') await compte.creer(pseudo, mdp); else await compte.connecter(pseudo, mdp);
+      // Venu d'une autre page (ex. une invitation de club) : on y retourne.
+      const retour = param.get('retour');
+      if (retour && /^[a-z-]+\.html(#[A-Za-z0-9=_-]*)?$/.test(retour)) { location.href = retour; return; }
       location.hash = 'abonnement';
       location.reload();     // l'en-tête affiche alors le pseudo
     } catch (e) { msg(mC, e.message); } finally { occupe(bC, false); }
@@ -78,6 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
       occupe(ev.target, true);
       try { afficherAbo((await compte.annuler()).abonnement); } catch (e) { msg(mA, e.message); }
     });
+    if (session.lire()?.clubVu) afficherClub(session.lire().club, a);
     if (!param.get('formule')) { selF.value = a.formule; if (a.periodicite) selP.value = a.periodicite; if (a.club) $('#club').value = a.club; majPrix(); }
   };
   $('#f-abo').onsubmit = async (ev) => {
@@ -112,7 +116,13 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!s) { $('#vue-entree').classList.remove('cache'); modeEntree(mode); return; }
   $('#vue-moi').classList.remove('cache');
   $('#moi-pseudo').textContent = s.pseudo;
-  compte.moi().then((r) => afficherAbo(r.abonnement)).catch((e) => {
+  const afficherClub = (c, a) => {
+    const z = $('#club-lien');
+    if (c) z.innerHTML = `<p>Tu fais partie du club <b>${echap(c.nom)}</b> (${c.role === 'gestionnaire' ? 'gestionnaire' : 'entraîneur'}).</p><p><a class="bouton plein" href="club.html">Ouvrir l'espace club</a></p>`;
+    else if (['club', 'structure'].includes(a.formule) && a.statut !== 'gratuit') z.innerHTML = `<p>Ta formule comprend l'espace club : entraîneurs, équipes, joueurs, convocations.</p><p><a class="bouton plein" href="club.html">Créer l'espace du club</a></p>`;
+    else z.innerHTML = `<p class="gris">Un responsable t'a invité dans son club ? Ouvre le lien qu'il t'a envoyé, ou va sur <a href="club.html">l'espace club</a>.</p>`;
+  };
+  compte.moi().then((r) => { afficherAbo(r.abonnement); afficherClub(r.club, r.abonnement); }).catch((e) => {
     if (!session.lire()) { location.reload(); return; }
     $('#abo-detail').textContent = e.message + ' (Le serveur est éteint la nuit, de 2 h 30 à 12 h 30.)';
   });

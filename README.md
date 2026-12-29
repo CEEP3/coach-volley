@@ -9,7 +9,7 @@ Application web pour l'entraîneur de volley (systèmes 4-2 et 5-1), installable
 
 ## Le site vitrine (`site/`)
 
-Servi à `/coach-volley/site/` : accueil, l'appli, guide pas à pas, pour les clubs, tarifs, questions fréquentes, compte,
+Servi à `/coach-volley/site/` : accueil, l'appli, guide pas à pas, pour les clubs, tarifs, questions fréquentes, compte, espace club,
 confidentialité, mentions légales. Pages HTML sans construction, script commun `site/site.js`, style `site/style.css`,
 formules et période de lancement dans `site/formules.js`. Polices Barlow (comme l'appli) et Caveat hébergées dans
 `site/polices/` (licence OFL), vraies captures de l'appli dans `site/captures/` (à refaire quand l'appli change).
@@ -25,6 +25,32 @@ formules et période de lancement dans `site/formules.js`. Polices Barlow (comme
 - Analyses (pas servies en ligne) : l'appli et l'offre `site/OFFRE.md`, le marché et les concurrents `site/MARCHE.md`,
   le nom et la publication sur les magasins d'applis `site/MAGASINS.md`.
 - Lancement : tout essai court jusqu'au 31/08/2027 (`FIN_LANCEMENT` du serveur) ; les 100 premiers sont « fondateurs ».
+
+## Espace club (`site/club.html`, `site/repondre.html`)
+
+Le panneau de contrôle d'un club (formule Club ou Structure), réservé à ses membres une fois connectés :
+
+- **Créer le club** : compte en formule Club ou Structure (essai ou payée), bouton sur `club.html` ou depuis `compte.html`.
+  Celui qui crée le club en est le **gestionnaire** (responsable technique). Un compte appartient à un seul club.
+- **Entraîneurs** : le gestionnaire crée une **invitation** (lien `club.html#invitation=<code>` ou code de 24 caractères,
+  usage unique, 14 jours). L'entraîneur se connecte ou crée son compte, puis accepte. Limites : celles de la formule du
+  gestionnaire (Club : 10 entraîneurs gestionnaire et invitations en cours compris, 15 équipes ; Structure : sans limite).
+  Le gestionnaire peut retirer un entraîneur, **passer la main**, renommer ou supprimer le club ; un entraîneur peut quitter.
+- **Joueurs et équipes** : prénom ou initiales, numéro, poste (`P`, `R4`, `C`, `Po`, `L` : mêmes codes que l'appli),
+  niveau ; « Déplacer vers… » ou glisser-déposer (souris). Supprimer une équipe laisse ses joueurs « sans équipe ».
+- **Convocations** (match, entraînement, autre) : chaque événement a un **jeton public** de 40 caractères. Le lien
+  `repondre.html#<jeton>` se partage (copier, partage natif). Le joueur choisit son prénom (affiché « Léa M. ») et répond
+  présent / absent / peut-être avec un mot de 140 caractères, **sans compte** ; il ne voit que le nombre de présents.
+  Réponses fermées 12 h après le début. Pages `noindex`, `no-referrer`.
+- **Serveur** : migration `serveur/pb_migrations/1796930000_coach-volley_club.js` (collections fermées
+  `coachvolley_clubs`, `_membres`, `_invitations`, `_equipes`, `_joueurs`, `_evenements`, `_reponses`, suppression en
+  cascade) ; logique et droits dans `serveur/pb_hooks/coach-volley_club.js` (ajoutée à la route
+  `POST /api/coachvolley/<fonction>`). Routes publiques `evenement_public` et `repondre` : jeton valide obligatoire,
+  limite par adresse (40 et 12 par minute), textes bornés.
+- **Suppression du compte du gestionnaire** : le club passe à l'entraîneur le plus ancien (qui devient gestionnaire) ;
+  sans autre entraîneur, il est supprimé avec tout son contenu. Ainsi le travail des entraîneurs n'est pas perdu.
+- **Pour l'appli (lot suivant)** : `club_effectif` renvoie les équipes et joueurs du club du compte connecté, et
+  `moi` renvoie `club: {id, nom, role}`. `formuleParLeClub` (même module) dit quelle formule un membre tient du club.
 
 ## Compte et synchronisation (dans l'appli)
 

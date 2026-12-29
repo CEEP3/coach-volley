@@ -55,7 +55,9 @@ window.FORMULES = [
   "points": [
    "Tout Entraîneur pour 10 entraîneurs du club",
    "Jusqu'à 15 équipes (jeunes, seniors, loisir)",
-   "Un responsable technique qui invite les entraîneurs",
+   "Espace club : le responsable technique invite les entraîneurs par lien",
+   "Joueurs classés par équipe, déplacés en un geste",
+   "Convocations aux matchs et entraînements : un lien à partager, les joueurs répondent sans compte",
    "Paiement à la saison, facture au nom de l'association",
    "Petits clubs (moins de 50 licenciés) : 69 € la saison"
   ],
@@ -63,6 +65,7 @@ window.FORMULES = [
    "Bibliothèque de séances et d'exercices commune au club",
    "Partage d'une équipe entre l'entraîneur et son adjoint",
    "Planning de saison (cycles, matchs) partagé",
+   "Joueurs du club directement dans l'appli de chaque entraîneur",
    "Tableau de bord du responsable technique (séances faites)"
   ],
   "misEnAvant": false
