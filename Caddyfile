@@ -9,7 +9,7 @@
 	encode zstd gzip
 
 	# Pages, manifeste, service worker et données : le navigateur vérifie toujours s'il y a du neuf
-	@frais path / *.html /sw.js /registerSW.js /manifest.webmanifest *.json /data/*
+	@frais path / *.html /sw.js /registerSW.js /manifest.webmanifest *.json /data/* /site/ /site/*
 	header @frais Cache-Control "no-cache"
 
 	@manifeste path *.webmanifest

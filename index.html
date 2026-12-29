@@ -29,6 +29,7 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;
 .wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .inner{max-width:1240px;margin:0 auto}
 .top{background:var(--blue);color:#fff;position:sticky;top:env(safe-area-inset-top,0px);z-index:10}
+.lien-site{margin-left:auto;color:#fff;font-weight:650;font-size:.9rem;text-decoration:none;padding:8px 12px;border:1px solid #fff6;border-radius:10px;white-space:nowrap}.lien-site:hover{background:#fff2}
 .top .inner{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-block:10px}
 .brand{font:800 26px "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:10px;margin-right:auto}
 .brand svg{width:30px;height:30px}
@@ -193,6 +194,7 @@ a{color:var(--blue)}
       <button data-v="ardoise">Ardoise</button>
       <button data-v="equipes">Équipes</button>
     </nav>
+    <a class="lien-site" id="lien-site" href="site/compte.html">Compte et formules</a>
   </div>
 </header>
 
@@ -884,6 +886,8 @@ $('x-file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=
 if(/claude/.test(location.hostname)){$('x-dl').hidden=true;}
 build();preset('d4');amode='auto';marks();renderEx();go(location.hash.slice(1)||'exercices');
 if(DEM)(async()=>{const MARQUE='ceep3-demenagement:coach-volley';try{if(localStorage.getItem(MARQUE))return;}catch(e){return;}const o=await lireColis(DEM);if(!o||o.app!=='coach-volley'||!Array.isArray(o.players))return;const vide=!S.players.length&&!S.teams.length&&!S.plan.length&&!(S.mySessions||[]).length;if(vide||confirm('Tes données de l\'ancienne adresse (ceep3.github.io) sont arrivées. Remplacer celles déjà présentes ici ?')){load(JSON.stringify(o));alert(`Tes données ont suivi le déménagement : ${S.players.length} joueurs, ${S.teams.length} équipes.`);}try{localStorage.setItem(MARQUE,'1');}catch(e){}})();
+// Lien vers le site : affiche le pseudo si l'on s'est connecté sur le site (même adresse, même stockage)
+try{const s=JSON.parse(localStorage.getItem('coachvolley-site-session'));if(s&&s.pseudo)$('lien-site').textContent='👤 '+s.pseudo;}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 }
 </script>

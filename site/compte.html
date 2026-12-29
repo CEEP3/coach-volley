@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<title>Mon compte · Coach volley</title>
+<meta name="description" content="Créer un compte Coach volley, se connecter et gérer son abonnement.">
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script src="formules.js" defer></script>
+<script src="site.js" defer></script>
+<script src="compte.js" defer></script>
+</head>
+<body>
+<main>
+<section class="section">
+ <div class="conteneur">
+  <!-- Pas connecté -->
+  <div id="vue-entree" class="cache">
+   <div class="centre"><span class="sur-titre">Ton compte</span><h1>Bienvenue sur Coach volley</h1>
+   <p class="intro">Un pseudo et un mot de passe, sans e-mail. C'est aussi ton compte pour les jeux du studio CEEP3.</p></div>
+   <div class="boite">
+    <div class="onglets" role="tablist">
+     <button role="tab" id="t-inscription" aria-selected="true">Créer un compte</button>
+     <button role="tab" id="t-connexion" aria-selected="false">Se connecter</button>
+    </div>
+    <form id="f-compte" novalidate>
+     <label for="pseudo">Pseudo</label>
+     <input id="pseudo" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_\-]{3,20}">
+     <div class="indice" id="i-pseudo">3 à 20 caractères : lettres sans accent, chiffres, - ou _</div>
+     <label for="mdp">Mot de passe</label>
+     <input id="mdp" type="password" autocomplete="new-password" required minlength="6">
+     <div class="indice" id="i-mdp">6 caractères minimum. Note-le bien : sans e-mail, il ne peut pas être renvoyé.</div>
+     <div id="bloc-mdp2"><label for="mdp2">Confirmer le mot de passe</label><input id="mdp2" type="password" autocomplete="new-password"></div>
+     <div class="message" id="m-compte" role="alert"></div>
+     <button class="btn btn-orange" style="width:100%;margin-top:20px" id="b-compte">Créer mon compte</button>
+    </form>
+   </div>
+  </div>
+
+  <!-- Connecté -->
+  <div id="vue-moi" class="cache">
+   <div class="centre"><span class="sur-titre">Mon compte</span><h1>Bonjour <span id="moi-pseudo"></span> 👋</h1></div>
+   <div class="tableau-bord" style="margin-top:28px">
+    <div class="carte" id="abonnement">
+     <h3>Mon abonnement</h3>
+     <div id="abo-detail" class="mut">Chargement…</div>
+    </div>
+    <div class="carte">
+     <h3>Choisir ou changer de formule</h3>
+     <form id="f-abo">
+      <label for="formule">Formule</label><select id="formule"></select>
+      <label for="per">Paiement</label>
+      <select id="per"><option value="mois">Au mois</option><option value="saison">À la saison (septembre à juin)</option></select>
+      <div id="bloc-club" class="cache"><label for="club">Nom du club</label><input id="club" maxlength="80" placeholder="ex. Volley Club de …"></div>
+      <div class="indice" id="abo-prix"></div>
+      <div class="message" id="m-abo" role="alert"></div>
+      <button class="btn btn-plein" style="width:100%;margin-top:18px" id="b-abo">Valider</button>
+     </form>
+    </div>
+    <div class="carte">
+     <h3>Et maintenant ?</h3>
+     <p class="mut">Ouvre l'appli pour préparer ta prochaine séance, ou suis le guide pas à pas.</p>
+     <p><a class="btn btn-orange" href="../">Ouvrir l'appli</a> <a class="btn btn-contour" href="guide.html">Le guide</a></p>
+     <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+     <p><button class="btn btn-contour btn-petit" id="b-sortir">Se déconnecter</button>
+     <button class="btn btn-contour btn-petit" id="b-supprimer" style="color:#c33!important">Supprimer mon compte</button></p>
+     <div class="message" id="m-moi" role="alert"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+</body>
+</html>

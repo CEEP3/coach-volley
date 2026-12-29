@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach volley : l'assistant de l'entraîneur, au bord du terrain</title>
+<meta name="description" content="Exercices par poste, séances minutées, ardoise tactique où l'équipe suit le ballon. Pour les entraîneurs et les clubs de volley, sur tablette, même sans internet.">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<main>
+<section class="heros">
+ <div class="conteneur grille">
+  <div class="apparait">
+   <span class="sur-titre">Pour les entraîneurs et les clubs de volley</span>
+   <h1>Prépare ta séance en 2 minutes. Mène-la depuis le bord du terrain.</h1>
+   <p class="chapeau">Coach volley réunit 38 exercices par poste, un générateur de séances minutées et une ardoise tactique où toute l'équipe se replace quand tu déplaces le ballon. Sur tablette, même sans réseau au gymnase.</p>
+   <div class="actions">
+    <a class="btn btn-orange" href="compte.html#inscription">Créer mon compte gratuit</a>
+    <a class="btn btn-contour" href="../">Essayer l'appli tout de suite</a>
+   </div>
+   <ul class="garanties"><li>Gratuit pour commencer</li><li>Sans e-mail</li><li>Marche hors ligne</li><li>30 jours d'essai sur les formules payantes</li></ul>
+  </div>
+  <div class="tablette apparait" aria-label="Aperçu de l'appli">
+   <div class="ecran">
+    <div class="ecran-barre">🏐 Coach volley <span>Seniors 2 · 4-2</span></div>
+    <div class="onglets-demo" role="tablist">
+     <button role="tab" aria-selected="true" data-cible="ardoise">Ardoise</button>
+     <button role="tab" aria-selected="false" data-cible="seance">Séance</button>
+     <button role="tab" aria-selected="false" data-cible="exos">Exercices</button>
+    </div>
+    <div data-vue="ardoise"><div class="terrain" data-ardoise></div></div>
+    <div data-vue="seance" class="cache" data-seance-demo style="padding:12px">
+     <div class="choix"><button data-duree="60" aria-pressed="false">60 min</button><button data-duree="90" aria-pressed="true">90 min</button><button data-duree="120" aria-pressed="false">120 min</button></div>
+     <div class="seance-demo"></div>
+    </div>
+    <div data-vue="exos" class="cache" style="padding:12px;display:grid;gap:8px">
+     <div class="bloc-seance"><span class="puce">R4</span><span><b>Réception en trois couloirs</b> · réception</span><span class="duree">15′</span></div>
+     <div class="bloc-seance"><span class="puce">C</span><span><b>Fermeture du bloc à deux</b> · bloc</span><span class="duree">12′</span></div>
+     <div class="bloc-seance"><span class="puce">P</span><span><b>Passe sur cible en zone 4</b> · passe</span><span class="duree">10′</span></div>
+     <div class="bloc-seance"><span class="puce">L</span><span><b>Le libéro passeur</b> · défense</span><span class="duree">15′</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="section alt">
+ <div class="conteneur">
+  <div class="chiffres">
+   <div class="chiffre apparait"><b data-compte="38">0</b>exercices écrits par poste</div>
+   <div class="chiffre apparait"><b data-compte="12">0</b>séances clés en main</div>
+   <div class="chiffre apparait"><b data-compte="3">0</b>durées : 60, 90, 120 min</div>
+   <div class="chiffre apparait"><b data-compte="0" data-suffixe=" €">0</b>pour commencer</div>
+  </div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="conteneur">
+  <div class="centre"><span class="sur-titre">Ce que ça change</span><h2>Moins de préparation, plus de volley</h2>
+  <p class="intro">Pensé pour l'entraîneur bénévole qui sort du travail à 19 h et entraîne à 20 h, comme pour le staff qui veut une méthode commune à tout le club.</p></div>
+  <div class="grille-3">
+   <div class="carte apparait"><div class="icone">🎯</div><h3>Le bon exercice en 3 touchers</h3><p>Touche les postes sur le mini-terrain (passeur, réceptionneur-attaquant, central, libéro) et choisis un thème : la liste se filtre aussitôt.</p></div>
+   <div class="carte apparait"><div class="icone">⏱️</div><h3>Une séance minutée prête</h3><p>60, 90 ou 120 minutes : échauffement, technique, situations, jeu et retour au calme, avec l'heure de début de chaque bloc.</p></div>
+   <div class="carte apparait"><div class="icone">🧠</div><h3>Une ardoise qui réfléchit</h3><p>Déplace le ballon : l'équipe se replace en réception, en défense et en couverture, comme dans le système 4-2.</p></div>
+   <div class="carte apparait"><div class="icone">⚖️</div><h3>Des équipes équilibrées</h3><p>Pour les fins de séance et les créneaux loisir : 2 à 4 équipes réparties par poste et par niveau, en un geste.</p></div>
+   <div class="carte apparait"><div class="icone">📶</div><h3>Pas de réseau ? Pas de souci</h3><p>L'appli s'installe sur la tablette et marche sans internet. Tes données restent sur ton appareil.</p></div>
+   <div class="carte apparait"><div class="icone">🤝</div><h3>Tout le club sur la même méthode</h3><p>Avec la formule Club, chaque entraîneur a son compte et le responsable technique les invite. <span class="puce bientot">partage : à venir</span></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="section alt">
+ <div class="conteneur grille-2">
+  <div class="apparait">
+   <span class="sur-titre">Essaie ici même</span>
+   <h2>Génère une séance, comme dans l'appli</h2>
+   <p class="mut">Choisis une durée et un objectif. Dans l'appli, tu choisis aussi les postes à travailler, l'équipe, et tu peux réordonner ou enregistrer la séance comme séance type.</p>
+   <a class="btn btn-plein" href="guide.html#seance">Voir le guide « Séance »</a>
+  </div>
+  <div data-seance-demo class="apparait">
+   <div class="choix"><button data-duree="60" aria-pressed="false">60 min</button><button data-duree="90" aria-pressed="true">90 min</button><button data-duree="120" aria-pressed="false">120 min</button></div>
+   <div class="choix"><button data-theme="reception" aria-pressed="true">Réception-défense</button><button data-theme="attaque" aria-pressed="false">Attaque</button><button data-generer class="btn-contour">🎲 Une autre</button></div>
+   <div class="seance-demo"></div>
+  </div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="conteneur">
+  <div class="centre"><span class="sur-titre">Pour qui ?</span><h2>Du club loisir au centre de formation</h2></div>
+  <div class="grille-3" style="margin-top:28px">
+   <div class="carte apparait"><h3>🙋 L'entraîneur bénévole</h3><p>Des fiches d'exercices complètes (but, déroulé, points clés, variante) pour entraîner juste, même sans diplôme d'entraîneur.</p><a href="tarifs.html">Formule Entraîneur →</a></div>
+   <div class="carte apparait"><h3>🏟️ Le club amateur</h3><p>Une même base pour tous les entraîneurs, des jeunes aux seniors. Remise de 20 % pour les clubs affiliés et les associations.</p><a href="tarifs.html">Formule Club →</a></div>
+   <div class="carte apparait"><h3>🏆 La structure de haut niveau</h3><p>Entraîneurs et équipes illimités, accompagnement à la mise en place et réponse prioritaire aux demandes.</p><a href="tarifs.html">Formule Structure →</a></div>
+  </div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="conteneur">
+  <div class="appel apparait">
+   <h2>Prêt pour le prochain entraînement ?</h2>
+   <p>Crée ton compte en 20 secondes : un pseudo et un mot de passe, c'est tout. Puis choisis ta formule, avec 30 jours d'essai gratuit.</p>
+   <a class="btn btn-orange" href="compte.html#inscription">Créer mon compte</a>
+   <a class="btn btn-contour" href="tarifs.html">Voir les tarifs</a>
+  </div>
+ </div>
+</section>
+</main>
+</body>
+</html>
