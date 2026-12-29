@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#bloc-mdp2').classList.toggle('cache', m === 'connexion');
     $('#i-pseudo').classList.toggle('cache', m === 'connexion');
     $('#i-mdp').classList.toggle('cache', m === 'connexion');
+    $('#l-oubli').classList.toggle('cache', m !== 'connexion');
     $('#mdp').autocomplete = m === 'connexion' ? 'current-password' : 'new-password';
     bC.textContent = m === 'connexion' ? 'Se connecter' : 'Créer mon compte';
     msg(mC, '');
@@ -27,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pseudo = $('#pseudo').value.trim(), mdp = $('#mdp').value;
     if (mode === 'inscription') {
       if (!/^[A-Za-z0-9_-]{3,20}$/.test(pseudo)) return msg(mC, 'Pseudo : 3 à 20 caractères, lettres sans accent, chiffres, - ou _.');
-      if (mdp.length < 6) return msg(mC, 'Le mot de passe doit faire au moins 6 caractères.');
+      if (mdp.length < 12) return msg(mC, 'Le mot de passe doit faire au moins 12 caractères (une petite phrase marche très bien).');
       if (mdp !== $('#mdp2').value) return msg(mC, 'Les deux mots de passe ne sont pas pareils.');
       const em = $('#email').value.trim();
       if (em && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)) return msg(mC, 'Cette adresse e-mail ne semble pas valide (ou laisse-la vide pour l\'instant).');
