@@ -7,12 +7,21 @@
 
 const FORMULES = {
   decouverte: { prixMois: 0, prixAn: 0, essaiJours: 0 },
-  entraineur: { prixMois: 4, prixAn: 36, essaiJours: 30 },
-  club: { prixMois: 15, prixAn: 120, essaiJours: 30 },
-  structure: { prixMois: 39, prixAn: 350, essaiJours: 30 },
+  entraineur: { prixMois: 4, prixAn: 35, essaiJours: 30 },
+  club: { prixMois: 0, prixAn: 99, essaiJours: 30 },        // à la saison seulement
+  structure: { prixMois: null, prixAn: null, essaiJours: 30 }, // sur devis
 };
+// Lancement : tout essai court au moins jusqu'à cette date (minuit, heure de Paris). Les 100 premiers sont « fondateurs ».
+const FIN_LANCEMENT = Date.parse('2027-08-31T22:00:00Z');
+const FONDATEURS = 100;
 
 class ErreurSite extends Error {}
+
+function rows(app, sql, params, modele) {
+  const out = arrayOf(new DynamicModel(modele));
+  app.db().newQuery(sql).bind(params || {}).all(out);
+  return out.map((m) => { const o = {}; for (const k in modele) o[k] = m[k]; return o; });
+}
 
 function compte(e) {
   const a = e.auth;
@@ -43,6 +52,8 @@ function resume(r) {
     fin_essai: finMs ? new Date(finMs).toISOString() : null,
     jours_restants: statut === 'essai' && finMs ? Math.max(0, Math.ceil((finMs - Date.now()) / 864e5)) : 0,
     essai_utilise: r.getBool('essai_utilise'),
+    fondateur: r.getBool('fondateur'),
+    lancement: finMs >= FIN_LANCEMENT - 864e5,
     depuis: r.getString('created'),
   };
 }
@@ -57,7 +68,7 @@ const F = {
     const id = String(b.formule || '');
     const f = FORMULES[id];
     if (!f) throw new ErreurSite('Formule inconnue.');
-    const periodicite = b.periodicite === 'saison' ? 'saison' : 'mois';
+    const periodicite = (b.periodicite === 'saison' || !f.prixMois) ? 'saison' : 'mois';
     const club = (id === 'club' || id === 'structure') ? String(b.club || '').trim().slice(0, 80) : '';
     if ((id === 'club' || id === 'structure') && club.length < 2) throw new ErreurSite('Indique le nom du club.');
     let r = aJour(app, abonnementDe(app, a.id));
@@ -80,7 +91,10 @@ const F = {
     } else if (!r.getBool('essai_utilise')) {
       r.set('statut', 'essai');
       r.set('essai_utilise', true);
-      r.set('fin_essai', new Date(Date.now() + f.essaiJours * 864e5).toISOString().replace('T', ' '));
+      const fin = Math.max(Date.now() + f.essaiJours * 864e5, FIN_LANCEMENT);
+      r.set('fin_essai', new Date(fin).toISOString().replace('T', ' '));
+      const deja = rows(app, 'SELECT COUNT(*) AS n FROM coachvolley_abonnements WHERE fondateur = TRUE', {}, { n: 0 })[0].n;
+      if (deja < FONDATEURS) r.set('fondateur', true);
     } else {
       r.set('statut', 'attente_paiement');
     }

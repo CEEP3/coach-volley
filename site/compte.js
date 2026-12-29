@@ -40,14 +40,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ---------- Connecté : abonnement ----------
   const selF = $('#formule'), selP = $('#per'), bA = $('#b-abo'), mA = $('#m-abo');
-  selF.innerHTML = F.map((f) => `<option value="${f.id}">${echap(f.nom)}${f.prixMois ? ` · ${f.prixMois} €/mois` : ' · gratuit'}</option>`).join('');
+  const prixCourt = (f) => f.prixAn === null ? 'sur devis' : !f.prixAn ? 'gratuit' : f.prixMois ? `${f.prixMois} €/mois` : `${f.prixAn} €/saison`;
+  const prixLong = (f, per) => f.prixAn === null ? 'sur devis' : (per === 'mois' && f.prixMois) ? f.prixMois + ' € par mois' : f.prixAn + ' € la saison';
+  selF.innerHTML = F.map((f) => `<option value="${f.id}">${echap(f.nom)} · ${prixCourt(f)}</option>`).join('');
   const majPrix = () => {
     const f = F.find((x) => x.id === selF.value);
     $('#bloc-club').classList.toggle('cache', !['club', 'structure'].includes(f.id));
+    if (!f.prixMois) selP.value = 'saison';
     selP.disabled = !f.prixMois;
-    $('#abo-prix').textContent = f.prixMois
-      ? `${selP.value === 'mois' ? f.prixMois + ' € par mois' : f.prixAn + ' € pour la saison'}. Rien n'est prélevé : le paiement en ligne n'est pas encore ouvert.`
-      : 'Gratuit, pour toujours.';
+    $('#abo-prix').textContent = f.prixAn
+      ? `Ensuite ${prixLong(f, selP.value)}. ${window.LANCEMENT.texte} : rien n'est prélevé.`
+      : f.prixAn === null ? `Prix sur devis. ${window.LANCEMENT.texte}.` : 'Gratuit, pour toujours.';
   };
   selF.onchange = majPrix; selP.onchange = majPrix;
 
@@ -60,17 +63,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (a.statut === 'essai') {
       const total = f?.essaiJours || 30, reste = a.jours_restants;
       h += `<div class="jauge"><i style="width:${Math.round((total - reste) / total * 100)}%"></i></div>
-            <p>Encore <b>${reste} jour${reste > 1 ? 's' : ''}</b> d'essai (jusqu'au ${new Date(a.fin_essai).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}).</p>`;
+            <p>${a.lancement ? 'Gratuit pendant le lancement' : 'Essai gratuit'} : encore <b>${reste} jour${reste > 1 ? 's' : ''}</b>, jusqu'au ${new Date(a.fin_essai).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+            ${a.fondateur && a.formule === 'entraineur' ? `<p>Tu fais partie des <b>fondateurs</b> : ${window.LANCEMENT.prixFondateur} € la saison, à vie.</p>` : ''}`;
     } else if (a.statut === 'attente_paiement') {
       h += `<p>${a.essai_utilise ? 'Ton essai gratuit est terminé (un seul par compte).' : ''} Le paiement en ligne ouvrira bientôt : cette page t'indiquera comment régler. Rien n'est prélevé.</p>`;
     } else if (a.statut === 'gratuit') {
-      h += `<p>Tu utilises la formule gratuite. ${a.essai_utilise ? '' : 'Les formules payantes commencent par 30 jours d\'essai.'}</p>`;
+      h += `<p>Tu utilises la formule gratuite. ${a.essai_utilise ? '' : 'Pendant le lancement, toutes les formules sont gratuites.'}</p>`;
     }
-    if (a.periodicite && a.statut !== 'gratuit' && f) h += `<p class="mut">${a.periodicite === 'saison' ? f.prixAn + ' € la saison' : f.prixMois + ' € par mois'}</p>`;
-    if (a.statut !== 'gratuit') h += `<button class="btn btn-contour btn-petit" id="b-annuler">Arrêter l'abonnement</button>`;
+    if (a.periodicite && a.statut !== 'gratuit' && f) h += `<p class="gris">Ensuite : ${prixLong(f, a.periodicite)}</p>`;
+    if (a.statut !== 'gratuit') h += `<button class="bouton contour petit" id="b-annuler">Arrêter l'abonnement</button>`;
     $('#abo-detail').innerHTML = h;
     $('#b-annuler')?.addEventListener('click', async (ev) => {
-      if (!confirm('Arrêter l\'abonnement et revenir à la formule Découverte (gratuite) ? Tes données restent sur ta tablette.')) return;
+      if (!confirm('Arrêter l\'abonnement et revenir à la formule Découverte (gratuite) ? Tes joueurs, équipes et séances sont gardés.')) return;
       occupe(ev.target, true);
       try { afficherAbo((await compte.annuler()).abonnement); } catch (e) { msg(mA, e.message); }
     });
@@ -85,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const r = await compte.choisir(selF.value, selP.value, club);
       afficherAbo(r.abonnement);
       const s = r.abonnement.statut;
-      msg(mA, s === 'essai' ? `C'est parti : ton essai de la formule ${nomDe(selF.value)} a commencé !` : s === 'gratuit' ? 'Tu es sur la formule gratuite.' : 'Formule enregistrée.', true);
+      msg(mA, s === 'essai' ? `C'est parti : la formule ${nomDe(selF.value)} est à toi, gratuitement${r.abonnement.lancement ? ' pendant tout le lancement' : ''} !` : s === 'gratuit' ? 'Tu es sur la formule gratuite.' : 'Formule enregistrée.', true);
     } catch (e) { msg(mA, e.message); if (!session.lire()) location.reload(); } finally { occupe(bA, false); }
   };
 
